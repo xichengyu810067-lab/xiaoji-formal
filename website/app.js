@@ -30,6 +30,7 @@
 
   function renderOverview(payload) {
     const version = document.querySelector('[data-metric="version"]');
+    const guilds = document.querySelector('[data-metric="guilds"]');
     const statusLabel = document.querySelector('[data-metric="status"]');
     const statusDetail = document.querySelector('[data-metric="status-detail"]');
     const freshness = document.querySelector('[data-freshness]');
@@ -40,6 +41,12 @@
     const copy = STATUS_COPY[status];
     version.textContent = typeof payload?.bot?.version === 'string' && /^\d+\.\d+\.\d+$/u.test(payload.bot.version)
       ? `v${payload.bot.version}` : '—';
+    // Only a real count is shown; a missing or odd value stays "—", never a guess.
+    const adoptedCount = payload?.guilds?.adoptedCount;
+    if (guilds) {
+      guilds.textContent = Number.isSafeInteger(adoptedCount) && adoptedCount >= 0
+        ? `${new Intl.NumberFormat('zh-TW').format(adoptedCount)} 個` : '—';
+    }
     statusLabel.textContent = copy.label;
     statusDetail.textContent = copy.detail;
     setStatusClass(statusLabel, status);

@@ -133,7 +133,8 @@ async function runFarmAction(guildId, userId, now, action) {
     const settled = rules.settleFarm(loaded.state, time);
     const result = action({ api, guildId: guild, userId: user, time, state: settled.state });
     saveState(api, user, result.state, loaded.revision, time);
-    return { ...result, withered: settled.withered, time };
+    // `before` is the farm as it was when the action began (settled to now): what the pictures animate from.
+    return { ...result, withered: settled.withered, time, before: settled.state };
   });
 }
 
@@ -228,7 +229,7 @@ async function gift(guildId, userId, { receiverId, recipe, quantity = 1, now = D
        VALUES (?, ?, ?, ?, ?, ?)`,
       [giver, receiver, guild, result.recipe.key, result.quantity, new Date(time).toISOString()],
     );
-    return { recipe: result.recipe, quantity: result.quantity, giftsLeft: result.giftsLeft, state: result.giver, time };
+    return { recipe: result.recipe, quantity: result.quantity, giftsLeft: result.giftsLeft, state: result.giver, time, before: giverState };
   });
 }
 

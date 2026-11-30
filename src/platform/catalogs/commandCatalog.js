@@ -43,7 +43,7 @@
     ['poll', '建立按鈕投票', 'general', 'public'],
     ['remind', '管理提醒', 'general', 'public', ['add', 'list', 'delete']],
     ['calendar', '管理自己的跨伺服器個人行事曆', 'general', 'public', ['add', 'list', 'delete']],
-    ['set-welcome', '設定新人歡迎頻道', 'general', 'admin'],
+    ['set-welcome', '設定新人歡迎訊息的頻道、文字與開關', 'general', 'admin'],
     ['release-announcements', '設定小吉正式 GitHub Release 公告頻道', 'general', 'admin', ['set', 'status']],
     ['server', '顯示目前伺服器資訊', 'general', 'public'],
     ['status', '顯示小吉目前狀態', 'general', 'public'],

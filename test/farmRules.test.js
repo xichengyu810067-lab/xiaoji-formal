@@ -207,15 +207,19 @@ test('存檔檢查：壞掉或不認得的欄位直接丟掉，不會變出作�
   assert.deepEqual(rules.normalizeFarmState({ version: 2 }), rules.createFarmState());
 });
 
-test('農場面板：按鈕只屬於面板主人，文字不超過 Discord 上限', () => {
+test('農場卡片：按鈕只屬於面板主人，embed 不超過 Discord 上限', () => {
   let state = rules.plantCrop(fresh(), 'cabbage', null, T0).state;
   for (let index = 0; index < 4; index += 1) state = rules.expandFarm(state).state;
   state = { ...state, crops: Object.fromEntries(['cabbage', 'radish', 'tomato', 'corn', 'rice', 'strawberry', 'pumpkin']
     .map((key) => [key, FARM_RULES.maxItemQuantity])) };
   const panel = buildFarmPanel({ userId: '760000000000000002', state, now: T0, notices: ['測試'] });
-  assert.ok(panel.content.length <= 2000);
+  const embed = panel.embeds[0].toJSON();
+  const size = embed.title.length + embed.description.length + embed.footer.text.length
+    + embed.fields.reduce((sum, field) => sum + field.name.length + field.value.length, 0);
+  assert.ok(size <= 6000);
+  assert.ok(embed.fields.every((field) => field.value.length <= 1024));
   const ids = panel.components[0].components.map((button) => button.data.custom_id);
-  assert.deepEqual(ids.map(parsePanelCustomId), ['water', 'harvest', 'sell', 'refresh']
+  assert.deepEqual(ids.map(parsePanelCustomId), ['water', 'harvest', 'sell', 'refresh', 'kitchen']
     .map((action) => ({ action, ownerId: '760000000000000002' })));
   assert.equal(parsePanelCustomId('farm|1|water|abc'), null);
   assert.equal(parsePanelCustomId('farm|1|burn|760000000000000002'), null);

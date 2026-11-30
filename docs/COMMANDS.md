@@ -20,7 +20,7 @@
 - `/poll` - 建立按鈕投票
 - `/remind add/list/delete` - 管理提醒
 - `/calendar add/list/delete` - 管理自己的跨伺服器個人行事曆
-- `/set-welcome` - 設定新人歡迎頻道；需管理權限
+- `/set-welcome` - 設定新人歡迎訊息的頻道、文字與開關；需管理權限
 - `/release-announcements set/status` - 設定小吉正式 GitHub Release 公告頻道；需管理權限
 - `/server` - 顯示目前伺服器資訊
 - `/status` - 顯示小吉目前狀態

@@ -6,6 +6,7 @@ const { CUSTOM_ID_PREFIX: MEMORY_CONSENT_PREFIX, handleMemoryConsentButton } = r
 const { CUSTOM_ID_PREFIX: SPARK_RELAY_PREFIX, handleSparkRelayInteraction } = require('../systems/community/sparkRelay/discord');
 const { replyEphemeral } = require('../utils/moderation');
 const { recordPublicInteraction } = require('../services/publicStatusService');
+const { recordCommandUsage } = require('../systems/community/featureStats');
 const { interactionSubcommand, recordCommandOutcome } = require('../platform/commandHealth');
 const logger = require('../utils/logger');
 const { getClientExtensionHost } = require('../extensions/extensionHost');
@@ -71,7 +72,8 @@ module.exports = {
       return;
     }
 
-    if (interaction.isButton() && interaction.customId.startsWith(FARM_PREFIX)) {
+    if ((interaction.isButton() || interaction.isStringSelectMenu?.() || interaction.isUserSelectMenu?.())
+      && interaction.customId?.startsWith(FARM_PREFIX)) {
       try {
         await handleFarmComponent(interaction);
         await recordPublicInteraction();
@@ -176,8 +178,10 @@ module.exports = {
       await extensionHost.runCommand(command, 'execute', interaction);
       recordCommandOutcome(interaction.commandName, subcommand, true);
       await recordPublicInteraction();
+      await recordCommandUsage(interaction.commandName, true);
     } catch (error) {
       recordCommandOutcome(interaction.commandName, subcommand, false);
+      await recordCommandUsage(interaction.commandName, false);
       logger.error(`/${interaction.commandName} failed`, error);
       // The interaction may already be gone (10062, "Unknown interaction") or answered; the failure
       // notice must not escape as an uncaught exception, so only its code is logged.

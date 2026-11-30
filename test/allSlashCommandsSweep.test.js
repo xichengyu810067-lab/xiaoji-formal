@@ -605,7 +605,7 @@ const CONTROL_ORDER = Object.freeze([
   'join', 'begin',
   'act.ask', 'act.guess', 'act.move', 'act.place', 'act.claim-draw', 'act.propose-dead', 'act.resume-play',
   'act.confirm-dead', 'act.pass', 'act.offer-draw', 'act.decline-draw', 'act.accept-draw',
-  'move.t', 'move.n', 'move.s', 'move.sb', 'refresh', 'status',
+  'move.t', 'move.n', 'move.s', 'move.sb', 'refresh', 'krefresh', 'status',
   'vote 0', 'vote 1', 'vote 2', 'vote 3', 'vote 4', 'hit', 'stand', 'confirm', 'cancel',
 ]);
 const CONTROL_ORDER_LAST = Object.freeze(['act.resign', 'leave', 'stop', 'reveal']);
@@ -643,9 +643,14 @@ const CONTROL_INVENTORY = Object.freeze({
   blackjack: Object.freeze(['hit', 'stand']),
   poll: Object.freeze(['vote 0', 'vote 1']),
   'coin-admin': Object.freeze(['confirm', 'cancel']),
-  farm: Object.freeze(['water', 'harvest', 'sell', 'refresh']),
+  farm: Object.freeze(['water', 'harvest', 'sell', 'refresh', 'kitchen', 'farm', 'krefresh', 'plant', 'land', 'cook', 'eat',
+    'selldish', 'selldishes', 'giftmenu', 'giftpick', 'giftto']),
 });
+const FARM_CARD_NOT_DRIVEN = 'the sweep world has farmers with no dishes, so this control of the kitchen card is disabled or ' +
+  'not reached; test/farmKitchenCard.test.js presses it through the real component handler';
 const CONTROLS_NOT_DRIVEN = Object.freeze({
+  ...Object.fromEntries(['eat', 'selldish', 'selldishes', 'giftmenu', 'giftpick', 'giftto']
+    .map((control) => [`farm ${control}`, FARM_CARD_NOT_DRIVEN])),
   'solo menu': 'the game menu select is only shown by the old /games menu, which no public slash command reaches now',
   'solo difficulty': 'the difficulty select follows that menu only; /board start takes the difficulty as an option',
   ...Object.fromEntries(['act.role', 'act.action', 'act.ready', 'act.start-vote'].map((control) => [`board ${control}`,

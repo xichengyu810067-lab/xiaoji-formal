@@ -324,7 +324,8 @@ function publicStatusView(snapshot) {
   return {
     ...snapshot,
     bot: { status: snapshot.bot.status, version: snapshot.bot.version, latencyMs: null },
-    guilds: { adoptedCount: null },
+    // The number of servers the bot is in, a number only. loadSnapshot already made it null for a snapshot that stopped arriving.
+    guilds: { adoptedCount: snapshot.guilds.adoptedCount },
     usage: { date: snapshot.usage.date, todayInteractions: null, available: false },
     features: snapshot.features.map(({ key, status }) => ({ key, status })),
     commands: (snapshot.commands || []).map(({ key, status, reason, subcommands }) => ({

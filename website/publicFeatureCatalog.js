@@ -24,7 +24,7 @@
     {
       name: 'AI 與聊天',
       features: [
-        { name: '@小吉聊天', purpose: '被提及時提供一般對話、簡單回覆與可安全降級的 AI 回應。', howTo: '@小吉 後輸入想聊的內容。', limitation: '一般使用者可用。只 @小吉 時回「我在，有什麼事嗎？」（每人 10 分鐘一次）。沒有文字、10 分鐘內第 3 次說相同的話、同一伺服器 60 秒超過 5 次或 10 分鐘超過 20 次、同一頻道 60 秒合計超過 10 次的訊息不會回覆；10 分鐘內被擋 3 次會暫停 AI 對話 10 分鐘，再犯延長為 30 分鐘、2 小時。伺服器的 AI 額度用完時，小吉會請你晚點再試。' },
+        { name: '@小吉聊天', purpose: '被提及時提供一般對話、簡單回覆與可安全降級的 AI 回應。', howTo: '@小吉 後輸入想聊的內容。', limitation: '一般使用者可用。只 @小吉 時回「我在，有什麼事嗎？」（每人 10 分鐘一次）。沒有文字、10 分鐘內第 3 次說相同的話、同一伺服器 60 秒超過 5 次或 10 分鐘超過 20 次、同一頻道 60 秒合計超過 10 次的訊息不會回覆；10 分鐘內被擋 3 次會暫停 AI 對話 10 分鐘，再犯延長為 30 分鐘、2 小時。伺服器的 AI 額度用完時，小吉會請你晚點再試。回覆長到一則訊息放不下時，小吉會在第一段下面開「小吉的長回覆」討論串接著說（需要建立公開討論串與在討論串發言的權限，沒有時會在頻道裡連續回覆）；在這個討論串裡，或你明確要求長文（例如「不少於 2500 字」）時，小吉可以寫得更完整。' },
         { name: '個人化對話風格', purpose: '查看或保存自己的對話風格。', howTo: '使用 /chat-style current 或 /chat-style set。', limitation: '一般使用者可用；偏好依使用者帳號保存。' },
         { name: '情侶模式', purpose: '明確開啟、關閉或查看親暱文字語氣。', howTo: '使用 /romance start、/romance stop 或 /romance status。', limitation: '一般使用者可用，且必須由本人明確選擇開啟。' },
         { name: '聊天記憶', purpose: '記住你說過的喜好與在伺服器裡聊過的內容，讓小吉記得剛剛聊了什麼、知道你是誰。', howTo: '第一次聊天時選擇是否公開；用 /memory 查看、補充、刪除或停止記憶。', limitation: '私訊不會被記住；每人每天最多記 30 則，每月 1 號中午 12:00 重新計算並刪除上個月的內容；其他成員不能查詢你的記憶。' },
@@ -61,7 +61,7 @@
         { name: '全域商店與背包', purpose: '瀏覽普通或精品商品、購買商品，並查看自己的背包與購買紀錄。', howTo: '使用 /shop list、/shop buy、/shop purchases、/inventory，或 /luxury list、/luxury buy、/luxury inventory、/luxury history。', limitation: '普通與精品商品、庫存、限購與背包在可使用小吉的伺服器間共用；購買紀錄會保留來源伺服器。新商品不能附 Discord 身分組；商品上架與調整僅限小吉擁有者。' },
         { name: '銀行與定存', purpose: '查看跨伺服器帳號的錢包、活存、定存與利率，並進行存提款及到期處理。', howTo: '使用 /bank balance、/bank deposit、/bank withdraw、/bank interest、/bank rate-list 或各項 fixed 子命令。', limitation: '帳務與利率依帳號全域共用，但操作仍受目前伺服器的吉幣功能狀態限制；一般使用者可查看自己的帳務與目前利率。查看他人或全體帳務與查閱利率調整紀錄，僅限小吉擁有者或 Administrator；設定利率僅限小吉擁有者。' },
         { name: '工作系統', purpose: '查看職業、選擇下一期唯一全域主職、提交產出、查看薪資與提出扣薪申訴。', howTo: '使用 /work list、/work start、/work status、/work submit、/work payroll 或 /work appeal。', limitation: '每個帳號同一時間只有一個全域主職；目前不開放辭職，工作會在選定的天數期滿後自動結算。部分任務流程受伺服器權限與工作條件限制。' },
-        { name: '小吉農場與廚房', purpose: '經營跨伺服器共用的個人農場：買種子播種、澆水、收成並出售作物，再用作物下廚做料理。', howTo: '使用 /farm view 打開農場面板（也可從 /board start 選「小吉農場」），/farm plant 播種、/farm shop 查看價格與規則；下廚使用 /kitchen cook、/kitchen recipes、/kitchen eat、/kitchen gift 或 /kitchen sell。', limitation: '作物與料理每人每天（台灣日期）合計最多賣 500 吉幣。作物超過 14 天沒澆水會枯死並休耕 14 天；化肥每格最多 5 包，用滿後下一次收割那格地就荒廢，需花吉幣重新開墾。料理吃掉只加成農場本身；每天最多送出 5 道，收到的料理只能吃、不能賣或再送。' },
+        { name: '小吉農場與廚房', purpose: '經營跨伺服器共用的個人農場：買種子播種、澆水、收成並出售作物，再用作物下廚做料理。', howTo: '使用 /farm view 打開農場面板（也可從 /board start 選「小吉農場」）：按鈕可以澆水、收成與出售，選單可以播種、用化肥、開墾與新增格子，也能直接切到廚房；/kitchen pantry 打開廚房面板，用選單做料理、吃、賣與送人。/farm plant、/kitchen cook 等指令仍可使用，/farm shop 查看價格與規則，/kitchen recipes 查看食譜。', limitation: '作物與料理每人每天（台灣日期）合計最多賣 500 吉幣。作物超過 14 天沒澆水會枯死並休耕 14 天；化肥每格最多 5 包，用滿後下一次收割那格地就荒廢，需花吉幣重新開墾。料理吃掉只加成農場本身；每天最多送出 5 道，收到的料理只能吃、不能賣或再送。' },
         { name: '籌碼兌換', purpose: '查看帳號的吉幣與籌碼餘額，並進行兌換與查閱流水。', howTo: '使用 /exchange balance、/exchange buy-chips、/exchange cashout 或 /exchange history。', limitation: '帳號資料在可使用小吉的伺服器間共用；交易仍需符合帳務與場館條件。' },
       ],
     },
@@ -108,7 +108,7 @@
     {
       name: '新人歡迎',
       features: [
-        { name: '新人歡迎訊息', purpose: '新成員加入時，在可發送的歡迎候選頻道送出招呼。', howTo: '在伺服器使用 /set-welcome 設定歡迎頻道。', limitation: '頻道設定須有伺服器適當權限，小吉也需要檢視與發送訊息權限。' },
+        { name: '新人歡迎訊息', purpose: '新成員加入時，在可發送的歡迎候選頻道送出招呼。', howTo: '在伺服器使用 /set-welcome 設定歡迎頻道，用 message 自訂歡迎文字（{member} 是新成員、{server} 是伺服器名稱），或用 enabled 關閉、重新開啟歡迎訊息。', limitation: '設定須有 Manage Server 權限，小吉也需要檢視與發送訊息權限。自訂文字最多 300 字，只能提到新成員與頻道，不能放連結或 @everyone、@here。沒設定過的伺服器預設開啟歡迎。' },
       ],
     },
   ].map((system) => Object.freeze({

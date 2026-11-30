@@ -61,7 +61,7 @@
 
 | 指令 | 需要的權限 | 作用 |
 | --- | --- | --- |
-| `/set-welcome` | Manage Server | 設定這個伺服器的新人歡迎頻道。 |
+| `/set-welcome` | Manage Server | 設定這個伺服器的新人歡迎頻道、歡迎文字（只提到新成員與頻道，不含連結或 @everyone）與開關。 |
 | `/release-announcements` | Administrator | 設定這個伺服器接收小吉版本公告的頻道。 |
 | `/daily-riddle`、`/daily-discussion` | Administrator | 開關、查看與（議題）立即發布這個伺服器的每日活動。 |
 | `/word-chain`、`/number-chain` | Manage Server | 停止或查看這個伺服器的接龍。 |

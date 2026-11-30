@@ -153,6 +153,57 @@ test('a trouble that is over before it was reported sends neither a notice nor i
   assert.deepEqual(reported, []);
 });
 
+test('the snapshot reports how many servers the bot is in, and unknown until the connection is ready', async () => {
+  const build = (c) => buildPublicStatusSnapshot(c, { now: new Date(NOW), healthReader: async () => [], usageReader: async () => [] });
+  const guilds = (size) => ({ cache: { size } });
+
+  assert.equal((await build({ ...client, guilds: guilds(7) })).guilds.adoptedCount, 7);
+  assert.equal((await build({ ...client, guilds: guilds(0) })).guilds.adoptedCount, 0);
+  // Not ready yet: the guild cache is still filling, so the count would be too small.
+  assert.equal((await build({ ...client, isReady: () => false, guilds: guilds(3) })).guilds.adoptedCount, null);
+  assert.equal((await build({ ...client, guilds: undefined })).guilds.adoptedCount, null);
+  assert.equal((await build({ ...client, guilds: guilds(-1) })).guilds.adoptedCount, null);
+  assert.equal((await build({ ...client, guilds: guilds('7') })).guilds.adoptedCount, null);
+  // Only the number is in the snapshot, never a name or an id.
+  assert.deepEqual(Object.keys((await build({ ...client, guilds: guilds(7) })).guilds), ['adoptedCount']);
+});
+
+test('the status worker keeps the count a fresh snapshot carries, shows it on the overview, and blanks it when stale', async () => {
+  const worker = (await import('../cloudflare/status-worker/src/index.mjs')).default;
+  const { validatePublicSnapshot } = await import('../cloudflare/status-worker/src/index.mjs');
+  // The snapshot the bot really builds, so the worker's own rules decide whether it is accepted.
+  const snapshot = (count, observedAt) => buildPublicStatusSnapshot({ ...client, guilds: { cache: { size: count } } }, {
+    now: observedAt, healthReader: async () => [], usageReader: async () => [],
+  });
+  const at = new Date(NOW);
+  assert.equal(validatePublicSnapshot(await snapshot(12, at))?.guilds.adoptedCount, 12);
+  assert.equal(validatePublicSnapshot(await snapshot(0, at))?.guilds.adoptedCount, 0);
+  assert.equal(validatePublicSnapshot(await snapshot(null, at))?.guilds.adoptedCount, null);
+  for (const bad of [-1, 1.5, '12']) {
+    const broken = await snapshot(12, at);
+    broken.guilds.adoptedCount = bad;
+    assert.equal(validatePublicSnapshot(broken), null, String(bad));
+  }
+
+  // The overview the homepage reads: a fresh snapshot gives the count, one that stopped arriving does not.
+  const overview = async (stored) => {
+    const env = { STATUS_DB: { prepare: () => ({ first: async () => stored }) } };
+    const response = await worker.fetch(new Request('https://status.example/api/public/overview'), env);
+    assert.equal(response.status, 200);
+    return response.json();
+  };
+  // What the worker stores is the snapshot as it accepted it.
+  const stored = async (count, observedAt) => ({
+    observed_at: observedAt.toISOString(),
+    payload_json: JSON.stringify(validatePublicSnapshot(await snapshot(count, observedAt))),
+  });
+  const fresh = new Date();
+  const stale = new Date(Date.now() - 10 * 60_000);
+  assert.equal((await overview(await stored(12, fresh))).guilds.adoptedCount, 12);
+  assert.equal((await overview(await stored(12, stale))).guilds.adoptedCount, null, 'a count that stopped arriving is unknown, not old');
+  assert.equal((await overview(null)).guilds.adoptedCount, null);
+});
+
 test('the status worker accepts the old and the new feature list, and nothing else', async () => {
   const { validatePublicSnapshot } = await import('../cloudflare/status-worker/src/index.mjs');
   const snapshot = (features) => ({

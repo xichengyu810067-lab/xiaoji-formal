@@ -15,6 +15,7 @@ const { resolveProviderOutput } = require('./jevOutputGate');
 const { AI_SPAM_BLOCK_REASONS, aiSpamGuard, isBareCall } = require('./aiSpamGuard');
 const { refusalNoticeCap } = require('./refusalNoticeCap');
 const { startReplyWaitIndicator } = require('./replyWaitIndicator');
+const { isLongReplyThread, openLongReplyThread, wantsLongAnswer } = require('./longReplyThread');
 const {
   DEFAULT_CHAT_STYLE,
   renderChatStyleFallback,
@@ -363,21 +364,22 @@ function splitReply(content, maxLength = 1800) {
 
 // placeholder: an optional function resolving to the "小吉思考中…" message (replyWaitIndicator.js) or null. When
 // there is one, the first part of the reply edits it instead of sending a new message; a failed edit (other than
-// the output rate limit) falls back to a new reply.
+// the output rate limit) falls back to a new reply. Resolves to { status: 'none' | 'edited' | 'rate_limited', message }
+// where message is the edited placeholder when status is 'edited'.
 async function editPlaceholderWithFirstChunk(placeholder, firstChunk) {
-  if (typeof placeholder !== 'function') return 'none';
+  if (typeof placeholder !== 'function') return { status: 'none', message: null };
   const target = await placeholder();
-  if (!target) return 'none';
+  if (!target) return { status: 'none', message: null };
   try {
-    await target.edit({
+    const edited = await target.edit({
       content: firstChunk,
       allowedMentions: { parse: [], users: [], roles: [], repliedUser: false },
     });
-    return 'edited';
+    return { status: 'edited', message: edited || target };
   } catch (error) {
-    if (isEgressRateLimitError(error)) return 'rate_limited';
+    if (isEgressRateLimitError(error)) return { status: 'rate_limited', message: null };
     logger.warn(`[CHAT_REPLY_FALLBACK] Placeholder edit failed (${String(error?.code || 'unknown').slice(0, 40)}); sending a new reply.`);
-    return 'none';
+    return { status: 'none', message: null };
   }
 }
 
@@ -385,9 +387,11 @@ async function replyInChunks(message, content, { onChunkDelivered, placeholder }
   const [firstChunk, ...restChunks] = splitReply(content);
 
   const placeholderResult = await editPlaceholderWithFirstChunk(placeholder, firstChunk);
-  if (placeholderResult === 'rate_limited') return false;
-  if (placeholderResult !== 'edited') try {
-    await message.reply({
+  if (placeholderResult.status === 'rate_limited') return false;
+  // The message that carries the first part: the thread of a long reply is opened under it.
+  let firstMessage = placeholderResult.message;
+  if (placeholderResult.status !== 'edited') try {
+    firstMessage = await message.reply({
       content: firstChunk,
       allowedMentions: { parse: [], users: [], roles: [], repliedUser: false },
     });
@@ -405,7 +409,7 @@ async function replyInChunks(message, content, { onChunkDelivered, placeholder }
 
     logger.warn('[CHAT_REPLY_FALLBACK] Source message is unavailable; sending an unreferenced channel message.');
     try {
-      await message.channel.send({
+      firstMessage = await message.channel.send({
         content: firstChunk,
         allowedMentions: { parse: [], users: [], roles: [], repliedUser: false },
       });
@@ -417,9 +421,13 @@ async function replyInChunks(message, content, { onChunkDelivered, placeholder }
 
   onChunkDelivered?.();
 
+  // A reply of several parts goes on in a thread under the first one when it can (longReplyThread.js); otherwise in the channel.
+  const thread = restChunks.length ? await openLongReplyThread(message, firstMessage) : null;
+  const target = thread || message.channel;
+
   for (const chunk of restChunks) {
     try {
-      await message.channel.send({
+      await target.send({
         content: chunk,
         allowedMentions: { parse: [], users: [], roles: [], repliedUser: false },
       });
@@ -942,6 +950,9 @@ async function handleMentionMessage(message, {
           preferredName: memory.enabled ? memory.preferredName || null : null,
           memoryEnabled: memory.enabled,
           channelMemory,
+          // In a thread 小吉 opened for a long reply, or when the request plainly asks for a long text, the answer may
+          // be long (longReplyThread.js).
+          longForm: isLongReplyThread(message.channel, message.client?.user?.id) || wantsLongAnswer(requestText),
         });
       } catch (error) {
         if (isProviderRateLimitError(error)) {

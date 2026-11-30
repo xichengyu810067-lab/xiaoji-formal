@@ -42,7 +42,7 @@
 | 區塊 id | 底色 | 內容 | 陪伴台詞 |
 |---|---|---|---|
 | `top` | pink | 標語、按鈕、可互動的小吉頭像與對話卡 | — |
-| `live-overview` | mint | 公開功能、公開版本、目前狀態三張卡（`app.js` 讀 `/api/public/overview`） | 這裡看得到小吉今天的狀態！ |
+| `live-overview` | mint | 公開功能、公開版本、使用小吉的伺服器數、目前狀態四張卡（`app.js` 讀 `/api/public/overview`；伺服器數只顯示數字，讀不到或不是整數時顯示「—」） | 這裡看得到小吉今天的狀態！ |
 | `about` | lavender | 小吉檔案卡與三張價值卡 | 想多認識小吉一點嗎？嘿嘿 |
 | `features` | peach | 搜尋框（送出到 `guide.html?q=`）、功能亮點卡（產生區塊 `home-highlights`） | 想找特定功能？用搜尋框問小吉～ |
 
