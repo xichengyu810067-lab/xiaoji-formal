@@ -199,6 +199,14 @@ async function loadPublicStatusData(now, { healthReader = listFeatureHealth, usa
   };
 }
 
+// The number of servers the bot is in, from the guilds its Discord connection holds. Only a number: no server name or id
+// leaves the bot. It is null (unknown) until the connection is ready, so a start that has not received its servers yet is
+// not reported as "0 servers".
+function readAdoptedCount(client) {
+  const size = client?.guilds?.cache?.size;
+  return client?.isReady?.() === true && Number.isSafeInteger(size) && size >= 0 ? size : null;
+}
+
 async function buildPublicStatusSnapshot(client, { now = new Date(), healthReader, usageReader } = {}) {
   const safeNow = now instanceof Date && !Number.isNaN(now.getTime()) ? new Date(now.getTime()) : new Date();
   const data = await loadPublicStatusData(safeNow, { healthReader, usageReader });
@@ -221,7 +229,7 @@ async function buildPublicStatusSnapshot(client, { now = new Date(), healthReade
       latencyMs: null,
     },
     guilds: {
-      adoptedCount: null,
+      adoptedCount: readAdoptedCount(client),
     },
     usage: {
       date: data.usageDate,

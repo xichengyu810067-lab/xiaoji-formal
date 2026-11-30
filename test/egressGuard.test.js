@@ -249,6 +249,7 @@ test('egress rejects an inherited toJSON hook before the transport can serialize
   }
 });
 
+const SYNTHETIC_GIF = Buffer.concat([Buffer.from('GIF89a'), Buffer.alloc(10), Buffer.from([0x3b])]);
 const SYNTHETIC_PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.from('synthetic')]);
 
 function messageWithFiles(files, body = { content: 'panel' }, extra = {}) {
@@ -322,6 +323,22 @@ test('egress admits only plain, named, allow-listed files and refuses every othe
   assert.deepEqual(check([png('a.png', { description: 'x' })]), refused);
   assert.deepEqual(check([png('a.png', { contentType: 'text/html' })]), refused);
   assert.deepEqual(check([{ attachment: SYNTHETIC_PNG, name: 'a.png' }]), refused);
+
+  // A GIF (an action of the farm or the kitchen played as a picture) is admitted as one only when it is one.
+  const gif = (name = 'farm-water.gif', fields = {}) => ({ name, data: SYNTHETIC_GIF, ...fields });
+  assert.deepEqual(check([gif()]), admitted);
+  assert.deepEqual(check([gif('farm-water.gif', { contentType: 'image/gif' })]), admitted);
+  assert.deepEqual(check([gif('a.gif', { data: Buffer.concat([Buffer.from('GIF87a'), SYNTHETIC_GIF.subarray(6)]) })]), admitted);
+  assert.deepEqual(check([gif('a.gif', { contentType: 'image/png' })]), refused);
+  assert.deepEqual(check([png('a.png', { contentType: 'image/gif' })]), refused);
+  assert.deepEqual(check([gif('a.png')]), refused);
+  assert.deepEqual(check([png('a.gif')]), refused);
+  assert.deepEqual(check([gif('a.gif', { data: SYNTHETIC_GIF.subarray(0, SYNTHETIC_GIF.length - 1) })]), refused);
+  assert.deepEqual(check([gif('a.gif', { data: Buffer.concat([Buffer.from('GIF90a'), SYNTHETIC_GIF.subarray(6)]) })]), refused);
+  assert.deepEqual(check([gif('a.gif', { data: Buffer.from('GIF89a') })]), refused);
+  assert.deepEqual(check([gif('a.gif', { data: SYNTHETIC_GIF.toString('latin1') })]), refused);
+  assert.deepEqual(check([gif('a.GIF')]), refused);
+  assert.deepEqual(check([gif('a.gif.exe')]), refused);
 
   // The data.
   const { Readable } = require('node:stream');

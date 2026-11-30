@@ -1,6 +1,7 @@
 'use strict';
 
 const crypto = require('node:crypto');
+const { isAllowedWelcomeContent } = require('./welcomeMessage');
 
 const SNOWFLAKE = /^\d{17,20}$/u;
 const DISCORD_EPOCH = 1_420_070_400_000n;
@@ -22,10 +23,12 @@ function sha256(value) {
   return crypto.createHash('sha256').update(value).digest('hex');
 }
 
-function isExactWelcomeBody(body, memberId) {
+// The body of a welcome has exactly two keys. Its text is the default welcome or a server's own text that welcomeMessage.js
+// accepts (it mentions only the new member and holds no link or mass mention), and only that member may be notified.
+function isAllowedWelcomeBody(body, memberId) {
   if (!body || typeof body !== 'object' || Array.isArray(body) ||
       Object.keys(body).sort().join(',') !== 'allowed_mentions,content' ||
-      body.content !== `歡迎 <@${memberId}> 加入伺服器！小吉在這裡向你打招呼～`) return false;
+      !isAllowedWelcomeContent(body.content, memberId)) return false;
   const mentions = body.allowed_mentions;
   return Boolean(mentions && typeof mentions === 'object' && !Array.isArray(mentions) &&
     Object.keys(mentions).sort().join(',') === 'parse,replied_user,roles,users' &&
@@ -146,7 +149,7 @@ function createPublicEffectAuthority() {
     const expectedRoute = `/channels/${target}/messages`;
     if (effect?.purposeId !== source.purposeId || effect?.action !== 'welcome-message.create' ||
         !SNOWFLAKE.test(target) || method !== 'POST' || route !== expectedRoute ||
-        !isExactWelcomeBody(effect?.body, source.memberId)) return null;
+        !isAllowedWelcomeBody(effect?.body, source.memberId)) return null;
     eventGrants.delete(eventGrant);
     let body;
     let payloadDigest;

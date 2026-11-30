@@ -25,14 +25,15 @@ const { emitSafetyEvent: emitCatalogSafetyEvent, reportSecurityAlert } = require
 const METHODS = new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']);
 const SNOWFLAKE = /^\d{16,22}$/u;
 // Uploaded files, as discord.js hands them to REST (RawFile: { name, data, contentType }).
-// The public features send a rendered PNG panel (games) and a UTF-8 member list (coin-admin);
-// nothing else is admitted. Discord accepts at most 10 files per message.
+// The public features send a rendered PNG panel (games), a GIF that plays an action of the farm or the kitchen, and a
+// UTF-8 member list (coin-admin); nothing else is admitted. Discord accepts at most 10 files per message.
 const MAX_FILES = 10;
 const MAX_FILE_NAME_LENGTH = 128;
-const FILE_NAME = /^[A-Za-z0-9](?:[A-Za-z0-9_-]|\.(?!\.))*\.(png|txt)$/u;
+const FILE_NAME = /^[A-Za-z0-9](?:[A-Za-z0-9_-]|\.(?!\.))*\.(png|gif|txt)$/u;
 const FILE_FIELDS = new Set(['name', 'data', 'contentType']);
 const FILE_CONTENT_TYPES = Object.freeze({
   png: new Set(['image/png']),
+  gif: new Set(['image/gif']),
   txt: new Set(['text/plain', 'text/plain; charset=utf-8']),
   json: new Set(['application/json', 'application/json; charset=utf-8']),
   csv: new Set(['text/csv', 'text/csv; charset=utf-8']),
@@ -42,12 +43,24 @@ const FILE_CONTENT_TYPES = Object.freeze({
 // text file starting with "GIF89a" or "%PDF" would go out as an image or a PDF.
 const SENT_CONTENT_TYPE = Object.freeze({
   png: 'image/png',
+  gif: 'image/gif',
   txt: 'text/plain; charset=utf-8',
   json: 'application/json; charset=utf-8',
   csv: 'text/csv; charset=utf-8',
   html: MEMORY_REPORT_CONTENT_TYPE,
 });
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const GIF_SIGNATURES = Object.freeze([Buffer.from('GIF87a', 'ascii'), Buffer.from('GIF89a', 'ascii')]);
+const GIF_TRAILER = 0x3b;
+const MIN_GIF_BYTES = 14;
+
+// True when the bytes begin the way the file type says (and a GIF also ends the way one does): a file is admitted as
+// an image by what it is, never by its name or the type it claims.
+function looksLikeImage(extension, bytes) {
+  if (extension === 'png') return bytes.length >= PNG_SIGNATURE.length && bytes.subarray(0, PNG_SIGNATURE.length).equals(PNG_SIGNATURE);
+  return bytes.length >= MIN_GIF_BYTES && bytes[bytes.length - 1] === GIF_TRAILER
+    && GIF_SIGNATURES.some((signature) => bytes.subarray(0, signature.length).equals(signature));
+}
 const UTF8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 // Size limits for the files of one request, both as given and as sent. They bound what is copied
 // and scanned here and stay far above what the public features send: a panel image of at most
@@ -357,17 +370,16 @@ function inspectFile(file, approval, budget, rules) {
   const { name, data, contentType } = fields;
   if (contentType !== undefined && !FILE_CONTENT_TYPES[extension].has(contentType)) return null;
   const limit = Math.min(rules.maxFileBytes, budget);
-  if (extension === 'png') {
+  if (extension === 'png' || extension === 'gif') {
     if (!isUint8Array(data)) return null;
     // Measured before the copy, which takes at most that many bytes, and measured again after it: a
     // view of a growable shared buffer can grow in between, and a file whose size changed is refused.
     const given = Reflect.apply(typedArrayByteLength, data, []);
     if (given < PNG_SIGNATURE.length || given > limit) return null;
     const bytes = copyMeasured(data, given);
-    if (!bytes || bytes.length < PNG_SIGNATURE.length || bytes.length > limit) return null;
-    if (!bytes.subarray(0, PNG_SIGNATURE.length).equals(PNG_SIGNATURE)) return null;
+    if (!bytes || bytes.length > limit || !looksLikeImage(extension, bytes)) return null;
     return {
-      file: Object.freeze({ name, data: bytes, contentType: SENT_CONTENT_TYPE.png }),
+      file: Object.freeze({ name, data: bytes, contentType: SENT_CONTENT_TYPE[extension] }),
       size: Math.max(given, bytes.length), changed: false,
     };
   }

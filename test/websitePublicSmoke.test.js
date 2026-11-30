@@ -10,6 +10,7 @@ test('official pages link to the public release and retain the feature list', ()
   const statusPage = fs.readFileSync(path.join(__dirname, '../website/status.html'), 'utf8');
   assert.match(homepage, /https:\/\/github\.com\/xichengyu810067-lab\/xiaoji-formal\/releases/);
   assert.match(homepage, /data-metric="version"/);
+  assert.match(homepage, /data-metric="guilds"/);
   assert.match(statusPage, /逐項即時狀態/);
   assert.ok(PUBLIC_FEATURE_CATALOG.some((item) => item.key === 'sudoku'));
   assert.deepEqual(PUBLIC_FEATURE_CATALOG.find((item) => item.key === 'welcome'), {

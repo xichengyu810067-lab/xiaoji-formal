@@ -303,12 +303,13 @@ html.js .site-header:not(.is-scrolled) { min-height: 76px; border-color: transpa
 .section-heading .kicker { margin: 0; }
 .freshness { text-align: right; font-size: 0.78rem; }
 
-.metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 .metric-card { min-height: 162px; padding: 25px; display: flex; gap: 17px; align-items: flex-start; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-soft); }
 .metric-icon { width: 43px; height: 43px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 15px; font-weight: 800; }
 .metric-icon.pink { color: var(--accent-text); background: var(--pink-pale); }
 .metric-icon.lavender { color: var(--accent-2-text); background: var(--lavender-pale); }
 .metric-icon.mint { color: var(--mint-text); background: var(--mint-pale); }
+.metric-icon.sky { color: var(--ink-soft); background: var(--peach-pale); }
 .metric-card p { margin: 1px 0 3px; color: var(--ink-soft); font-size: 0.82rem; font-weight: 600; }
 .metric-card strong { display: block; font-size: clamp(1.65rem, 2.8vw, 2.4rem); line-height: 1.3; }
 .metric-card small { display: block; margin-top: 4px; color: var(--ink-faint); font-size: 0.75rem; }
@@ -369,6 +370,10 @@ html.js .reveal.from-above:not(.is-visible) { transform: translateY(-16px); }
 @keyframes breathe { 0%, 100% { transform: scale(1) rotate(-1deg); } 50% { transform: scale(1.025) rotate(1deg); } }
 @keyframes happy-hop { 0% { transform: translateY(0) scale(1); } 35% { transform: translateY(-16px) scale(1.03, 0.98); } 70% { transform: translateY(2px) scale(0.99, 1.02); } 100% { transform: translateY(0) scale(1); } }
 @keyframes heart-rise { 0% { opacity: 0; transform: translate(-50%, 0) scale(0.6); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--heart-x, 0px)), -170px) scale(1.15); } }
+
+@media (max-width: 1180px) {
+  .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+}
 
 @media (max-width: 900px) {
   .site-header { top: 8px; margin-top: 8px; flex-wrap: wrap; }

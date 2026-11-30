@@ -2,8 +2,10 @@ const { SlashCommandBuilder } = require('discord.js');
 const farmService = require('../systems/farm/farmService');
 const { FARM_RULES, RECIPE_CHOICES } = require('../systems/farm/farmCatalog');
 const { FarmError } = require('../systems/farm/farmRules');
-const { replyFarmError, requireGuild, saleNotice, witheredNotice } = require('../systems/farm/discord/farmDiscord');
-const { buffText, collectionText, pantryText, recipesText } = require('../systems/farm/discord/farmPresenter');
+const {
+  animationFor, cookNotice, eatNotice, openKitchenPanel, replyFarmError, requireGuild, saleNotice, sendKitchenPanel,
+} = require('../systems/farm/discord/farmDiscord');
+const { collectionText, recipesText } = require('../systems/farm/discord/farmPresenter');
 const { replyEphemeral } = require('../utils/moderation');
 
 const dishOption = (option, description, required) => option
@@ -21,7 +23,7 @@ const data = new SlashCommandBuilder()
       .setName('recipe').setDescription('要做的料理').setRequired(true).addChoices(...RECIPE_CHOICES))
     .addIntegerOption((option) => option
       .setName('quantity').setDescription('份數；未填時做 1 份').setMinValue(1).setMaxValue(FARM_RULES.maxActionQuantity)))
-  .addSubcommand((subcommand) => subcommand.setName('pantry').setDescription('查看你的料理、作物與目前加成'))
+  .addSubcommand((subcommand) => subcommand.setName('pantry').setDescription('打開你的廚房卡片：料理、作物、加成與按鈕'))
   .addSubcommand((subcommand) => subcommand
     .setName('eat')
     .setDescription('吃一道料理，得到農場加成；收到的禮物會先吃')
@@ -56,10 +58,7 @@ module.exports = {
       requireGuild(interaction);
       const { guildId } = interaction;
       const userId = interaction.user.id;
-      if (action === 'pantry') {
-        const result = await farmService.viewFarm(guildId, userId);
-        return privateReply(interaction, [witheredNotice(result), pantryText(result.state, result.time)]);
-      }
+      if (action === 'pantry') return openKitchenPanel(interaction);
       if (action === 'collection') {
         const result = await farmService.viewFarm(guildId, userId);
         return privateReply(interaction, [collectionText(result.state)]);
@@ -68,19 +67,11 @@ module.exports = {
         const result = await farmService.cook(guildId, userId, {
           recipe: interaction.options.getString('recipe', true), quantity: interaction.options.getInteger('quantity') ?? 1,
         });
-        return privateReply(interaction, [
-          witheredNotice(result),
-          `🍳 做好了 ${result.quantity} 份${result.recipe.name}！`,
-          result.firstTime ? `📖 第一次做出${result.recipe.name}，已記入料理圖鑑。` : null,
-          `可以用 /kitchen sell 賣掉（每份 ${result.recipe.salePrice} 吉幣）、/kitchen eat 吃掉，或 /kitchen gift 送人。`,
-        ]);
+        return sendKitchenPanel(interaction, result, [cookNotice(result)], animationFor('cook', result));
       }
       if (action === 'eat') {
         const result = await farmService.eat(guildId, userId, { recipe: interaction.options.getString('dish', true) });
-        return privateReply(interaction, [
-          witheredNotice(result),
-          `😋 吃了${result.source === 'gift' ? '別人送的' : '自己做的'}${result.recipe.name}：${buffText(result.recipe.buff)}。`,
-        ]);
+        return sendKitchenPanel(interaction, result, [eatNotice(result)], animationFor('eat', result));
       }
       if (action === 'gift') {
         const receiver = interaction.options.getUser('user', true);
@@ -91,7 +82,7 @@ module.exports = {
         });
         await interaction.reply({
           content: `🎁 ${interaction.user} 送給 ${receiver} ${result.quantity} 份${result.recipe.name}！`
-            + `收到的料理可以用 /kitchen eat 吃掉，得到農場加成（不能轉賣）。`,
+            + `收到的料理可以用 /kitchen eat 或 /kitchen pantry 的卡片吃掉，得到農場加成（不能轉賣）。`,
           allowedMentions: { users: [receiver.id] },
         });
         return { ok: true, giftsLeft: result.giftsLeft };
@@ -100,7 +91,7 @@ module.exports = {
         const result = await farmService.sell(guildId, userId, {
           kind: 'dish', key: interaction.options.getString('dish'), quantity: interaction.options.getInteger('quantity'),
         });
-        return privateReply(interaction, [witheredNotice(result), saleNotice(result)]);
+        return sendKitchenPanel(interaction, result, [saleNotice(result)], animationFor('dish-sell', result));
       }
       return replyEphemeral(interaction, '找不到這個廚房子指令。');
     } catch (error) {

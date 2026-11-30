@@ -1,6 +1,7 @@
 const { ChannelType, PermissionFlagsBits, Routes } = require('discord.js');
 const { getHostOperationContext } = require('../platform/hostOperationContext');
-const { getGuildConfig, setGuildWelcomeChannel } = require('../utils/guildConfig');
+const { getGuildConfig, setGuildWelcomeChannel, setGuildWelcomeSettings } = require('../utils/guildConfig');
+const { isAllowedWelcomeContent, renderWelcomeContent } = require('../platform/welcomeMessage');
 const { resolveBotMember } = require('../utils/botMember');
 const logger = require('../utils/logger');
 
@@ -122,8 +123,33 @@ function setWelcomeChannel(guildId, channelId) {
   return setGuildWelcomeChannel(guildId, channelId).welcomeChannelId;
 }
 
-function formatWelcomeMessage(member) {
-  return `歡迎 ${member} 加入伺服器！小吉在這裡向你打招呼～`;
+// What /set-welcome shows: the channel (null when none was set), the custom text (null for the default text) and
+// whether the welcome is on (it is, until a server turns it off).
+function getWelcomeSettings(guildId) {
+  const config = getGuildConfig(guildId);
+  return { channelId: config.welcomeChannelId, message: config.welcomeMessage, enabled: config.welcomeEnabled !== false };
+}
+
+// Stores what /set-welcome changed for a server in one write: { channelId, message, enabled }, each only when it
+// changed. message is the text as validateWelcomeTemplate accepted it, or null for the default. Returns the settings
+// as stored.
+function setWelcomeSettings(guildId, { channelId, message, enabled } = {}) {
+  const patch = {};
+  if (channelId !== undefined) patch.welcomeChannelId = channelId;
+  if (message !== undefined) patch.welcomeMessage = message;
+  if (enabled !== undefined) patch.welcomeEnabled = enabled;
+  const stored = setGuildWelcomeSettings(guildId, patch);
+  return { channelId: stored.welcomeChannelId, message: stored.welcomeMessage, enabled: stored.welcomeEnabled };
+}
+
+// The welcome for a member: the server's own text with {member} and {server} filled in, or the default text. A text
+// that would not be allowed once filled in (a server name cannot make it so, but a stored file can be edited by hand)
+// is not sent: the default text goes out instead.
+function formatWelcomeMessage(member, template = null) {
+  const fallback = `歡迎 ${member} 加入伺服器！小吉在這裡向你打招呼～`;
+  if (!template) return fallback;
+  const content = renderWelcomeContent(template, { memberMention: String(member), serverName: member?.guild?.name });
+  return isAllowedWelcomeContent(content, member?.id) ? content : fallback;
 }
 
 // A partial member of the bot (discord.js hands one over when the bot is not cached, as the client keeps
@@ -152,6 +178,13 @@ async function handleGuildMemberWelcome(member, options = {}) {
 
   const config = options.config || getGuildConfig(member.guild.id);
   const testReporter = member.client?.testControlPolicy?.reporter;
+  // A server that turned the welcome off with /set-welcome gets none. Nothing was queued, so the member is not
+  // marked as welcomed (guildMemberAdd.js) and is greeted if the server turns it back on before they join again.
+  if (config.welcomeEnabled === false) {
+    if (testReporter) testReporter.deny('TEST_WELCOME_UNAVAILABLE', 'welcome');
+    else logger.info(`[Welcome] guild=${member.guild.id} skipped=disabled`);
+    return false;
+  }
   const botMember = await fetchBotMember(member.guild).catch(() => null);
   if (!botMember) {
     if (testReporter) testReporter.deny('TEST_WELCOME_UNAVAILABLE', 'welcome');
@@ -211,7 +244,7 @@ async function handleGuildMemberWelcome(member, options = {}) {
     return false;
   }
   const body = Object.freeze({
-    content: formatWelcomeMessage(member),
+    content: formatWelcomeMessage(member, config.welcomeMessage),
     allowed_mentions: Object.freeze({ parse: [], users: [member.id], roles: [], replied_user: false }),
   });
   const effect = Object.freeze({
@@ -242,6 +275,8 @@ module.exports = {
   canSendWelcome,
   createWelcomeChannelLookup,
   formatWelcomeMessage,
+  getWelcomeSettings,
   handleGuildMemberWelcome,
   setWelcomeChannel,
+  setWelcomeSettings,
 };

@@ -7,7 +7,7 @@
 
 <br>
 
-<a href="https://github.com/xichengyu810067-lab/xiaoji-formal/releases"><img src="https://img.shields.io/badge/%E7%89%88%E6%9C%AC-1.3.4-e8789f?style=for-the-badge" alt="版本 1.3.4"></a>
+<a href="https://github.com/xichengyu810067-lab/xiaoji-formal/releases"><img src="https://img.shields.io/badge/%E7%89%88%E6%9C%AC-1.3.5-e8789f?style=for-the-badge" alt="版本 1.3.5"></a>
 <a href="https://xiaoji-zeta.vercel.app"><img src="https://img.shields.io/badge/%E5%AE%98%E7%B6%B2-%E9%BB%9E%E6%88%91%E9%80%B2%E5%85%A5-f19a84?style=for-the-badge" alt="官網"></a>
 <a href="https://discord.gg/TqkCx9kYmk"><img src="https://img.shields.io/badge/%E5%AE%98%E6%96%B9%E7%A4%BE%E7%BE%A4-%E5%8A%A0%E5%85%A5-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="官方社群"></a>
 <a href="https://xiaoji-zeta.vercel.app/status.html"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fxiaoji-public-status.xichengyu810067.workers.dev%2Fapi%2Fpublic%2Fbadge&style=for-the-badge" alt="小吉現在的狀態"></a>
@@ -23,7 +23,7 @@
 
 <table>
 <tr>
-<td width="50%"><h4><a href="#new">1　30 秒看懂 1.3.4 更新</a></h4></td>
+<td width="50%"><h4><a href="#new">1　30 秒看懂 1.3.5 更新</a></h4></td>
 <td width="50%"><h4><a href="#weather">　2.6　查天氣</a></h4></td>
 </tr>
 <tr>
@@ -54,12 +54,12 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/divider-dark.svg"><img src="docs/images/readme/divider-light.svg" alt="" width="100%"></picture>
 
-<h2><a id="new"></a><img src="docs/images/readme/titles/new.svg" alt="30 秒看懂 1.3.4 更新"></h2>
+<h2><a id="new"></a><img src="docs/images/readme/titles/new.svg" alt="30 秒看懂 1.3.5 更新"></h2>
 
 <table>
 <tr>
-<td width="50%" align="center"><img src="docs/images/turtle-soup-start.png" alt="海龜湯：題目完整顯示在卡片上，按「提問」或「猜答案」" width="100%"></td>
-<td width="50%" align="center"><img src="docs/images/checkers-board.png" alt="六角星跳棋：卡片標出每位玩家的棋色與座位，棋盤上每個點都有名稱" width="100%"></td>
+<td width="50%" align="center"><img src="docs/images/readme/farm.gif" alt="像素農場：播種、澆水、收成、出售，作物從種子長到成熟" width="100%"></td>
+<td width="50%" align="center"><img src="docs/images/readme/kitchen.gif" alt="像素廚房：做料理、吃料理、送禮、賣料理" width="100%"></td>
 </tr>
 </table>
 
@@ -67,40 +67,40 @@
 <tr>
 <td width="33%" valign="top">
 
-### 🐢 海龜湯有 AI 裁判
-你提問，小吉用 Claude 回答「是、否、無關」；猜答案時回「答對」或「未答對，再想想看！」。答對後按「查看湯底」，只有你看得到完整湯底。
+### 🌱 農場變成像素小遊戲
+用 /farm view 打開一幅像素畫的田地：作物從種子、發芽長到成熟，澆過水的土會變深。播種、澆水、收成、出售都會先播一段動畫。
 
 </td>
 <td width="33%" valign="top">
 
-### 🧭 六角星跳棋看得懂了
-大廳和對局卡片會列出每位玩家的棋色與座位，並說明座標怎麼輸入；棋盤上每個點都標了名稱，走子照著輸入就好。
+### 🍳 廚房也有畫面
+用 /kitchen pantry 在同一則訊息換成爐灶與料理架。做料理、吃料理、賣料理、送禮都有動畫；送禮先選料理，再選收禮的人。
 
 </td>
 <td width="33%" valign="top">
 
-### 🏁 棋局怎麼結束，一眼看懂
-西洋棋、五子棋、圍棋、象棋、六角星跳棋結束時，畫面底部用中文寫明結果，例如「將死，白方獲勝」「雙方同意和局」。
+### ✍️ 歡迎文字自己寫
+用 /set-welcome 自訂歡迎文字（300 字以內，可用 {member}、{server}），只想改文字時不必重設頻道；不帶任何選項會顯示目前的設定。
 
 </td>
 </tr>
 <tr>
 <td valign="top">
 
-### 📛 想被叫什麼，自己決定
-用 /memory nickname 設定小吉怎麼稱呼你，不想用了隨時清除。
+### 🔕 不想歡迎就關掉
+用 /set-welcome 的 enabled 一鍵關掉歡迎，新成員加入時小吉就不再送；想開隨時再開，頻道和文字都不會被動到。
 
 </td>
 <td valign="top">
 
-### 🧩 每日猜謎與議題由 Claude 出題
-每天寫一則新的（Claude 暫時無法出題時改用內建題庫）；出題時不會送出任何成員或伺服器的資料。
+### 🧵 長回覆開討論串
+一則回覆超過 1800 字時，第一段回在頻道，其餘放進「小吉的長回覆」討論串，頻道不會被洗版。
 
 </td>
 <td valign="top">
 
-### 📊 狀態頁更準
-服務要持續出問題一段時間才會標成異常，不會再為一下子的卡頓誤報。
+### 🌐 官網看得到有多少伺服器
+首頁多一張「使用小吉的伺服器」卡片，只公開數字，不公開伺服器名稱或 ID。
 
 </td>
 </tr>
@@ -170,7 +170,7 @@
 - 海龜湯：小吉用 AI 當裁判，回答「是、否、無關」；猜中後用「查看湯底」私下看完整湯底。你的提問與猜測會送到 AI 判定，詳見隱私權政策。
 - 棋類（西洋棋、五子棋、圍棋、象棋、六角星跳棋）：開桌後由「加入」按鈕入座，卡片會寫明誰是哪一方，結束時用中文說明結果。
 - 狼人殺：用 /board start 開局，小吉當法官。
-- /farm 種作物、/kitchen 做料理，可以出售、品嚐或送人。
+- /farm 打開像素畫的農場，種作物、澆水、收成；/kitchen 在同一則訊息換成廚房，做料理、吃料理、送人或出售。每個動作都會播一段動畫。
 - /spark-relay 星火接續：小吉隨機分組，每天輪一個人完成小任務，全組都有參與才發獎金。
 
 <table>
@@ -267,7 +267,7 @@ flowchart LR
 
 <h2><a id="more"></a><img src="docs/images/readme/titles/more.svg" alt="想知道更多"></h2>
 
-- 這次更新的完整內容：[1.3.4 版本說明](docs/releases/1.3.4.md)、[1.3.3 版本說明](docs/releases/1.3.3.md)
+- 這次更新的完整內容：[1.3.5 版本說明](docs/releases/1.3.5.md)、[1.3.4 版本說明](docs/releases/1.3.4.md)、[1.3.3 版本說明](docs/releases/1.3.3.md)
 - 使用說明：[使用指南](docs/USER_GUIDE.md)
 
 <details>

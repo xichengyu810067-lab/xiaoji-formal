@@ -2,10 +2,13 @@ const { SlashCommandBuilder } = require('discord.js');
 const farmService = require('../systems/farm/farmService');
 const { CROP_CHOICES, FARM_RULES } = require('../systems/farm/farmCatalog');
 const {
+  animationFor,
+  expandNotice,
   fertilizeNotice,
   harvestNotice,
   openFarmPanel,
   plantNotice,
+  reclaimNotice,
   replyFarmError,
   requireGuild,
   saleNotice,
@@ -26,7 +29,7 @@ const data = new SlashCommandBuilder()
   .setName('farm')
   .setDescription('小吉農場：播種、澆水、收成與出售作物')
   .setDMPermission(false)
-  .addSubcommand((subcommand) => subcommand.setName('view').setDescription('打開你的農場面板'))
+  .addSubcommand((subcommand) => subcommand.setName('view').setDescription('打開你的農場卡片'))
   .addSubcommand((subcommand) => subcommand.setName('shop').setDescription('查看種子、土地與化肥的價格與規則'))
   .addSubcommand((subcommand) => subcommand
     .setName('plant')
@@ -68,35 +71,33 @@ module.exports = {
         const result = await farmService.plant(guildId, userId, {
           crop: interaction.options.getString('crop', true), plot: interaction.options.getInteger('plot'),
         });
-        return sendFarmPanel(interaction, result, [plantNotice(result)]);
+        return sendFarmPanel(interaction, result, [plantNotice(result)], animationFor('plant', result));
       }
       if (action === 'water') {
         const result = await farmService.water(guildId, userId);
-        return sendFarmPanel(interaction, result, [waterNotice(result)]);
+        return sendFarmPanel(interaction, result, [waterNotice(result)], animationFor('water', result));
       }
       if (action === 'harvest') {
         const result = await farmService.harvest(guildId, userId);
-        return sendFarmPanel(interaction, result, [harvestNotice(result)]);
+        return sendFarmPanel(interaction, result, [harvestNotice(result)], animationFor('harvest', result));
       }
       if (action === 'sell') {
         const result = await farmService.sell(guildId, userId, {
           kind: 'crop', key: interaction.options.getString('crop'), quantity: interaction.options.getInteger('quantity'),
         });
-        return sendFarmPanel(interaction, result, [saleNotice(result)]);
+        return sendFarmPanel(interaction, result, [saleNotice(result)], animationFor('crop-sell', result));
       }
       if (action === 'fertilize') {
         const result = await farmService.fertilize(guildId, userId, { plot: interaction.options.getInteger('plot', true) });
-        return sendFarmPanel(interaction, result, [fertilizeNotice(result)]);
+        return sendFarmPanel(interaction, result, [fertilizeNotice(result)], animationFor('fertilize', result));
       }
       if (action === 'expand') {
         const result = await farmService.expand(guildId, userId);
-        return sendFarmPanel(interaction, result,
-          [`🚜 花 ${result.cost} 吉幣擴充了第 ${result.plot + 1} 格土地。錢包剩 ${result.balance} 吉幣。`]);
+        return sendFarmPanel(interaction, result, [expandNotice(result)], animationFor('expand', result));
       }
       if (action === 'reclaim') {
         const result = await farmService.reclaim(guildId, userId, { plot: interaction.options.getInteger('plot', true) });
-        return sendFarmPanel(interaction, result,
-          [`⛏️ 花 ${result.cost} 吉幣重新開墾了第 ${result.plot + 1} 格，化肥次數歸零。錢包剩 ${result.balance} 吉幣。`]);
+        return sendFarmPanel(interaction, result, [reclaimNotice(result)], animationFor('reclaim', result));
       }
       return replyEphemeral(interaction, '找不到這個農場子指令。');
     } catch (error) {

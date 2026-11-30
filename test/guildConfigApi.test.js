@@ -97,6 +97,8 @@ const KNOWN_GUILD = {
 const NEW_GUILD_ENTRY = [
   `  "${GUILD}": {`,
   `    "welcomeChannelId": "${CHANNEL}",`,
+  '    "welcomeMessage": null,',
+  '    "welcomeEnabled": true,',
   '    "weatherDefaultCity": null,',
   '    "memory": {',
   '      "sharePublicAcrossChannels": false',
@@ -150,6 +152,8 @@ const SCENARIOS = Object.freeze([
       '{',
       `  "${GUILD}": {`,
       `    "welcomeChannelId": "${CHANNEL}",`,
+      '    "welcomeMessage": null,',
+      '    "welcomeEnabled": true,',
       '    "weatherDefaultCity": "London",',
       '    "memory": {',
       '      "sharePublicAcrossChannels": true',
@@ -189,6 +193,8 @@ test('setWelcomeChannel returns the stored channel, and an empty channel clears 
     '{',
     `  "${GUILD}": {`,
     '    "welcomeChannelId": null,',
+    '    "welcomeMessage": null,',
+    '    "welcomeEnabled": true,',
     '    "weatherDefaultCity": null,',
     '    "memory": {',
     '      "sharePublicAcrossChannels": false',
@@ -243,7 +249,7 @@ function createSetWelcomeInteraction({
     replied: false,
     deferred: false,
     inGuild: () => inGuild,
-    options: { getChannel: () => ({ id: channel.id }) },
+    options: { getChannel: () => ({ id: channel.id }), getString: () => null, getBoolean: () => null },
     reply: async (payload) => { replies.push(payload); },
   };
   return { interaction, replies, hooks, channel };
@@ -455,6 +461,7 @@ test('the two commands no longer load guildConfig themselves, and guildConfig ke
     'readAllGuildConfig',
     'setGuildConfig',
     'setGuildWelcomeChannel',
+    'setGuildWelcomeSettings',
     'setWeatherDefaultCity',
     'updateGuildConfig',
     'writeAllGuildConfig',

@@ -992,6 +992,31 @@ async function listFeatureUsageForDate(usageDate) {
   );
 }
 
+// The usage rows of every day from sinceDate (YYYY-MM-DD, Taipei) on, oldest first; with featureKeyPrefix only the
+// features whose key starts with it (a prefix compare, so "_" is not a wildcard).
+async function listFeatureUsageSince(sinceDate, { featureKeyPrefix = null } = {}) {
+  const normalizedDate = String(sinceDate || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(normalizedDate)) {
+    throw new FeaturePlatformError('INVALID_ARGUMENT', 'sinceDate must use YYYY-MM-DD.');
+  }
+  const prefix = featureKeyPrefix === null ? null : String(featureKeyPrefix);
+
+  return withCoinDatabase((api) =>
+    api.all(
+      `SELECT usage_date, feature_key, metric_key, usage_count
+       FROM feature_usage_daily
+       WHERE usage_date >= ?${prefix === null ? '' : ' AND substr(feature_key, 1, ?) = ?'}
+       ORDER BY usage_date, feature_key, metric_key`,
+      prefix === null ? [normalizedDate] : [normalizedDate, prefix.length, prefix]
+    ).map((row) => ({
+      usageDate: row.usage_date,
+      featureKey: row.feature_key,
+      metricKey: row.metric_key,
+      usageCount: Number(row.usage_count),
+    }))
+  );
+}
+
 async function setFeatureHealth(featureKey, status, { detail = null, now = new Date() } = {}) {
   const normalizedFeatureKey = requireFeatureKey(featureKey);
 
@@ -1060,6 +1085,7 @@ module.exports = {
   makeRewardKey,
   listFeatureHealth,
   listFeatureUsageForDate,
+  listFeatureUsageSince,
   listEnabledFeatureChannelsWithApi,
   listGuildFeatureSettings,
   markFeatureOutboxDelivered,
