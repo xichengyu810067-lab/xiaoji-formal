@@ -40,11 +40,51 @@ const HOMEPAGE_HIGHLIGHTS = Object.freeze([
   { system: '棋盤與推理遊戲', glyph: '▦', wide: true, tagline: '在同一個頻道開一局，和朋友下棋或一起玩海龜湯；輪到誰、怎麼操作都清楚可見。' },
 ]);
 
+// The public invite entry of the homepage. The link is built here and nowhere else, so the hero button, the
+// invite section and the tests cannot disagree. The OAuth2 scopes are `bot` and `applications.commands`; the
+// permissions are exactly the minimum set of docs/MANAGEMENT_ISOLATION.md ("最小權限建議"), whose bit values
+// test/websiteInvite.test.js compares with the document and with discord.js. Never add a permission here without
+// changing that document first.
+//
+// clientId is the application (client) ID of the bot, which the Developer Portal shows and which is public. It was
+// read from the portal's General Information page on 2026-12-01, where the bot was confirmed to be a public bot
+// (Public Bot on, Requires OAuth2 Code Grant off). While it is empty the pages say that the invite opens soon and
+// carry no invite link at all.
+const INVITE_GUIDE_URL = 'https://github.com/xichengyu810067-lab/xiaoji-formal/blob/main/docs/MANAGEMENT_ISOLATION.md';
+const INVITE = Object.freeze({
+  clientId: '1501241331857756312',
+  scopes: Object.freeze(['bot', 'applications.commands']),
+  permissions: Object.freeze([
+    { bit: 1024n, name: '檢視頻道', use: '在頻道裡運作的所有功能' },
+    { bit: 2048n, name: '傳送訊息', use: '歡迎、公告、遊戲面板與 AI 回覆' },
+    { bit: 16384n, name: '嵌入連結', use: '每日活動、公告與遊戲面板的卡片' },
+    { bit: 32768n, name: '附加檔案', use: '棋盤與牌面圖片' },
+    { bit: 65536n, name: '讀取訊息歷史', use: '回覆訊息、接龍與每日活動結算' },
+    { bit: 64n, name: '新增反應', use: '接龍的 ✅ 標記' },
+    { bit: 34359738368n, name: '建立公開討論串', use: '每日猜謎與每日議題的討論串' },
+    { bit: 274877906944n, name: '在討論串中傳送訊息', use: '在討論串裡發言' },
+  ]),
+});
+
+function invitePermissionValue(invite = INVITE) {
+  return invite.permissions.reduce((sum, permission) => sum + permission.bit, 0n).toString();
+}
+
+// The Discord authorization link, or null while the bot's application ID is not set.
+function inviteUrl(invite = INVITE) {
+  if (!invite.clientId) return null;
+  if (!/^\d{17,20}$/u.test(invite.clientId)) throw new Error('INVITE.clientId must be the bot application ID (17 to 20 digits).');
+  return `https://discord.com/oauth2/authorize?client_id=${invite.clientId}&scope=${invite.scopes.join('%20')}&permissions=${invitePermissionValue(invite)}`;
+}
+
 const MARKERS = Object.freeze({
   filters: 'guide-filters',
   features: 'guide-features',
   commands: 'guide-commands',
   highlights: 'home-highlights',
+  inviteHero: 'invite-hero',
+  inviteAction: 'invite-action',
+  invitePermissions: 'invite-permissions',
   statusFeatures: 'status-features',
   statusCommands: 'status-commands',
 });
@@ -239,6 +279,38 @@ function renderHighlights(model) {
   return lines;
 }
 
+// The invite button of the hero. Without an application ID it only scrolls to the invite section.
+function renderInviteHero(_model, invite = INVITE) {
+  const url = inviteUrl(invite);
+  if (!url) return ['<a class="button button-primary" href="#invite">邀請小吉 <span aria-hidden="true">→</span></a>'];
+  return [`<a class="button button-primary" data-invite-link href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">邀請小吉 <span aria-hidden="true">→</span></a>`];
+}
+
+// The button of the invite section, or the notice that the invite is not open yet.
+function renderInviteAction(_model, invite = INVITE) {
+  const url = inviteUrl(invite);
+  if (!url) {
+    return ['<p class="invite-pending" role="status"><span aria-hidden="true">☁</span> 邀請入口準備中：開放後這裡會出現「邀請小吉」按鈕，到時再回來看看吧。</p>'];
+  }
+  return [
+    `<a class="button button-primary" data-invite-link href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">邀請小吉到我的伺服器 <span aria-hidden="true">→</span></a>`,
+    '<p class="invite-note">會開啟 Discord 的官方授權頁，只需要你的 Discord 帳號。邀請前請先看 <a href="/policies.html#terms">使用者政策</a>與<a href="/policies.html#privacy">隱私權政策</a>。</p>',
+  ];
+}
+
+// The permissions the invite asks for, and the ones it never asks for.
+function renderInvitePermissions(_model, invite = INVITE) {
+  return [
+    '<details class="invite-permissions reveal">',
+    `  <summary>小吉會要哪些權限？（共 ${invite.permissions.length} 項）</summary>`,
+    '  <ul class="invite-permission-list">',
+    ...invite.permissions.map((permission) => `    <li><strong>${escapeHtml(permission.name)}</strong><span>${escapeHtml(permission.use)}</span></li>`),
+    '  </ul>',
+    `  <p>小吉不需要「管理員」，也不需要管理成員、身分組、頻道或訊息的權限。授權畫面上可以取消任何一項，之後也能在伺服器設定收回；少了某一項，用到它的功能就不能用。完整說明見<a href="${escapeHtml(INVITE_GUIDE_URL)}" target="_blank" rel="noopener noreferrer">邀請與權限說明</a>。</p>`,
+    '</details>',
+  ];
+}
+
 // The status page lists every feature and every public command with an unknown status; status.js fills in the live
 // one. Feature groups follow the categories of src/platform/catalogs/statusData.js, command groups the /help groups.
 const UNKNOWN_PILL = '<span class="status-pill is-unknown" data-status-pill>未知</span><span class="status-reason" data-status-reason></span>';
@@ -299,7 +371,15 @@ function renderStatusCommands({ catalog = defaultCommandCatalog } = {}) {
 // Each page and the generated blocks it carries, with the indentation of the marker line.
 const PAGES = Object.freeze([
   { file: 'guide.html', blocks: [[MARKERS.filters, renderFilters], [MARKERS.features, renderFeatures], [MARKERS.commands, renderCommands]] },
-  { file: 'index.html', blocks: [[MARKERS.highlights, renderHighlights]] },
+  {
+    file: 'index.html',
+    blocks: [
+      [MARKERS.inviteHero, renderInviteHero],
+      [MARKERS.inviteAction, renderInviteAction],
+      [MARKERS.invitePermissions, renderInvitePermissions],
+      [MARKERS.highlights, renderHighlights],
+    ],
+  },
   { file: 'status.html', blocks: [[MARKERS.statusFeatures, () => renderStatusFeatures()], [MARKERS.statusCommands, () => renderStatusCommands()]] },
 ]);
 
@@ -383,10 +463,17 @@ module.exports = {
   CATALOG_ROOT,
   GROUP_FALLBACK_CATEGORY,
   HOMEPAGE_HIGHLIGHTS,
+  INVITE,
+  INVITE_GUIDE_URL,
   UNMENTIONED_COMMAND_CATEGORY,
   buildGuideModel,
   findCommandMentions,
   findWebsiteGuideIssues,
+  inviteUrl,
+  invitePermissionValue,
+  renderInviteAction,
+  renderInviteHero,
+  renderInvitePermissions,
   renderStatusCommands,
   renderStatusFeatures,
   renderWebsitePages,
