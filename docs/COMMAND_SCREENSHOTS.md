@@ -4,6 +4,41 @@
 
 共 140 張。圖片都已去識別化：只留訊息區，成員名稱、頭像、@提及、伺服器名稱與 ID 皆已遮蔽。
 
+## 1.3.5 更新的畫面
+
+這一節是 1.3.5 新增或改版的畫面，在本機的 1.3.5 版小吉實測、同樣已去識別化。農場與廚房現在是像素畫面：卡片分成上下兩個區塊，圖片與結果在上，欄位與按鈕在下，所以一個畫面拆成上、下兩張。卡片上的動作動畫在 Discord 裡只播一次，下面兩張是同一套畫面的循環示範。
+
+<p align="center">
+<img src="images/readme/farm.gif" width="380" alt="像素農場：播種、澆水、收成、出售">
+<img src="images/readme/kitchen.gif" width="380" alt="像素廚房：做料理、吃料理、送禮、賣料理">
+</p>
+
+| 功能 | 畫面 |
+|---|---|
+| `/farm view`（像素田地） | <img src="images/releases/1.3.5/01-farm-picture.png" width="420" alt="`/farm view`（像素田地）"> |
+| `/farm view`（欄位與按鈕） | <img src="images/releases/1.3.5/02-farm-controls.png" width="420" alt="`/farm view`（欄位與按鈕）"> |
+| 農場：播種選單 | <img src="images/releases/1.3.5/03-farm-plant-menu.png" width="420" alt="農場：播種選單"> |
+| 農場：土地管理選單 | <img src="images/releases/1.3.5/04-farm-land-menu.png" width="420" alt="農場：土地管理選單"> |
+| 農場：澆水結果 | <img src="images/releases/1.3.5/05-farm-watered.png" width="420" alt="農場：澆水結果"> |
+| `/kitchen pantry`（像素廚房） | <img src="images/releases/1.3.5/06-kitchen-picture.png" width="420" alt="`/kitchen pantry`（像素廚房）"> |
+| 廚房：欄位與選單 | <img src="images/releases/1.3.5/07-kitchen-controls.png" width="420" alt="廚房：欄位與選單"> |
+| 廚房：做料理選單 | <img src="images/releases/1.3.5/08-kitchen-cook-menu.png" width="420" alt="廚房：做料理選單"> |
+| 廚房：做好的結果 | <img src="images/releases/1.3.5/09-kitchen-cooked.png" width="420" alt="廚房：做好的結果"> |
+| 廚房：吃料理 | <img src="images/releases/1.3.5/29-kitchen-ate.png" width="420" alt="廚房：吃料理"> |
+| 廚房：送禮先選料理 | <img src="images/releases/1.3.5/10-kitchen-gift-pick.png" width="420" alt="廚房：送禮先選料理"> |
+| 廚房：送禮再選收禮的人 | <img src="images/releases/1.3.5/11-kitchen-gift-target.png" width="420" alt="廚房：送禮再選收禮的人"> |
+| `/set-welcome`（新選項） | <img src="images/releases/1.3.5/21-set-welcome-options.png" width="420" alt="`/set-welcome`（新選項）"> |
+| `/set-welcome message`（自訂歡迎文字預覽） | <img src="images/releases/1.3.5/22-set-welcome-message.png" width="420" alt="`/set-welcome message`（自訂歡迎文字預覽）"> |
+| `/set-welcome enabled`（關閉歡迎） | <img src="images/releases/1.3.5/23-set-welcome-off.png" width="420" alt="`/set-welcome enabled`（關閉歡迎）"> |
+| 長回覆：第一段回在頻道 | <img src="images/releases/1.3.5/24-long-reply-first-part.png" width="420" alt="長回覆：第一段回在頻道"> |
+| 長回覆：「小吉的長回覆」討論串連結 | <img src="images/releases/1.3.5/25-long-reply-thread-link.png" width="420" alt="長回覆：「小吉的長回覆」討論串連結"> |
+| 長回覆：討論串內容 | <img src="images/releases/1.3.5/26-long-reply-thread-open.png" width="420" alt="長回覆：討論串內容"> |
+| 長回覆：討論串結尾 | <img src="images/releases/1.3.5/27-long-reply-thread-end.png" width="420" alt="長回覆：討論串結尾"> |
+| `/status`（公開版本 1.3.5） | <img src="images/releases/1.3.5/30-status-version.png" width="420" alt="`/status`（公開版本 1.3.5）"> |
+| 官網首頁：使用小吉的伺服器 | <img src="images/releases/1.3.5/17-homepage-guild-count.png" width="420" alt="官網首頁：使用小吉的伺服器"> |
+
+以下各節是 1.3.4 的實測，其中 `/farm`、`/kitchen` 當時還是文字卡片，1.3.5 起改成上面的像素畫面；`/about`、`/status` 顯示的是 1.3.4 版本。
+
 ## 一般與個人化
 
 | 指令 | 畫面 |
