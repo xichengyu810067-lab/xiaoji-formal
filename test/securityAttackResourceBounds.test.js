@@ -328,10 +328,24 @@ test('200 coin transactions on a small database, and on the same database after 
   assert.equal(wallet.balance, 800, 'every transaction applied exactly once');
 });
 
+// The ceiling is set between the two things it has to tell apart, both measured:
+//  - noise: a transaction takes 0.4-0.5 ms on a small database, so a few tenths of a millisecond (a scheduler tick, a
+//    slower fsync) is a large ratio. The macOS runners of the public CI measured 1.7x and 1.8x (0.4 -> 0.6 ms and
+//    0.5 -> 1.0 ms) while Ubuntu and Windows stayed between 0.6x and 1.4x;
+//  - a transaction whose cost follows the size of the file, which is what writing the whole file for each transaction
+//    does: a plain copy of the database after every commit measured 7.1x-8.4x here, and that copy with an fsync
+//    8.6x-9.0x, for a file 12.7x larger (the fixed cost of a transaction keeps the ratio under the size ratio).
+// So a ratio over 3 is a regression, and a difference under NOISE_FLOOR_MS is not one whatever the ratio: copying the
+// 15 MB the database gained cannot cost less than that.
+const MAX_GROWN_COST_RATIO = 3;
+const NOISE_FLOOR_MS = 1;
+
 test('the cost of a coin transaction does not grow with the size of the database', () => {
   assert.ok(benchFindings.smallMeanMs, 'the measurement ran');
   // Both runs are the same 200 transactions on the same machine, so the ratio does not depend on how fast it is. A
   // transaction that did not copy the whole file would cost about the same on both.
-  assert.ok(benchFindings.grownMeanMs <= benchFindings.smallMeanMs * 1.5,
-    `a database ${benchFindings.sizeRatio.toFixed(1)}x larger made a transaction ${(benchFindings.grownMeanMs / benchFindings.smallMeanMs).toFixed(1)}x slower`);
+  const allowedMs = Math.max(benchFindings.smallMeanMs * MAX_GROWN_COST_RATIO, benchFindings.smallMeanMs + NOISE_FLOOR_MS);
+  assert.ok(benchFindings.grownMeanMs <= allowedMs,
+    `a database ${benchFindings.sizeRatio.toFixed(1)}x larger made a transaction ${(benchFindings.grownMeanMs / benchFindings.smallMeanMs).toFixed(1)}x slower `
+    + `(${benchFindings.smallMeanMs.toFixed(2)} ms -> ${benchFindings.grownMeanMs.toFixed(2)} ms, at most ${allowedMs.toFixed(2)} ms is allowed)`);
 });
