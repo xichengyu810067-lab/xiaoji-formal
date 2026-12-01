@@ -76,4 +76,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { buildKnowledge, render };
+module.exports = { buildKnowledge, faqs, render };

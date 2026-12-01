@@ -5,6 +5,7 @@ const { findCommandDocsIssues, findOperationsIssues, findWebsiteIssues } = requi
 const { buildPublicExportPlan } = require('./create-public-export');
 const { findPublicTextIssues } = require('./check-public-text');
 const { findWebsiteGuideIssues } = require('./render-website-guide');
+const { findWebsiteSeoIssues } = require('./render-website-seo');
 
 const projectRoot = path.join(__dirname, '..');
 const requiredFiles = [
@@ -117,6 +118,8 @@ function checkProject({
   // The feature and command lists on the website are written into the pages from the public catalogs;
   // regenerate stale pages with `npm run site:render`.
   failures.push(...findWebsiteGuideIssues({ websiteRoot: guideWebsiteRoot, catalog: commandCatalog }));
+  // robots.txt, sitemap.xml and the llms files come from the same sources; regenerate them the same way.
+  failures.push(...findWebsiteSeoIssues({ websiteRoot: guideWebsiteRoot }));
 
   const coinSchema = fs.readFileSync(path.join(projectRoot, 'src/systems/economy/storage/schema/index.js'), 'utf8');
   if (!coinSchema.includes('const schemaVersion = 24;')) {

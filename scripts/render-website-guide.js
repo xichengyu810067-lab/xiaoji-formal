@@ -467,6 +467,7 @@ module.exports = {
   INVITE_GUIDE_URL,
   UNMENTIONED_COMMAND_CATEGORY,
   buildGuideModel,
+  escapeHtml,
   findCommandMentions,
   findWebsiteGuideIssues,
   inviteUrl,
@@ -477,5 +478,6 @@ module.exports = {
   renderStatusCommands,
   renderStatusFeatures,
   renderWebsitePages,
+  replaceBlock,
   synchronizeWebsitePages,
 };

@@ -127,7 +127,10 @@ test('the homepage has the invite button, three steps and the permissions, befor
 });
 
 test('the committed homepage matches the invite settings, and no other file carries an invite link', () => {
-  const html = read('website/index.html');
+  // The structured data in the head (installUrl) and the llms files repeat the link, written by
+  // scripts/render-website-seo.js from this same INVITE (test/websiteSeo.test.js checks them). The buttons are the rest.
+  const page = read('website/index.html');
+  const html = page.replace(/<!-- generated:seo-head:start -->[\s\S]*?<!-- generated:seo-head:end -->/u, '');
   const links = html.match(/https:\/\/discord\.com\/oauth2\/authorize[^"]*/gu) || [];
   const expected = inviteUrl();
   if (expected) {

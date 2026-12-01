@@ -11,11 +11,15 @@ const path = require('node:path');
 const ROOT = path.join(__dirname, '..');
 const FONTS = path.join(ROOT, 'website', 'assets', 'fonts');
 
+// The generated seo-head block (title, description, link preview tags, structured data) is never drawn on the
+// page, so the font does not need its characters (scripts/render-website-seo.js writes it).
+const SEO_HEAD = /<!-- generated:seo-head:start -->[\s\S]*?<!-- generated:seo-head:end -->/gu;
+
 function websiteText(dir = path.join(ROOT, 'website')) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) return entry.name === 'games' ? [] : websiteText(full);
-    return /\.(html|js|css)$/u.test(entry.name) ? [fs.readFileSync(full, 'utf8')] : [];
+    return /\.(html|js|css)$/u.test(entry.name) ? [fs.readFileSync(full, 'utf8').replace(SEO_HEAD, '')] : [];
   });
 }
 

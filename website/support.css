@@ -48,6 +48,10 @@
 .policy-page-section h3 { margin: 24px 0 6px; font-size: 1rem; }
 .policy-page-section p { margin: 0; color: var(--ink-soft); line-height: 1.75; }
 .policy-page-section h2 + p { color: var(--support-ink, #e4d9f1); }
+.faq-page { max-width: 850px; margin-top: 42px; display: grid; gap: 16px; }
+.faq-item { padding: 22px 26px; border: 1px solid var(--support-line, rgba(255,255,255,0.14)); border-radius: 22px; background: var(--surface, rgba(25,20,39,0.68)); }
+.faq-item h2 { margin: 0 0 10px; font-size: clamp(1.15rem, 2.2vw, 1.4rem); }
+.faq-item p { margin: 0; color: var(--ink-soft); line-height: 1.75; }
 @media (max-width: 620px) {
   .support-companion { right: 14px; bottom: 14px; }
   .support-launch-button { padding-right: 6px; }
