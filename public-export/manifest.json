@@ -342,6 +342,7 @@
     "test/websiteOverviewCount.test.js",
     "test/websiteGuide.test.js",
     "test/websiteArchitecture.test.js",
+    "test/websiteInvite.test.js",
     "test/policyPublication.test.js",
     "test/chatPoll.test.js",
     "test/claudeProvider.test.js",

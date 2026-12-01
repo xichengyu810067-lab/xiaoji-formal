@@ -12,7 +12,7 @@
 
 | 檔案 | 用途 |
 |---|---|
-| `website/index.html` | 首頁：角色介紹、即時概況、關於小吉、功能亮點（由清冊產生）。 |
+| `website/index.html` | 首頁：角色介紹、邀請小吉（按鈕、三步說明與權限，邀請連結由程式寫入）、即時概況、關於小吉、功能亮點（由清冊產生）。 |
 | `website/guide.html` | 功能與指令頁：所有公開功能與指令，可搜尋、依分類與可用對象篩選。清單由程式寫入。 |
 | `website/status.html` | 即時狀態頁：整體服務狀態，以及每項公開功能、每個公開斜線指令與子指令的即時狀態；功能說明連到功能與指令頁。 |
 | `website/policies.html` | 使用者政策、隱私權政策與公開資料聲明。內容與 `website/siteSupport.js` 的政策文字必須一致（`test/policyPublication.test.js`）。 |
@@ -41,7 +41,8 @@
 
 | 區塊 id | 底色 | 內容 | 陪伴台詞 |
 |---|---|---|---|
-| `top` | pink | 標語、按鈕、可互動的小吉頭像與對話卡 | — |
+| `top` | pink | 標語、按鈕（第一顆是「邀請小吉」）、可互動的小吉頭像與對話卡 | — |
+| `invite` | peach | 邀請小吉：三步說明（按「邀請小吉」→ 選伺服器並授權 → 回 Discord 設定歡迎訊息）、邀請按鈕、小吉要的八項權限（收合）；沒有設定應用程式 ID 時改顯示「邀請入口準備中」，不放任何邀請連結 | 三步就能把小吉請進你的伺服器！ |
 | `live-overview` | mint | 公開功能、公開版本、使用小吉的伺服器數、目前狀態四張卡（`app.js` 讀 `/api/public/overview`；伺服器數只顯示數字，讀不到或不是整數時顯示「—」） | 這裡看得到小吉今天的狀態！ |
 | `about` | lavender | 小吉檔案卡與三張價值卡 | 想多認識小吉一點嗎？嘿嘿 |
 | `features` | peach | 搜尋框（送出到 `guide.html?q=`）、功能亮點卡（產生區塊 `home-highlights`） | 想找特定功能？用搜尋框問小吉～ |
@@ -86,6 +87,9 @@ HTML 裡夾在 `<!-- generated:名稱:start -->` 與 `<!-- generated:名稱:end 
 | `status-features` | `website/status.html` | `src/platform/catalogs/statusData.js` 的 `PUBLIC_FEATURE_CATALOG`，依分類分組 |
 | `status-commands` | `website/status.html` | `src/platform/publicCommandStatus.js` 的 `listPublicCommands()`（`src/platform/catalogs/commandCatalog.js` 的公開指令與子指令，不含擁有者專用），依 `/help` 分組 |
 | `home-highlights` | `website/index.html` | 腳本裡的 `HOMEPAGE_HIGHLIGHTS`（挑哪些系統、圖示、一句介紹）＋該系統在清冊裡的全部功能名稱 |
+| `invite-hero` | `website/index.html` | 腳本裡的 `INVITE`：標語區的「邀請小吉」按鈕（沒有應用程式 ID 時只捲到邀請區塊） |
+| `invite-action` | `website/index.html` | 腳本裡的 `INVITE`：邀請區塊的按鈕與提醒（沒有應用程式 ID 時改顯示「邀請入口準備中」） |
+| `invite-permissions` | `website/index.html` | 腳本裡的 `INVITE.permissions`：小吉要的權限清單與「不需要管理員」的說明 |
 
 修改清冊、指令目錄或首頁亮點設定後，執行 `npm run site:render`。`npm run check` 會比對頁面與產生結果，沒有重新產生時會失敗。
 
@@ -208,6 +212,7 @@ HTML 裡夾在 `<!-- generated:名稱:start -->` 與 `<!-- generated:名稱:end 
 - 新增或修改功能說明：改 `src/platform/catalogs/publicFeatureCatalog.js` → `npm run site:render`（同時更新 `website/` 的複本與頁面）。
 - 新增指令：照 `docs/ARCHITECTURE.md` 第 6.1 節，最後執行 `npm run site:render`。
 - 換首頁功能亮點：改 `scripts/render-website-guide.js` 的 `HOMEPAGE_HIGHLIGHTS` → `npm run site:render`。
+- 填入或更換邀請連結：改 `scripts/render-website-guide.js` 的 `INVITE.clientId`（小吉的應用程式 ID，只放 17 到 20 位數字，不放 token），再執行 `npm run site:render`。邀請連結只在這個腳本裡組出來：OAuth2 範圍是 `bot` 與 `applications.commands`，權限是 `docs/MANAGEMENT_ISOLATION.md`「最小權限建議」的八項（`309237763136`），`test/websiteInvite.test.js` 會比對文件與程式。要改權限，先改那份文件。改了客服答案（`website/siteSupport.js`）或這裡的文字後，也執行 `node scripts/build-support-knowledge.js`。
 - 新增一個頁面區塊：在 HTML 加 `<section id="…" data-scene="…" data-companion="…">`，在本文件第 3 節的表補一列；需要導覽連結就加在 `nav#site-nav`。
 - 調整顏色：改 `website/styles.css` 兩套變數（夜晚值在兩個地方），更新第 5 節的表。
 - 新增頁面：沿用頁首結構與 `theme.js`（`<head>`、不加 `defer`）、`siteSupport.js`、`siteChrome.js`（依序 `defer`），並在第 2、3 節補上。

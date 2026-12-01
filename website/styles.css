@@ -231,6 +231,8 @@ html.js .site-header:not(.is-scrolled) { min-height: 76px; border-color: transpa
 .site-nav a:hover, .site-nav a:focus-visible { color: var(--accent-text); background: var(--pink-pale); }
 .site-nav a.is-active, .site-nav a[aria-current="page"] { color: var(--accent-text); background: var(--pink-pale); }
 .site-nav .nav-status { color: var(--ink); border: 1px solid var(--line); background: var(--surface-soft); }
+.site-nav .nav-invite { color: var(--on-accent); background: linear-gradient(110deg, var(--button-from), var(--button-to)); }
+.site-nav .nav-invite:hover, .site-nav .nav-invite:focus-visible, .site-nav .nav-invite.is-active { color: var(--on-accent); background: linear-gradient(110deg, var(--button-from), var(--button-to)); box-shadow: 0 8px 18px rgba(207, 76, 133, 0.28); }
 .status-dot { width: 8px; height: 8px; display: inline-block; margin-right: 5px; border-radius: 50%; background: var(--ink-faint); }
 .status-dot.is-operational { background: var(--mint); box-shadow: 0 0 0 4px var(--mint-pale); }
 .status-dot.is-degraded { background: #e3a239; box-shadow: 0 0 0 4px rgba(227, 162, 57, 0.16); }
@@ -320,6 +322,30 @@ html.js .site-header:not(.is-scrolled) { min-height: 76px; border-color: transpa
 .data-notice[hidden] { display: none; }
 .data-notice p { margin: 0; font-size: 0.8rem; line-height: 1.55; }
 
+/* ---- Invite ------------------------------------------------------------------------------ */
+.invite { padding-block: 40px 96px; scroll-margin-top: 96px; }
+.invite-steps { margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; list-style: none; }
+.invite-step { min-height: 188px; padding: 28px 26px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-soft); }
+.invite-step:nth-child(2) { background: linear-gradient(145deg, var(--surface), var(--lavender-pale)); }
+.invite-step:nth-child(3) { background: linear-gradient(145deg, var(--surface), var(--mint-pale)); }
+.invite-step-number { width: 44px; height: 44px; display: grid; place-items: center; margin-bottom: 16px; color: var(--on-accent); border-radius: 15px; background: linear-gradient(145deg, var(--button-from), var(--button-to)); box-shadow: 0 10px 22px rgba(207, 76, 133, 0.18); font-weight: 800; }
+.invite-step h3 { margin: 0 0 8px; font-size: 1.15rem; }
+.invite-step p { margin: 0; color: var(--ink-soft); font-size: 0.92rem; }
+.invite-step code { padding: 2px 7px; color: var(--accent-2-text); border-radius: 8px; background: var(--lavender-pale); font-size: 0.86em; overflow-wrap: anywhere; }
+.invite-actions { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: center; }
+.invite-note, .invite-pending { margin: 0; color: var(--ink-soft); font-size: 0.84rem; line-height: 1.7; }
+.invite-note a { color: var(--accent-text); font-weight: 700; }
+.invite-pending { padding: 14px 18px; border: 1px dashed var(--line-strong); border-radius: var(--radius-md); background: var(--surface-soft); }
+.invite-permissions { margin-top: 24px; padding: 6px 22px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-soft); }
+.invite-permissions summary { min-height: 44px; display: flex; align-items: center; color: var(--ink); font-weight: 700; cursor: pointer; }
+.invite-permissions[open] summary { border-bottom: 1px solid var(--line); }
+.invite-permission-list { margin: 0; padding: 14px 0 4px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 28px; list-style: none; }
+.invite-permission-list li { padding: 8px 0; display: grid; gap: 1px; border-bottom: 1px dashed var(--line); }
+.invite-permission-list strong { font-size: 0.92rem; }
+.invite-permission-list span { color: var(--ink-soft); font-size: 0.8rem; }
+.invite-permissions > p { margin: 10px 0 14px; color: var(--ink-soft); font-size: 0.84rem; line-height: 1.75; }
+.invite-permissions > p a { color: var(--accent-text); font-weight: 700; }
+
 .about { padding-block: 110px; }
 .profile-layout { display: grid; grid-template-columns: 0.78fr 1.22fr; gap: 20px; }
 .profile-card { padding: 28px; border: 1px solid var(--line); border-radius: var(--radius-xl); background: linear-gradient(145deg, var(--surface), var(--pink-pale)); box-shadow: var(--shadow); }
@@ -393,6 +419,8 @@ html.js .reveal.from-above:not(.is-visible) { transform: translateY(-16px); }
   .metrics-grid { grid-template-columns: 1fr; }
   .metric-card { min-height: 135px; }
   .profile-layout { grid-template-columns: 1fr; }
+  .invite-steps { grid-template-columns: 1fr; }
+  .invite-step { min-height: 0; }
   .feature-grid { grid-template-columns: 1fr 1fr; }
   .feature-wide { grid-column: span 2; }
   .footer-inner { grid-template-columns: 1fr 1fr; }
@@ -414,6 +442,10 @@ html.js .reveal.from-above:not(.is-visible) { transform: translateY(-16px); }
   .section-heading.compact { align-items: flex-start; flex-direction: column; }
   .freshness { text-align: left; }
   .about, .features { padding-block: 82px; }
+  .invite { padding-block: 24px 72px; }
+  .invite-actions .button { width: 100%; }
+  .invite-permissions { padding-inline: 16px; }
+  .invite-permission-list { grid-template-columns: 1fr; }
   .values-grid, .feature-grid { grid-template-columns: 1fr; }
   .value-card:first-child, .feature-wide { grid-column: auto; }
   .home-search { border-radius: 24px; flex-direction: column; }
