@@ -129,6 +129,14 @@ const SEARCH_AND_ANSWER_AGENTS = Object.freeze([
 const TRAINING_AGENTS = Object.freeze(['GPTBot', 'ClaudeBot', 'Google-Extended', 'Applebot-Extended', 'CCBot']);
 const TRAINING_DISALLOWED_PATH = '/assets/';
 
+// The ownership check of Google Search Console (HTML tag method, URL-prefix property for SITE_ORIGIN). The value is
+// public by design: it only proves who may read the site's search data. It is written into the head of the homepage,
+// where Google looks for it; removing it ends the verification. To check the site with Bing Webmaster Tools without
+// importing it from Search Console, add its msvalidate.01 value here the same way.
+const SITE_VERIFICATION = Object.freeze({
+  google: '4H6nx30qoNy4-qsazold7kRq_dJv3YoOsmCUBy-q7SA',
+});
+
 const GENERATED_FILES = Object.freeze(['robots.txt', 'sitemap.xml', 'llms.txt', 'llms-full.txt']);
 
 const SUMMARY = '小吉是繁體中文的 Discord 機器人（英文寫作 Xiaoji）：在 Discord 伺服器裡用 @小吉 與斜線指令使用，提供 AI 聊天、台北時間的每日活動、吉幣經濟、遊戲與社群互動。公開網站只顯示去識別化的整體資訊，不公開使用者 ID、伺服器名稱或私密對話。';
@@ -298,6 +306,9 @@ function renderSeoHead(page, context) {
   return [
     `<title>${escapeHtml(page.title)}</title>`,
     `<meta name="description" content="${escapeHtml(page.description)}" />`,
+    ...(page.file === 'index.html' && SITE_VERIFICATION.google
+      ? [`<meta name="google-site-verification" content="${escapeHtml(SITE_VERIFICATION.google)}" />`]
+      : []),
     `<link rel="canonical" href="${escapeHtml(url)}" />`,
     '<meta property="og:type" content="website" />',
     `<meta property="og:site_name" content="${escapeHtml(SITE_NAME)}" />`,
@@ -564,6 +575,7 @@ module.exports = {
   SEARCH_AND_ANSWER_AGENTS,
   SHARE_IMAGE,
   SITE_NAME,
+  SITE_VERIFICATION,
   SITE_ORIGIN,
   SITE_PAGES,
   TRAINING_AGENTS,
