@@ -262,6 +262,7 @@ node --test test/commandDocs.test.js test/statusData.test.js test/policyPublicat
 
 - `seo-head`：`<title>`、description、絕對網址的 canonical、Open Graph（`og:*`）、`twitter:card` 與一段 JSON-LD。標題與描述寫在 `SITE_PAGES`，每頁各一個，不可重複；頁面自己的 `<head>` 不再寫這些。canonical 讓 `guide.html?cat=…` 這類帶參數的網址都歸到同一頁。
 - JSON-LD：每頁有 `WebPage`（常見問題頁是 `FAQPage`，題目與答案同頁面上看得到的）與指回首頁的 `BreadcrumbList`；首頁另有 `WebSite` 與 `SoftwareApplication`（名稱、別名 Xiaoji、`applicationCategory`、`operatingSystem: Discord`、`featureList`＝公開功能清冊的功能名稱、`installUrl`＝邀請連結、`softwareHelp`＝常見問題頁、`sameAs`＝公開原始碼與官方社群）。**不寫** `offers`、價格、`softwareVersion`、評分、評論與日期：會過期或不是事實。`SoftwareApplication` 因為沒有價格與評分，不會得到 Google 的商品豐富結果，這是刻意的；目的是讓搜尋引擎與 AI 知道小吉是什麼。
+- Google Search Console 的所有權驗證標記（`<meta name="google-site-verification" …>`，HTML 標記方式、網址前置字元資源）只寫在首頁的 `seo-head`，值是腳本裡的 `SITE_VERIFICATION.google`。這個值本來就公開，不是機密；**不要移除**，移除後 Search Console 會取消驗證。要用 Bing Webmaster Tools 手動驗證時，同樣在 `SITE_VERIFICATION` 加 `msvalidate.01` 的值。不用「HTML 檔案」方式，因為 `website/` 裡每個 HTML 檔都必須是 `SITE_PAGES` 的一頁。
 - 連結預覽圖是 `SHARE_IMAGE`（目前用首頁的角色圖，正方形，所以 `twitter:card` 是 `summary`）；圖片尺寸要寫對，測試會讀 PNG 檔頭比對。
 - `faq-list`：`faq.html` 的問題與答案（每題一個 `.faq-item`）。這一頁不可以用 `policy-page-section` 這個 class：`siteSupport.js` 會把含有它的頁面（只給沒有 JavaScript 的瀏覽器看的政策頁）導回首頁。
 - `home-noscript`：首頁沒有 JavaScript 時的說明（第 8 節）。

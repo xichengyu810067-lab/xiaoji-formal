@@ -16,6 +16,7 @@ const {
   SEARCH_AND_ANSWER_AGENTS,
   SHARE_IMAGE,
   SITE_ORIGIN,
+  SITE_VERIFICATION,
   SITE_PAGES,
   TRAINING_AGENTS,
   TRAINING_DISALLOWED_PATH,
@@ -347,6 +348,20 @@ test('canonical address, Open Graph tags and the link preview picture agree with
   assert.equal(header.readUInt32BE(16), SHARE_IMAGE.width);
   assert.equal(header.readUInt32BE(20), SHARE_IMAGE.height);
   assert.ok(SHARE_IMAGE.alt.length > 0);
+});
+
+test('only the homepage carries the Search Console ownership tag, once, as the generator writes it', () => {
+  assert.match(SITE_VERIFICATION.google, /^[A-Za-z0-9_-]{30,64}$/u);
+  for (const page of SITE_PAGES) {
+    const tags = seoHead(page.file).match(/<meta name="google-site-verification" content="[^"]*" \/>/gu) || [];
+    if (page.file === 'index.html') {
+      assert.deepEqual(tags, [`<meta name="google-site-verification" content="${SITE_VERIFICATION.google}" />`]);
+    } else {
+      assert.deepEqual(tags, [], `${page.file}: the tag belongs on the homepage only`);
+    }
+  }
+  // It sits in the generated block: nothing outside it may carry a second copy.
+  assert.doesNotMatch(read('index.html').replace(/<!-- generated:seo-head:start -->[\s\S]*?<!-- generated:seo-head:end -->/u, ''), /google-site-verification/u);
 });
 
 test('the structured data of every page parses, matches the page and declares nothing that goes stale', () => {
