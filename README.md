@@ -7,7 +7,7 @@
 
 <br>
 
-<a href="https://github.com/xichengyu810067-lab/xiaoji-formal/releases"><img src="https://img.shields.io/badge/%E7%89%88%E6%9C%AC-1.3.5-e8789f?style=for-the-badge" alt="版本 1.3.5"></a>
+<a href="https://github.com/xichengyu810067-lab/xiaoji-formal/releases"><img src="https://img.shields.io/badge/%E7%89%88%E6%9C%AC-1.3.6-e8789f?style=for-the-badge" alt="版本 1.3.6"></a>
 <a href="https://xiaoji-zeta.vercel.app"><img src="https://img.shields.io/badge/%E5%AE%98%E7%B6%B2-%E9%BB%9E%E6%88%91%E9%80%B2%E5%85%A5-f19a84?style=for-the-badge" alt="官網"></a>
 <a href="https://discord.gg/TqkCx9kYmk"><img src="https://img.shields.io/badge/%E5%AE%98%E6%96%B9%E7%A4%BE%E7%BE%A4-%E5%8A%A0%E5%85%A5-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="官方社群"></a>
 <a href="https://xiaoji-zeta.vercel.app/status.html"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fxiaoji-public-status.xichengyu810067.workers.dev%2Fapi%2Fpublic%2Fbadge&style=for-the-badge" alt="小吉現在的狀態"></a>
@@ -23,7 +23,7 @@
 
 <table>
 <tr>
-<td width="50%"><h4><a href="#new">1　30 秒看懂 1.3.5 更新</a></h4></td>
+<td width="50%"><h4><a href="#new">1　30 秒看懂 1.3.6 更新</a></h4></td>
 <td width="50%"><h4><a href="#weather">　2.6　查天氣</a></h4></td>
 </tr>
 <tr>
@@ -54,53 +54,46 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/divider-dark.svg"><img src="docs/images/readme/divider-light.svg" alt="" width="100%"></picture>
 
-<h2><a id="new"></a><img src="docs/images/readme/titles/new.svg" alt="30 秒看懂 1.3.5 更新"></h2>
-
-<table>
-<tr>
-<td width="50%" align="center"><img src="docs/images/readme/farm.gif" alt="像素農場：播種、澆水、收成、出售，作物從種子長到成熟" width="100%"></td>
-<td width="50%" align="center"><img src="docs/images/readme/kitchen.gif" alt="像素廚房：做料理、吃料理、送禮、賣料理" width="100%"></td>
-</tr>
-</table>
+<h2><a id="new"></a><img src="docs/images/readme/titles/new.svg" alt="30 秒看懂 1.3.6 更新"></h2>
 
 <table>
 <tr>
 <td width="33%" valign="top">
 
-### 🌱 農場變成像素小遊戲
-用 /farm view 打開一幅像素畫的田地：作物從種子、發芽長到成熟，澆過水的土會變深。播種、澆水、收成、出售都會先播一段動畫。
+### 🧱 官網有一面伺服器牆
+首頁的「使用小吉的伺服器」多了一面格子牆：每個格子是一個伺服器，依加入日期排好、依月份上色，不顯示任何名稱。
 
 </td>
 <td width="33%" valign="top">
 
-### 🍳 廚房也有畫面
-用 /kitchen pantry 在同一則訊息換成爐灶與料理架。做料理、吃料理、賣料理、送禮都有動畫；送禮先選料理，再選收禮的人。
+### ⏪ 拖一下就回到某一天
+圖上寫明是「目前仍在的伺服器，依加入日累計」。拖曳滑桿或按播放，格子牆和階梯線一起回到那一天，看那天已經有幾個伺服器。
 
 </td>
 <td width="33%" valign="top">
 
-### ✍️ 歡迎文字自己寫
-用 /set-welcome 自訂歡迎文字（300 字以內，可用 {member}、{server}），只想改文字時不必重設頻道；不帶任何選項會顯示目前的設定。
+### 🗓️ 勾選「本月資料」
+標出這個月新加入的伺服器；這個月還沒有新的，就直接告訴你沒有。
 
 </td>
 </tr>
 <tr>
 <td valign="top">
 
-### 🔕 不想歡迎就關掉
-用 /set-welcome 的 enabled 一鍵關掉歡迎，新成員加入時小吉就不再送；想開隨時再開，頻道和文字都不會被動到。
+### 🔗 邀請小吉有專屬入口
+[官網](https://xiaoji-zeta.vercel.app/#invite)新增邀請入口：三步說明，還有小吉會要哪八項權限（小吉不需要「管理員」）。
 
 </td>
 <td valign="top">
 
-### 🧵 長回覆開討論串
-一則回覆超過 1800 字時，第一段回在頻道，其餘放進「小吉的長回覆」討論串，頻道不會被洗版。
+### ❓ 常見問題一頁看完
+官網新增常見問題頁，和右下角的自助客服是同一份答案。
 
 </td>
 <td valign="top">
 
-### 🌐 官網看得到有多少伺服器
-首頁多一張「使用小吉的伺服器」卡片，只公開數字，不公開伺服器名稱或 ID。
+### 🔕 沒有動畫也看得懂
+開了「減少動態效果」的人看到的是完整的最終畫面，沒有彈出動畫、也沒有播放鍵；資料拿不到時，官網會老實寫「暫時無法確認」。
 
 </td>
 </tr>
@@ -172,6 +165,13 @@
 - 狼人殺：用 /board start 開局，小吉當法官。
 - /farm 打開像素畫的農場，種作物、澆水、收成；/kitchen 在同一則訊息換成廚房，做料理、吃料理、送人或出售。每個動作都會播一段動畫。
 - /spark-relay 星火接續：小吉隨機分組，每天輪一個人完成小任務，全組都有參與才發獎金。
+
+<table>
+<tr>
+<td width="50%" align="center"><img src="docs/images/readme/farm.gif" alt="像素農場：播種、澆水、收成、出售，作物從種子長到成熟" width="100%"></td>
+<td width="50%" align="center"><img src="docs/images/readme/kitchen.gif" alt="像素廚房：做料理、吃料理、送禮、賣料理" width="100%"></td>
+</tr>
+</table>
 
 <table>
 <tr>
@@ -267,7 +267,7 @@ flowchart LR
 
 <h2><a id="more"></a><img src="docs/images/readme/titles/more.svg" alt="想知道更多"></h2>
 
-- 這次更新的完整內容：[1.3.5 版本說明](docs/releases/1.3.5.md)、[1.3.4 版本說明](docs/releases/1.3.4.md)、[1.3.3 版本說明](docs/releases/1.3.3.md)
+- 這次更新的完整內容：[1.3.6 版本說明](docs/releases/1.3.6.md)、[1.3.5 版本說明](docs/releases/1.3.5.md)、[1.3.4 版本說明](docs/releases/1.3.4.md)
 - 使用說明：[使用指南](docs/USER_GUIDE.md)
 
 <details>

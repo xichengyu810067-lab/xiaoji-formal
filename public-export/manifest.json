@@ -345,6 +345,7 @@
     "test/websiteSeo.test.js",
     "test/websiteArchitecture.test.js",
     "test/websiteInvite.test.js",
+    "test/guildWall.test.js",
     "test/policyPublication.test.js",
     "test/chatPoll.test.js",
     "test/claudeProvider.test.js",

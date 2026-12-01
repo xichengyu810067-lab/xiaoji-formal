@@ -141,6 +141,8 @@
     />
     <link rel="stylesheet" href="./styles.css" />
     <link rel="stylesheet" href="./support.css" />
+    <link rel="stylesheet" href="./guildWall.css" />
+    <script src="./guildWall.js" defer></script>
     <script src="./app.js" defer></script>
     <script src="./policyPublication.js" defer></script>
     <script src="./siteSupport.js" defer></script>
@@ -315,7 +317,7 @@
               <div>
                 <p>使用小吉的伺服器</p>
                 <strong data-metric="guilds">—</strong>
-                <small>只顯示數量，不公開任何伺服器名稱</small>
+                <small>只顯示數量與加入日期，不公開任何伺服器名稱</small>
               </div>
             </article>
             <article class="metric-card reveal">
@@ -327,6 +329,74 @@
               </div>
             </article>
           </div>
+
+          <!-- The server wall (guildWall.js): shown only once the overview has answered, and drawn from what the overview carries about the servers. -->
+          <section class="guild-panel" data-guild-panel aria-labelledby="guild-title" hidden>
+            <div class="guild-heading">
+              <div>
+                <h3 id="guild-title">每個格子是一個伺服器</h3>
+                <p class="guild-sub" data-guild-sub>依加入日期由左上排到右下，不顯示任何名稱。</p>
+              </div>
+              <p class="guild-next" data-guild-next>下一站 <strong data-guild-milestone></strong> <small data-guild-remaining></small></p>
+            </div>
+
+            <div class="guild-unknown" data-guild-unknown hidden>
+              <strong>暫時無法確認</strong>
+              <span data-guild-unknown-detail></span>
+            </div>
+
+            <div class="guild-body" data-guild-body>
+              <div class="guild-left">
+                <div class="guild-figure" role="img" data-guild-figure aria-label="">
+                  <div class="guild-wall" data-guild-wall data-cols="5" data-intro="done" aria-hidden="true"></div>
+                </div>
+                <ol class="guild-ladder" data-guild-ladder aria-hidden="true"></ol>
+                <ul class="guild-legend" data-guild-legend aria-label="格子顏色：依加入的台北月份"></ul>
+                <p class="guild-note" data-guild-plain hidden>加入日期暫時無法確認，所以格子不分顏色，也沒有時光回放。</p>
+                <p class="guild-note" data-guild-single hidden>目前所有伺服器都是在同一天加入的，所以沒有階梯圖可畫。</p>
+                <p class="guild-note" data-guild-unit hidden></p>
+                <div class="guild-month">
+                  <label class="guild-month-label"><input type="checkbox" data-guild-month /><span>本月資料</span></label>
+                  <small>勾選後，標出本月（台北時間）新加入的伺服器</small>
+                  <p class="guild-month-note" data-guild-month-note aria-live="polite"></p>
+                </div>
+              </div>
+
+              <div class="guild-right" data-guild-replay hidden>
+                <figure class="guild-chart-figure">
+                  <div class="guild-chart" data-guild-chart role="img" aria-label=""></div>
+                  <figcaption>目前仍在的伺服器，依加入日累計</figcaption>
+                </figure>
+                <div class="guild-controls">
+                  <button type="button" class="guild-play" data-guild-play>播放</button>
+                  <div class="guild-slider-box">
+                    <label for="guild-slider">時光回放：拖曳看某一天，格子牆和階梯線會一起回到那天</label>
+                    <input id="guild-slider" class="guild-slider" data-guild-slider type="range" min="0" max="1" step="1" value="1" />
+                  </div>
+                </div>
+                <p class="guild-replay-text" data-guild-replay-text></p>
+              </div>
+
+              <div class="guild-tables">
+                <details class="guild-details" data-guild-table>
+                  <summary>查看資料表</summary>
+                  <table>
+                    <caption>與圖同一份資料，只有日期和數量。</caption>
+                    <thead><tr><th scope="col">日期</th><th scope="col">當天新加入</th><th scope="col">累計</th></tr></thead>
+                    <tbody data-guild-table-body></tbody>
+                  </table>
+                </details>
+                <details class="guild-details" data-guild-limits>
+                  <summary>這張圖的限制</summary>
+                  <ul>
+                    <li>已經離開的伺服器不在裡面，所以這不是「過去每天的實際數字」，只是「目前仍在的伺服器，依加入日累計」。</li>
+                    <li>把小吉踢出去後又重新邀請的伺服器，加入日是重新邀請的那天。</li>
+                    <li>加入日期是小吉從 Discord 讀到的伺服器加入時間。小吉沒有另外保存每一天的歷史紀錄，所以沒辦法拿過去某一天的數字來比對。</li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </section>
 
           <!-- generated:home-noscript:start -->
           <noscript>

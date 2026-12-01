@@ -1,7 +1,8 @@
 'use strict';
 
 // The homepage card "使用小吉的伺服器": website/app.js shows the server count the overview API carries, and only a
-// real count. app.js is a browser script, so it runs here inside a vm with a minimal page around it.
+// real count. app.js is a browser script, so it runs here inside a vm with a minimal page around it. The wall and the replay
+// under the card are website/guildWall.js (test/guildWall.test.js); app.js only hands them the same payload.
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -16,7 +17,8 @@ function element() {
 }
 
 // Runs app.js against a page whose overview request answers `respond()`, and returns the elements it filled in.
-async function runHomepage(respond) {
+// `wall` stands in for window.XiaojiGuildWall: a function that is given every payload app.js renders.
+async function runHomepage(respond, wall) {
   const page = new Map([
     ['[data-metric="version"]', element()],
     ['[data-metric="guilds"]', element()],
@@ -30,7 +32,7 @@ async function runHomepage(respond) {
   ]);
   const context = {
     document: { querySelector: (selector) => page.get(selector) ?? null },
-    window: { setTimeout: () => 0, clearTimeout: () => {} },
+    window: { setTimeout: () => 0, clearTimeout: () => {}, ...(wall ? { XiaojiGuildWall: { render: wall } } : {}) },
     fetch: async () => respond(),
     AbortController,
     Intl,
@@ -64,10 +66,37 @@ test('the homepage shows the number of servers the overview reports', async () =
 });
 
 test('the homepage never shows a guess: a missing or odd count stays a dash', async () => {
-  for (const guilds of [{ adoptedCount: null }, {}, undefined, { adoptedCount: -1 }, { adoptedCount: 1.5 }, { adoptedCount: '12' },
+  for (const guilds of [{}, undefined, null, { adoptedCount: -1 }, { adoptedCount: 1.5 }, { adoptedCount: '12' },
     { adoptedCount: Number.NaN }]) {
-    assert.equal((await runHomepage(() => overview(guilds))).get('[data-metric="guilds"]').textContent, '—', JSON.stringify(guilds));
+    const page = await runHomepage(() => overview(guilds));
+    assert.equal(page.get('[data-metric="guilds"]').textContent, '—', JSON.stringify(guilds));
   }
+});
+
+test('a count the overview reports as null is "暫時無法確認": not a dash that looks like missing data, not 0, not an old number', async () => {
+  const page = await runHomepage(() => overview({ adoptedCount: null, joinedByDay: null }));
+  assert.equal(page.get('[data-metric="guilds"]').textContent, '暫時無法確認');
+  // It is marked, so the page can draw the longer text smaller.
+  assert.match(fs.readFileSync(path.join(__dirname, '..', 'website', 'styles.css'), 'utf8'), /\.metric-card strong\.is-unconfirmed \{[^}]*font-size/u);
+});
+
+test('the homepage hands the wall the payload it rendered, and a payload with no servers when the overview cannot be read', async () => {
+  const seen = [];
+  await runHomepage(() => overview({ adoptedCount: 3, joinedByDay: [{ date: '2026-05-17', count: 3 }] }), (payload) => seen.push(payload));
+  assert.equal(seen.length, 1);
+  assert.deepEqual(seen[0].guilds, { adoptedCount: 3, joinedByDay: [{ date: '2026-05-17', count: 3 }] });
+  assert.equal(seen[0].updatedAt, '2026-11-30T00:00:00.000Z');
+
+  const failed = [];
+  await runHomepage(() => ({ ok: false }), (payload) => failed.push(payload));
+  assert.equal(failed.length, 1);
+  assert.equal(failed[0].guilds, undefined, 'nothing to draw: the wall hides itself');
+});
+
+test('the homepage works without the wall script, and the card never reads joinedByDay', async () => {
+  const page = await runHomepage(() => overview({ adoptedCount: 2, joinedByDay: [{ date: '2026-05-17', count: 2 }] }));
+  assert.equal(page.get('[data-metric="guilds"]').textContent, '2 個');
+  assert.ok(!/joinedByDay/u.test(appSource), 'the card shows the count; the days belong to guildWall.js');
 });
 
 test('when the overview cannot be read, the count is a dash and the notice says why', async () => {

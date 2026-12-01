@@ -1,0 +1,130 @@
+/* 首頁「使用小吉的伺服器」格子牆與時光回放（guildWall.js）。顏色只讀 styles.css 的設計變數（--wall-*）。
+   動態只有兩種：格子彈出（甲）與本月輪廓擴散（丁），都包在 prefers-reduced-motion: no-preference 裡；
+   沒開這個條件的人（含開了「減少動態」的人）看到的永遠是最終畫面。結構與規則見 docs/WEBSITE_ARCHITECTURE.md 第 12 節。 */
+
+.guild-panel { margin-top: 28px; padding: 26px; border: 1px solid var(--line); border-radius: var(--radius-xl); background: var(--surface); box-shadow: var(--shadow-soft); }
+.guild-panel[hidden], .guild-panel [hidden] { display: none; }
+
+.guild-heading { display: flex; gap: 20px; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; margin-bottom: 22px; }
+.guild-heading h3 { margin: 0; font-size: 1.3rem; line-height: 1.4; }
+.guild-sub { margin: 2px 0 0; color: var(--ink-soft); font-size: 0.82rem; }
+.guild-next { margin: 0; color: var(--ink-soft); font-size: 0.9rem; }
+.guild-next strong { margin-inline: 4px; color: var(--accent-text); font-size: 2rem; line-height: 1; vertical-align: -0.1em; }
+.guild-next small { color: var(--ink-faint); font-size: 0.78rem; }
+
+.guild-unknown { padding: 16px 18px; display: grid; gap: 4px; border: 1px dashed var(--line-strong); border-radius: var(--radius-md); background: var(--surface-soft); }
+.guild-unknown strong { font-size: 1.25rem; color: var(--warn-text); }
+.guild-unknown span { color: var(--ink-soft); font-size: 0.82rem; line-height: 1.6; }
+
+.guild-body { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 26px 40px; align-items: start; }
+.guild-tables { grid-column: 1 / -1; display: grid; gap: 10px; }
+.guild-left, .guild-right { min-width: 0; }
+
+/* ---- The wall: one cell per server, never grown to fill the room ------------------------------------------------- */
+.guild-figure { display: block; }
+.guild-wall {
+  --cols: 5;
+  --cell-max: 44px;
+  --gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: var(--gap);
+  width: min(100%, calc(var(--cols) * var(--cell-max) + (var(--cols) - 1) * var(--gap)));
+}
+.guild-wall[data-cols="10"] { --cols: 10; --cell-max: 28px; --gap: 4px; }
+.guild-wall[data-cols="25"] { --cols: 25; --cell-max: 14px; --gap: 2px; }
+
+.guild-cell { position: relative; aspect-ratio: 1; border: 1.5px dashed var(--line-strong); border-radius: 28%; background: transparent; --fill: var(--wall-older); }
+.guild-cell.is-lit { border: 1.5px solid var(--accent-text); background: var(--fill); }
+.guild-cell.is-lit.is-partial { background: linear-gradient(90deg, var(--fill) 50%, transparent 50%); }
+.guild-cell[data-tier="0"] { --fill: var(--wall-month-0); }
+.guild-cell[data-tier="1"] { --fill: var(--wall-month-1); }
+.guild-cell[data-tier="2"] { --fill: var(--wall-month-2); }
+.guild-cell[data-tier="3"] { --fill: var(--wall-older); }
+.guild-wall.is-plain .guild-cell.is-lit { --fill: var(--wall-plain); }
+
+/* The colour is never the only sign: the cells run in join order from the top left, and the table holds the same days. */
+.guild-ladder { margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; list-style: none; }
+.guild-ladder li { min-width: 44px; padding: 3px 10px; text-align: center; color: var(--ink-faint); border: 1px dashed var(--line-strong); border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+.guild-ladder li.is-done { color: var(--ink-soft); border-style: solid; border-color: var(--line-strong); background: var(--surface-soft); }
+.guild-ladder li.is-next { color: var(--on-accent); border: 1px solid transparent; background: linear-gradient(110deg, var(--button-from), var(--button-to)); }
+
+.guild-legend { margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; list-style: none; color: var(--ink-soft); font-size: 0.78rem; }
+.guild-legend li { display: inline-flex; gap: 6px; align-items: center; }
+.guild-swatch { width: 16px; height: 16px; border: 1.5px solid var(--accent-text); border-radius: 28%; background: var(--wall-older); }
+.guild-swatch[data-tier="0"] { background: var(--wall-month-0); }
+.guild-swatch[data-tier="1"] { background: var(--wall-month-1); }
+.guild-swatch[data-tier="2"] { background: var(--wall-month-2); }
+.guild-note { margin: 12px 0 0; color: var(--ink-soft); font-size: 0.8rem; line-height: 1.65; }
+
+.guild-month { margin-top: 16px; display: grid; gap: 2px; }
+.guild-month-label { min-height: 44px; width: fit-content; display: inline-flex; gap: 10px; align-items: center; font-weight: 700; cursor: pointer; }
+.guild-month-label input { width: 22px; height: 22px; margin: 0; accent-color: var(--accent-text); cursor: pointer; }
+.guild-month small { color: var(--ink-faint); font-size: 0.74rem; }
+.guild-month-note { min-height: 1.5em; margin: 4px 0 0; color: var(--ink-soft); font-size: 0.8rem; }
+.guild-month-label:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 8px; }
+
+/* "本月資料" marks this month's cells with a still outline (always, and the outline is what stays under reduced motion);
+   the others step back. The spreading outline (丁) is only added under no-preference, below. */
+.guild-wall[data-month="on"] .guild-cell.is-lit:not([data-tier="0"]) { opacity: 0.4; }
+.guild-wall[data-month="on"] .guild-cell.is-lit[data-tier="0"] { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--focus); }
+.guild-cell::after { position: absolute; inset: -2px; content: ""; border: 2px solid var(--focus); border-radius: inherit; opacity: 0; pointer-events: none; }
+
+/* ---- The step chart and the replay -------------------------------------------------------------------------------- */
+.guild-chart-figure { margin: 0; }
+.guild-chart { min-height: 190px; }
+.guild-chart svg { display: block; max-width: 100%; overflow: visible; }
+.guild-chart-figure figcaption { margin-top: 6px; color: var(--ink-soft); font-size: 0.8rem; font-weight: 700; }
+.guild-axis { stroke: var(--line-strong); stroke-width: 1; }
+.guild-area { fill: var(--wall-older); fill-opacity: 0.55; stroke: none; }
+.guild-line { stroke: var(--accent-text); stroke-width: 2.5; stroke-linejoin: round; }
+.guild-axis-text { fill: var(--ink-soft); font-size: 0.55rem; -webkit-text-stroke: 0; }
+.guild-end { fill: var(--accent-text); }
+.guild-cursor { stroke: var(--accent-2-text); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.guild-dot { fill: var(--surface-strong); stroke: var(--accent-2-text); stroke-width: 3; }
+
+.guild-controls { margin-top: 10px; display: flex; gap: 14px; align-items: center; }
+.guild-play { min-width: 76px; min-height: 44px; padding: 0 18px; color: var(--on-accent); border: 0; border-radius: 999px; background: linear-gradient(110deg, var(--button-from), var(--button-to)); font-weight: 700; cursor: pointer; }
+.guild-play:hover { box-shadow: var(--shadow-soft); }
+.guild-slider-box { min-width: 0; flex: 1; display: grid; gap: 2px; }
+.guild-slider-box label { color: var(--ink-soft); font-size: 0.76rem; line-height: 1.5; }
+.guild-slider { width: 100%; height: 44px; margin: 0; accent-color: var(--accent-text); cursor: pointer; }
+.guild-replay-text { margin: 6px 0 0; color: var(--ink); font-size: 1.05rem; font-weight: 700; }
+
+.guild-details { padding: 4px 18px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-soft); }
+.guild-details summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
+.guild-details[open] summary { border-bottom: 1px solid var(--line); }
+.guild-details ul { margin: 0; padding: 12px 0 8px 1.2em; color: var(--ink-soft); font-size: 0.82rem; line-height: 1.75; }
+.guild-details table { width: 100%; margin: 8px 0 12px; border-collapse: collapse; font-size: 0.82rem; }
+.guild-details caption { padding: 4px 0 8px; text-align: left; color: var(--ink-faint); font-size: 0.76rem; }
+.guild-details th, .guild-details td { padding: 6px 8px; text-align: left; border-bottom: 1px dashed var(--line); }
+.guild-details th { color: var(--ink-soft); font-weight: 700; }
+
+/* ---- Motion: only for a visitor who has not asked for less ------------------------------------------------------- */
+@keyframes guild-cell-pop { from { opacity: 0; transform: scale(0.35); } to { opacity: 1; transform: scale(1); } }
+@keyframes guild-ring { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(2.1); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 甲: the lit cells wait out of sight, then pop in one after another (about 1.2 s), once. The wait is only set by
+     guildWall.js when this very condition holds, and ends the moment the setting changes. */
+  .guild-wall[data-intro="pending"] .guild-cell.is-lit { opacity: 0; transform: scale(0.35); }
+  .guild-wall[data-intro="playing"] .guild-cell.is-lit { animation: guild-cell-pop var(--pop-ms, 320ms) cubic-bezier(0.3, 1.4, 0.5, 1) backwards; animation-delay: calc(var(--i) * var(--pop-step, 40ms)); }
+  /* 丁: this month's outline spreads out, three times, when "本月資料" is ticked. */
+  .guild-wall[data-month="on"] .guild-cell.is-lit[data-tier="0"]::after { animation: guild-ring 1200ms ease-out 3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guild-cell, .guild-cell::after { animation: none !important; transition: none !important; }
+  .guild-wall .guild-cell { opacity: 1; transform: none; }
+}
+
+@media (max-width: 900px) {
+  .guild-body { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 620px) {
+  .guild-panel { padding: 20px 16px; }
+  .guild-controls { flex-direction: column; align-items: stretch; }
+  .guild-play { width: 100%; }
+  .guild-next strong { font-size: 1.7rem; }
+}

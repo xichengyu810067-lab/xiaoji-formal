@@ -207,6 +207,30 @@ function readAdoptedCount(client) {
   return client?.isReady?.() === true && Number.isSafeInteger(size) && size >= 0 ? size : null;
 }
 
+// How many of those servers joined the bot on each Taipei calendar day, from the time Discord reports for each one
+// (guild.joinedTimestamp): [{ date: 'YYYY-MM-DD', count }], the oldest day first, one entry per day. Dates and numbers only,
+// never a name or an id. It is null (unknown) rather than a guess when the count itself is unknown, when any one server has
+// no join time, or when the servers it went through are not the adoptedCount, so the homepage never draws a chart that does
+// not add up to its number. A server the bot left is not in the cache, so the list says "the servers still here, by join day"
+// and not what each past day was; a server that was removed and invited again counts on the day it was invited again.
+// A status worker that predates this field rejects the whole snapshot for it, so the worker is deployed first.
+function readJoinedByDay(client, adoptedCount) {
+  if (adoptedCount === null) return null;
+  const guilds = client?.guilds?.cache;
+  if (typeof guilds?.values !== 'function') return null;
+  const perDay = new Map();
+  let seen = 0;
+  for (const guild of guilds.values()) {
+    const joinedAt = guild?.joinedTimestamp;
+    if (!Number.isSafeInteger(joinedAt) || joinedAt <= 0 || Number.isNaN(new Date(joinedAt).getTime())) return null;
+    const date = getTaipeiDateKey(new Date(joinedAt));
+    perDay.set(date, (perDay.get(date) || 0) + 1);
+    seen += 1;
+  }
+  if (seen !== adoptedCount || seen === 0) return null;
+  return [...perDay].sort(([a], [b]) => (a < b ? -1 : 1)).map(([date, count]) => ({ date, count }));
+}
+
 async function buildPublicStatusSnapshot(client, { now = new Date(), healthReader, usageReader } = {}) {
   const safeNow = now instanceof Date && !Number.isNaN(now.getTime()) ? new Date(now.getTime()) : new Date();
   const data = await loadPublicStatusData(safeNow, { healthReader, usageReader });
@@ -219,6 +243,7 @@ async function buildPublicStatusSnapshot(client, { now = new Date(), healthReade
   // Every public slash command and subcommand (src/platform/publicCommandStatus.js). A status worker older than this list rejects
   // a snapshot with it, so the worker is deployed first.
   const commands = buildCommandStatuses(client, features, { databaseAvailable, now: safeNow });
+  const adoptedCount = readAdoptedCount(client);
   return {
     schemaVersion: PUBLIC_STATUS_SCHEMA_VERSION,
     updatedAt: safeNow.toISOString(),
@@ -228,8 +253,10 @@ async function buildPublicStatusSnapshot(client, { now = new Date(), healthReade
       version: packageJson.version,
       latencyMs: null,
     },
+    // The worker is deployed before the bot that sends joinedByDay: a worker without it rejects the snapshot.
     guilds: {
-      adoptedCount: readAdoptedCount(client),
+      adoptedCount,
+      joinedByDay: readJoinedByDay(client, adoptedCount),
     },
     usage: {
       date: data.usageDate,
