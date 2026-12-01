@@ -24,7 +24,9 @@
 | `website/theme.js` | 白天／夜晚配色。放在 `<head>`、不加 `defer`，在畫面繪製前決定配色，避免閃爍。 |
 | `website/siteChrome.js` | 共用互動：選單按鈕、配色切換、頁首捲動變化、目前區塊、背景色調、陪伴泡泡台詞、淡入。要在 `siteSupport.js` 之後載入。 |
 | `website/siteSupport.js` | 自助客服、政策彈窗、右下角的小吉陪伴按鈕與泡泡（`say()`）。 |
-| `website/app.js` | 首頁專用：即時概況資料、頭像互動。 |
+| `website/app.js` | 首頁專用：即時概況資料、頭像互動。把同一份概況交給 `guildWall.js`。 |
+| `website/guildWall.js` | 首頁「使用小吉的伺服器」下方的格子牆、里程碑、階梯累計圖與時光回放（第 12 節）。純前端，不加函式庫；邏輯與畫面分開，`test/guildWall.test.js` 直接測。要在 `app.js` 之前載入。 |
+| `website/guildWall.css` | 格子牆與時光回放的樣式，顏色只讀 `styles.css` 的 `--wall-*` 變數；兩個動畫只在 `prefers-reduced-motion: no-preference` 裡。 |
 | `website/guideSearch.js` | 功能與指令頁的搜尋與篩選；只負責隱藏不符合的項目。 |
 | `website/status.js` | 狀態頁的即時資料讀取與顯示。 |
 | `website/statusHealthCheck.js` | 上次版本的離線健檢結果（由 `scripts/build-status-health-check.js` 產生，不要手動編輯）；狀態頁完全拿不到即時指令狀態時才在指令旁顯示。 |
@@ -46,7 +48,7 @@
 |---|---|---|---|
 | `top` | pink | 標語、按鈕（第一顆是「邀請小吉」）、可互動的小吉頭像與對話卡 | — |
 | `invite` | peach | 邀請小吉：三步說明（按「邀請小吉」→ 選伺服器並授權 → 回 Discord 設定歡迎訊息）、邀請按鈕、小吉要的八項權限（收合）；沒有設定應用程式 ID 時改顯示「邀請入口準備中」，不放任何邀請連結 | 三步就能把小吉請進你的伺服器！ |
-| `live-overview` | mint | 公開功能、公開版本、使用小吉的伺服器數、目前狀態四張卡（`app.js` 讀 `/api/public/overview`；伺服器數只顯示數字，讀不到或不是整數時顯示「—」） | 這裡看得到小吉今天的狀態！ |
+| `live-overview` | mint | 公開功能、公開版本、使用小吉的伺服器數、目前狀態四張卡（`app.js` 讀 `/api/public/overview`；伺服器數只顯示數字，讀不到或不是整數時顯示「—」，概況回報數字是 `null` 時顯示「暫時無法確認」），卡片下方是格子牆與時光回放（`guildWall.js`，第 12 節） | 這裡看得到小吉今天的狀態！ |
 | `about` | lavender | 小吉檔案卡與三張價值卡 | 想多認識小吉一點嗎？嘿嘿 |
 | `features` | peach | 搜尋框（送出到 `guide.html?q=`）、功能亮點卡（產生區塊 `home-highlights`） | 想找特定功能？用搜尋框問小吉～ |
 
@@ -161,18 +163,23 @@ HTML 裡夾在 `<!-- generated:名稱:start -->` 與 `<!-- generated:名稱:end 
 | `--scene-lavender` | `rgba(222, 211, 255, 0.62)` | `rgba(170, 140, 255, 0.16)` |
 | `--scene-mint` | `rgba(200, 238, 222, 0.62)` | `rgba(110, 220, 180, 0.11)` |
 | `--scene-peach` | `rgba(255, 215, 186, 0.66)` | `rgba(255, 190, 120, 0.15)` |
+| `--wall-month-0` | `#e0557f` | `#ff9ec4` |
+| `--wall-month-1` | `#ee8aa9` | `#d27aa0` |
+| `--wall-month-2` | `#f6b9cc` | `#9b5578` |
+| `--wall-older` | `#fbdde6` | `#664058` |
+| `--wall-plain` | `#cdbff2` | `#6c5aa8` |
 | `--dot` | `rgba(160, 100, 120, 0.2)` | `rgba(255, 220, 235, 0.16)` |
 | `--shadow` | `0 24px 60px rgba(150, 90, 100, 0.14)` | `0 28px 70px rgba(0, 0, 0, 0.36)` |
 | `--shadow-soft` | `0 12px 32px rgba(150, 90, 100, 0.1)` | `0 14px 36px rgba(0, 0, 0, 0.24)` |
 | `--focus` | `#b8487a` | `#ffc98a` |
 
-用法：`--ink` 一般文字、`--ink-soft` 說明文字、`--ink-faint` 次要標記；`--accent-text`／`--accent-2-text` 是放在底色上的強調文字（對比足夠）；`--accent` 是填色；按鈕與徽章用 `--button-from` → `--button-to` 漸層，上面的字用 `--on-accent`；`*-pale` 是淡色底；`--scene-*` 是背景色調。改顏色時兩套都要改，並更新上表。
+用法：`--ink` 一般文字、`--ink-soft` 說明文字、`--ink-faint` 次要標記；`--accent-text`／`--accent-2-text` 是放在底色上的強調文字（對比足夠）；`--accent` 是填色；按鈕與徽章用 `--button-from` → `--button-to` 漸層，上面的字用 `--on-accent`；`*-pale` 是淡色底；`--scene-*` 是背景色調；`--wall-*` 是格子牆依加入月份的四個色階（本月最深）與沒有加入日期時的單一顏色，對比由 `test/guildWall.test.js` 檢查（格子的邊線對頁面至少 3:1，相鄰色階至少 1.25:1）。改顏色時兩套都要改，並更新上表。
 
 `support.css` 讀的是 `--support-ink` 與 `--support-line`（在 `styles.css` 指向 `--ink`、`--line`），因為遊戲頁的 `game.css` 也定義了 `--ink`，直接共用會讓客服彈窗在遊戲頁變成深底深字。
 
 ## 6. 動畫與互動
 
-系統開啟「減少動態效果」（`prefers-reduced-motion: reduce`）時，下列動畫一律停用，內容直接顯示。
+系統開啟「減少動態效果」（`prefers-reduced-motion: reduce`）時，下列動畫一律停用，內容直接顯示。這是最高規則：任何動畫都不能蓋過它，官網也不提供「強制開啟動畫」的開關。全站的減少動態規則（`styles.css` 最後一段）把動畫與過渡的時間和**延遲**都歸零；新增的 `@keyframes` 只能被用在 `@media (prefers-reduced-motion: no-preference)` 裡，`test/guildWall.test.js` 會檢查，沒照做測試就失敗。
 
 | 效果 | 實作 | 觸發 |
 |---|---|---|
@@ -184,6 +191,9 @@ HTML 裡夾在 `<!-- generated:名稱:start -->` 與 `<!-- generated:名稱:end 
 | 頭像看向游標 | `app.js` 依游標在頭像框內的位置設定 `--look-x`、`--look-y`（-1～1）：頭像框 3D 微轉、插畫反向位移，眼珠圖層往游標方向移動 | 游標在頭像框內（只在有滑鼠的裝置） |
 | 頭像開心 | 點擊或用鍵盤按頭像（它是按鈕，名稱「摸摸小吉」）：加上 `.is-happy`，笑臉圖層淡入、眼珠圖層淡出，跳一下、冒出 ♡ ✦、對話卡換一句 `HAPPY_LINES` 的台詞，約 1.8 秒後恢復 | 點擊 |
 | 配色切換 | 背景與文字顏色 0.5 秒過渡 | 配色鈕或台北時間到點 |
+| 格子彈出（甲） | `guildWall.css` 的 `guild-cell-pop`：亮著的格子依加入順序逐格彈出，全部約 1.2 秒；只播一次（第一次捲到格子牆時），之後不重播 | 格子牆第一次進入畫面（只在沒有開減少動態時） |
+| 本月輪廓擴散（丁） | `guildWall.css` 的 `guild-ring`：本月加入的格子外框向外擴散，只擴散 3 次；之後與減少動態下一樣，留下靜態外框、其他格子變淡 | 使用者勾選「本月資料」 |
+| 時光回放 | `guildWall.js` 的播放：用程式逐日推進滑桿，格子牆與階梯線一起回到那一天，3 到 8 秒走完；不會自己開始，也沒有自動播放 | 使用者按「播放」（減少動態下沒有播放鍵，滑桿仍可拖曳與用鍵盤） |
 
 ### 頭像圖層
 
@@ -221,6 +231,7 @@ HTML 裡夾在 `<!-- generated:名稱:start -->` 與 `<!-- generated:名稱:end 
 - `.reveal` 只在 `html.js` 時才先隱藏。
 - 手機寬度下，沒有 JavaScript 時導覽連結直接排在頁首下方，不需要選單鈕。
 - 配色依系統的淺色／深色偏好。
+- 格子牆與時光回放（第 12 節）是 JavaScript 內容：沒有 JavaScript 時整塊維持 `hidden`，不顯示任何數字，也不會被搜尋引擎當成頁面內容；`llms.txt` 與 JSON-LD 的伺服器數只能來自狀態 API，不從圖上抄。
 - 即時資料（版本、狀態）沒有 JavaScript 時不會更新，維持「讀取中」；首頁的產生區塊 `home-noscript` 會在 `<noscript>` 裡說明數字需要 JavaScript，並給公開概況 API 的網址。讀網頁的 AI 要拿到真實的版本與狀態，必須讀公開 API；`llms.txt` 與 `llms-full.txt` 也會寫明網址與欄位意思（第 11 節）。
 
 ## 9. 常見修改
@@ -242,7 +253,7 @@ HTML 裡夾在 `<!-- generated:名稱:start -->` 與 `<!-- generated:名稱:end 
 npm run site:render
 npm run check
 npm run site:check
-node --test test/commandDocs.test.js test/statusData.test.js test/policyPublication.test.js test/websiteSeo.test.js
+node --test test/commandDocs.test.js test/statusData.test.js test/policyPublication.test.js test/websiteSeo.test.js test/guildWall.test.js test/websiteOverviewCount.test.js test/liveFeatureStatus.test.js
 ```
 
 本機預覽：`npm run site:preview`（預設 http://localhost:4173）。本機預覽讀不到正式狀態 API（跨來源限制），即時資料會顯示「未知」，這是正常的。
@@ -276,3 +287,45 @@ node --test test/commandDocs.test.js test/statusData.test.js test/policyPublicat
 - 邀請連結只在 `scripts/render-website-guide.js` 的 `INVITE` 組出來：首頁的按鈕、`llms.txt`、`llms-full.txt` 與首頁 JSON-LD 的 `installUrl` 都是同一個值，測試會逐一比對；要改權限先改 `docs/MANAGEMENT_ISOLATION.md`。
 - 每個網址都必須是本站頁面（連結的 `#片段` 必須是該頁真的有的 id）、`website/` 裡的檔案、狀態 API、邀請連結或 `EXTERNAL_LINKS` 列的官方地方。
 - 網站網址只在 `SITE_ORIGIN` 一處；狀態 API 的網址讀自頁面的 `xiaoji-api-base`。
+
+## 12. 伺服器數視覺化（格子牆與時光回放）
+
+首頁「使用小吉的伺服器」卡片的下方，把同一個數字畫成圖（`website/guildWall.js`、`website/guildWall.css`，HTML 在首頁 `live-overview` 區塊的 `[data-guild-panel]`）。
+
+**資料**
+
+- 只用公開概況 API（`/api/public/overview`）的 `guilds`：`adoptedCount`（目前的伺服器數）與 `joinedByDay`（`[{ date: 'YYYY-MM-DD', count }]`，日期是台北日曆日，由小到大、不重複；只有日期與數量，沒有名稱、ID、成員數）。
+- 來源是小吉讀到的各伺服器加入時間（`guild.joinedTimestamp`），由 `src/services/publicStatusService.js` 依台北日期分組；任何一個伺服器沒有加入時間，整份 `joinedByDay` 送 `null`，不猜。沒有另外建每日歷史資料表。
+- 狀態 Worker（`cloudflare/status-worker/src/index.mjs`）驗證：每天一筆、日期是真的日曆日且不晚於快照那天、數量是正整數、最多 1000 天、**各日數量加總必須等於 `adoptedCount`**；不合就把 `joinedByDay` 當 `null`（快照本身照常收下，狀態不會因為圖的欄位出問題而過期）。沒有這個欄位的舊版小吉照樣被接受（`joinedByDay` 為 `null`）。快照過期時 `adoptedCount` 與 `joinedByDay` 一起變 `null`。
+- **部署順序：先 Worker、再小吉**。舊的 Worker 不認得 `joinedByDay`，會整份拒收新小吉送的快照。
+- 官網自己再驗證一次同樣的規則；對不上就不畫圖。
+
+**畫面與狀態**
+
+| 狀態 | 條件 | 畫面 |
+|---|---|---|
+| 完整 | 數字正常、`joinedByDay` 加總等於數字 | 格子牆（依加入月份上色）、里程碑、圖例、階梯累計圖與時光回放、「本月資料」、資料表、圖的限制 |
+| 同一天 | 全部伺服器同一天加入 | 格子牆與文字，不畫階梯圖（只有一個點） |
+| 單色 | 數字正常，但沒有可用的 `joinedByDay` | 格子牆不分顏色、里程碑，註明「加入日期暫時無法確認」，沒有回放與資料表 |
+| 暫時無法確認 | `adoptedCount` 是 `null`（快照過期，或小吉還沒讀到伺服器） | 卡片與圖區都只寫「暫時無法確認」與最後更新時間；不顯示 0、舊數字或舊圖 |
+| 連不上 | 概況讀不到 | 整塊隱藏；卡片維持「—」，沿用「即時資料暫時無法取得」 |
+
+- 正常時圖的最後一點必須等於卡片上的數字；圖下一定寫「目前仍在的伺服器，依加入日累計」；文字只講事實，不寫「已驗證」「官方認證」，與 Discord 的核對只靠本機工具，官網不宣稱。
+- 格子：一格一個伺服器，依加入日由左上排到右下，不顯示任何名稱。格子總數固定為「下一個里程碑」（25、50、100、250、500、1000；現在 22 個就是 25 格亮 22 格，剛好 25 個就換 50），不為了填滿版面放大格子，欄數隨格子總數增加：25 格以內 5 欄、100 格以內 10 欄、更多 25 欄。超過 500 個才每格 10 個並標「1 格 = 10 個」（最後一格可能只有一半）。伺服器離開時亮的格子就減少，「下一站」跟著現況算，沒有鎖死的成就。
+- 顏色：台北日曆月，本月、上個月、上上個月各一個色階（本月最深），更早的合併成最淺一色，一定有圖例；排列順序本身已經帶出加入先後，顏色不是唯一的資訊。
+- 無障礙：格子牆與圖用 `role="img"` 加一句摘要（「小吉目前在 N 個伺服器，最近一個在 X 月 X 日加入」），格子本身 `aria-hidden`；滑桿可用鍵盤，`aria-valuetext` 念出「8/28，已有 8 個」；「查看資料表」收合區有同一份日期與數量；滑桿、播放鍵與「本月資料」的點擊範圍至少 44px。
+- 手機：欄數與電腦版相同，格子隨寬度縮小；滑桿與播放鍵滿版。
+
+**減少動態**
+
+- 預設就是最終畫面。「先隱藏再彈出」的初始狀態（`data-intro="pending"`）只有在 `matchMedia('(prefers-reduced-motion: reduce)')` 不成立時，程式才會設定；CSS 的隱藏規則也只寫在 `no-preference` 裡，所以開了減少動態的人永遠看不到隱藏狀態，也沒有延遲。程式監聽設定的改變：中途開啟時立刻丟掉隱藏狀態、停止回放。
+- 時光回放由使用者操作（拖曳或按播放），程式逐日推進，CSS 管不到，所以由 `createPlayer` 檢查 `matchMedia`：減少動態下播放鍵不出現、播放中改設定會在下一步停下；滑桿仍可用。程式裡所有計時都經過傳進去的 `timers`，測試用假計時器驅動。
+- 「本月資料」在減少動態下只有靜態外框；沒有本月加入的伺服器時顯示「本月還沒有新加入的伺服器」，不播動畫。
+
+**已知限制**（圖旁的「這張圖的限制」也寫了）
+
+1. 已經離開的伺服器不在裡面，所以圖不是「過去每天的實際數字」，只是「目前仍在的伺服器依加入日累計」。
+2. 踢掉小吉後重新邀請的伺服器，加入日是重新邀請的那天。
+3. 加入日期是小吉讀到的伺服器加入時間，沒有另外保存逐日的歷史紀錄，所以不能拿過去某一天的數字來核對；資料庫裡「第一次出現」的日期只代表資料庫開始使用的時間，不是加入日。
+
+**隱私**：公開的只有日期加數量；政策文字不動（政策版本維持 1.3.4，現有「公開資料聲明」已寫去識別化的整體資訊、不公開伺服器名稱）。之後若有別的政策變動，再一起升版本並補上「伺服器數與加入日期」的明文。

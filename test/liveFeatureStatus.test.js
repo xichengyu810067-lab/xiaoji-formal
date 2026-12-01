@@ -164,8 +164,158 @@ test('the snapshot reports how many servers the bot is in, and unknown until the
   assert.equal((await build({ ...client, guilds: undefined })).guilds.adoptedCount, null);
   assert.equal((await build({ ...client, guilds: guilds(-1) })).guilds.adoptedCount, null);
   assert.equal((await build({ ...client, guilds: guilds('7') })).guilds.adoptedCount, null);
-  // Only the number is in the snapshot, never a name or an id.
-  assert.deepEqual(Object.keys((await build({ ...client, guilds: guilds(7) })).guilds), ['adoptedCount']);
+  // Only the number and the join days are in the snapshot, never a name or an id; a client that cannot list its servers has no days.
+  assert.deepEqual(Object.keys((await build({ ...client, guilds: guilds(7) })).guilds), ['adoptedCount', 'joinedByDay']);
+  assert.equal((await build({ ...client, guilds: guilds(7) })).guilds.joinedByDay, null);
+});
+
+// A client whose guild cache holds one entry per `joined` time (a number, or something else for a server with no join time).
+const SECRET_NAME = 'Secret Guild Name';
+const SECRET_ID = '123456789012345678';
+function clientJoined(joined) {
+  const cache = new Map(joined.map((joinedTimestamp, index) => [
+    `${SECRET_ID}${index}`, { id: `${SECRET_ID}${index}`, name: `${SECRET_NAME} ${index}`, memberCount: 99, joinedTimestamp },
+  ]));
+  return { ...client, guilds: { cache } };
+}
+const buildSnapshot = (c, at = NOW) => buildPublicStatusSnapshot(c, { now: new Date(at), healthReader: async () => [], usageReader: async () => [] });
+const taipei = (text) => Date.parse(`${text}+08:00`);
+
+test('the snapshot counts the servers by the Taipei day each joined, oldest day first, and only dates and numbers', async () => {
+  const snapshot = await buildSnapshot(clientJoined([
+    taipei('2026-05-18T00:00:00'), taipei('2026-05-17T23:59:59'), taipei('2026-05-17T00:00:00'), taipei('2026-05-17T08:00:00'),
+    taipei('2026-09-01T12:00:00'),
+  ]));
+  // 2026-05-17T16:00Z is already the 18th in Taipei; 2026-05-16T16:00Z is the 17th.
+  assert.deepEqual(snapshot.guilds, {
+    adoptedCount: 5,
+    joinedByDay: [{ date: '2026-05-17', count: 3 }, { date: '2026-05-18', count: 1 }, { date: '2026-09-01', count: 1 }],
+  });
+  const text = JSON.stringify(snapshot);
+  assert.ok(!text.includes(SECRET_NAME) && !text.includes(SECRET_ID), 'no server name or id leaves the bot');
+  assert.ok(!text.includes('memberCount') && !text.includes('99'), 'no member count either');
+  assert.equal(snapshot.guilds.joinedByDay.reduce((sum, day) => sum + day.count, 0), snapshot.guilds.adoptedCount);
+});
+
+test('the snapshot gives no days at all when any one server has no join time, or the servers are not ready or not the count', async () => {
+  const good = taipei('2026-05-17T08:00:00');
+  for (const missing of [undefined, null, 0, -5, NaN, '1700000000000', 1.5, Number.MAX_SAFE_INTEGER]) {
+    const snapshot = await buildSnapshot(clientJoined([good, missing, good]));
+    assert.equal(snapshot.guilds.adoptedCount, 3, String(missing));
+    assert.equal(snapshot.guilds.joinedByDay, null, `a server whose join time is ${String(missing)} is never guessed`);
+  }
+  assert.equal((await buildSnapshot({ ...clientJoined([good]), isReady: () => false })).guilds.joinedByDay, null, 'not ready');
+  assert.equal((await buildSnapshot(clientJoined([]))).guilds.joinedByDay, null, 'no servers, no chart');
+  assert.equal((await buildSnapshot(clientJoined([good, good]))).guilds.joinedByDay.length, 1);
+  // A cache whose size is not what iterating it gives: the days would not add up to the count.
+  const odd = clientJoined([good, good]);
+  Object.defineProperty(odd.guilds.cache, 'size', { value: 5 });
+  assert.equal((await buildSnapshot(odd)).guilds.joinedByDay, null);
+});
+
+// The snapshot as a bot sends it, with `guilds` replaced; `at` is the observation time.
+async function withGuilds(guilds, at = NOW) {
+  const snapshot = await buildSnapshot(clientJoined([]), at);
+  return { ...snapshot, guilds };
+}
+
+test('the status worker keeps joinedByDay only when it is well formed and adds up to the count', async () => {
+  const { validatePublicSnapshot } = await import('../cloudflare/status-worker/src/index.mjs');
+  const days = (...entries) => entries.map(([date, count]) => ({ date, count }));
+  const kept = async (adoptedCount, joinedByDay) => validatePublicSnapshot(await withGuilds({ adoptedCount, joinedByDay }))?.guilds.joinedByDay;
+
+  const good = days(['2026-05-17', 3], ['2026-05-18', 1], ['2026-11-12', 2]);
+  assert.deepEqual(await kept(6, good), good, 'a list that adds up is kept as it is');
+  assert.deepEqual(await kept(1, days(['2026-11-12', 1])), days(['2026-11-12', 1]), 'a day as late as the snapshot day (Taipei) is fine');
+
+  // Anything else is null, and the snapshot itself is still accepted: the days only decorate the count.
+  const bad = [
+    ['the total is more than the count', 5, good],
+    ['the total is less than the count', 7, good],
+    ['the count is unknown', null, good],
+    ['an empty list', 0, []],
+    ['not a list', 6, { '2026-05-17': 6 }],
+    ['a string', 6, '2026-05-17'],
+    ['a day twice', 6, days(['2026-05-17', 3], ['2026-05-17', 3])],
+    ['days out of order', 6, days(['2026-05-18', 3], ['2026-05-17', 3])],
+    ['a day with no server', 3, days(['2026-05-17', 3], ['2026-05-18', 0])],
+    ['a negative count', 3, days(['2026-05-17', 4], ['2026-05-18', -1])],
+    ['a fractional count', 3, days(['2026-05-17', 1.5], ['2026-05-18', 1.5])],
+    ['a count that is a string', 3, days(['2026-05-17', '3'])],
+    ['a date that is not a day', 3, days(['2026-02-31', 3])],
+    ['a date in another shape', 3, days(['2026-5-17', 3])],
+    ['a date after the snapshot', 3, days(['2026-11-14', 3])],
+    ['an extra key', 3, [{ date: '2026-05-17', count: 3, name: 'x' }]],
+    ['a missing key', 3, [{ date: '2026-05-17' }]],
+    ['an entry that is not an object', 3, ['2026-05-17']],
+    ['a list that is too long', 1001, Array.from({ length: 1001 }, (_, i) => ({ date: new Date(Date.UTC(2024, 0, 1 + i)).toISOString().slice(0, 10), count: 1 }))],
+  ];
+  for (const [label, adoptedCount, joinedByDay] of bad) {
+    const accepted = validatePublicSnapshot(await withGuilds({ adoptedCount, joinedByDay }));
+    assert.ok(accepted, `${label}: the snapshot is still accepted`);
+    assert.equal(accepted.guilds.adoptedCount, adoptedCount, label);
+    assert.equal(accepted.guilds.joinedByDay, null, label);
+  }
+  // 1000 days is the most that is kept.
+  const thousand = Array.from({ length: 1000 }, (_, i) => ({ date: new Date(Date.UTC(2024, 0, 1 + i)).toISOString().slice(0, 10), count: 1 }));
+  assert.equal((await kept(1000, thousand)).length, 1000);
+  // Another key in guilds is still a malformed snapshot, and so is a malformed count.
+  assert.equal(validatePublicSnapshot(await withGuilds({ adoptedCount: 6, joinedByDay: good, names: [] })), null);
+  assert.equal(validatePublicSnapshot(await withGuilds({ adoptedCount: -1, joinedByDay: null })), null);
+});
+
+test('the status worker still accepts a bot that sends no joinedByDay, and the stored form round-trips', async () => {
+  const { validatePublicSnapshot } = await import('../cloudflare/status-worker/src/index.mjs');
+  const legacy = await withGuilds({ adoptedCount: 12 });
+  assert.deepEqual(validatePublicSnapshot(legacy)?.guilds, { adoptedCount: 12, joinedByDay: null }, 'the bot of the release before this one');
+  assert.deepEqual(validatePublicSnapshot({ ...legacy, guilds: { adoptedCount: null } })?.guilds, { adoptedCount: null, joinedByDay: null });
+
+  const days = [{ date: '2026-05-17', count: 2 }, { date: '2026-06-01', count: 1 }];
+  const accepted = validatePublicSnapshot(await withGuilds({ adoptedCount: 3, joinedByDay: days }));
+  assert.deepEqual(accepted.guilds.joinedByDay, days);
+  // What the worker stores is read back through the same rules (allowStored), and a row stored before the field existed too.
+  assert.deepEqual(validatePublicSnapshot(JSON.parse(JSON.stringify(accepted)), { allowStored: true }).guilds, accepted.guilds);
+  const oldRow = JSON.parse(JSON.stringify(accepted));
+  oldRow.guilds = { adoptedCount: 3 };
+  assert.deepEqual(validatePublicSnapshot(oldRow, { allowStored: true }).guilds, { adoptedCount: 3, joinedByDay: null });
+});
+
+test('the public views carry joinedByDay while the snapshot is fresh, and null with the count once it is stale or unknown', async () => {
+  const worker = (await import('../cloudflare/status-worker/src/index.mjs')).default;
+  const { validatePublicSnapshot } = await import('../cloudflare/status-worker/src/index.mjs');
+  const days = [{ date: '2026-05-17', count: 2 }, { date: '2026-06-01', count: 1 }];
+  const stored = async (observedAt, guilds = { adoptedCount: 3, joinedByDay: days }) => ({
+    observed_at: observedAt.toISOString(),
+    payload_json: JSON.stringify(validatePublicSnapshot(await withGuilds(guilds, observedAt))),
+  });
+  const read = async (row, path) => {
+    const env = { STATUS_DB: { prepare: () => ({ first: async () => row }) } };
+    const response = await worker.fetch(new Request(`https://status.example/api/public/${path}`), env);
+    return { response, body: await response.json() };
+  };
+  const fresh = new Date();
+  const stale = new Date(Date.now() - 10 * 60_000);
+  const none = { adoptedCount: null, joinedByDay: null };
+
+  for (const path of ['overview', 'status']) {
+    assert.deepEqual((await read(await stored(fresh), path)).body.guilds, { adoptedCount: 3, joinedByDay: days }, path);
+    assert.deepEqual((await read(await stored(stale), path)).body.guilds, none, `${path}: a chart that stopped arriving is unknown, not old`);
+    assert.deepEqual((await read(null, path)).body.guilds, none, `${path}: nothing stored`);
+    assert.deepEqual((await read(await stored(fresh, { adoptedCount: 3, joinedByDay: null }), path)).body.guilds, { adoptedCount: 3, joinedByDay: null }, path);
+  }
+  // A row stored by the worker before this field existed still reads, with no days.
+  const old = await stored(fresh);
+  const payload = JSON.parse(old.payload_json);
+  payload.guilds = { adoptedCount: 3 };
+  assert.deepEqual((await read({ ...old, payload_json: JSON.stringify(payload) }, 'overview')).body.guilds, { adoptedCount: 3, joinedByDay: null });
+  // A database that cannot be read: the unknown snapshot, still without days.
+  const broken = { STATUS_DB: { prepare: () => ({ first: async () => { throw new Error('down'); } }) } };
+  const failed = await worker.fetch(new Request('https://status.example/api/public/overview'), broken);
+  assert.equal(failed.status, 503);
+  assert.deepEqual((await failed.json()).guilds, none);
+  // The public text never carries a name, an id or a member count.
+  const text = JSON.stringify((await read(await stored(fresh), 'status')).body);
+  assert.ok(!text.includes(SECRET_NAME) && !text.includes(SECRET_ID));
 });
 
 test('the status worker keeps the count a fresh snapshot carries, shows it on the overview, and blanks it when stale', async () => {

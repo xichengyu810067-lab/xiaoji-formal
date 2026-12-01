@@ -30,6 +30,10 @@ const MAX_SUBCOMMANDS = 60;
 const BOT_STATUSES = new Set(['operational', 'degraded', 'outage']);
 const KEY_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+// The most days a snapshot's joinedByDay may list. A server can join on one day at most, so this is also the most servers
+// it can describe by day; beyond it the list is dropped (null), never cut short, so a chart never disagrees with the count.
+const MAX_JOINED_DAYS = 1000;
+const TAIPEI_OFFSET_MS = 8 * 60 * 60 * 1000;
 
 function securityHeaders(headers = new Headers()) {
   headers.set('Cache-Control', 'no-store');
@@ -137,13 +141,41 @@ function normalizeCommands(value) {
   return commands;
 }
 
+// True for a real calendar date written YYYY-MM-DD (not 2026-02-31).
+function isCalendarDate(value) {
+  if (typeof value !== 'string' || !ISO_DATE_PATTERN.test(value)) return false;
+  const parsed = Date.parse(`${value}T00:00:00.000Z`);
+  return Number.isFinite(parsed) && new Date(parsed).toISOString().slice(0, 10) === value;
+}
+
+// How many of the servers the bot is in joined on each Taipei day: [{ date: 'YYYY-MM-DD', count }], oldest day first, one
+// entry per day, no name and no id. It is only a picture of adoptedCount, so it is kept only when it adds up to it exactly:
+// anything else (absent from a bot of the release before this one, null, a malformed list, a day after the snapshot, a total
+// that is not adoptedCount) becomes null and is never repaired or guessed, because the homepage draws the chart from it.
+// A bad list does not reject the snapshot: it only decorates the count, and the status must not go stale for it.
+function normalizeJoinedByDay(value, adoptedCount, updatedAt) {
+  if (!Array.isArray(value) || adoptedCount === null || value.length === 0 || value.length > MAX_JOINED_DAYS) return null;
+  const lastDay = new Date(Date.parse(updatedAt) + TAIPEI_OFFSET_MS).toISOString().slice(0, 10);
+  const days = [];
+  let total = 0;
+  for (const entry of value) {
+    if (!hasOnlyKeys(entry, ['date', 'count']) || !isCalendarDate(entry.date) || entry.date > lastDay
+      || !Number.isSafeInteger(entry.count) || entry.count < 1) return null;
+    if (days.length && entry.date <= days[days.length - 1].date) return null;
+    total += entry.count;
+    if (total > adoptedCount) return null;
+    days.push({ date: entry.date, count: entry.count });
+  }
+  return total === adoptedCount ? days : null;
+}
+
 export function validatePublicSnapshot(value, { allowStored = false } = {}) {
   if (!hasOnlyKeys(value, ['schemaVersion', 'updatedAt', 'timezone', 'bot', 'guilds', 'usage', 'summary', 'features', 'commands'])) return null;
   if (value.schemaVersion !== 1 || value.timezone !== 'Asia/Taipei' || parseIsoTimestamp(value.updatedAt) === null) return null;
   if (!hasOnlyKeys(value.bot, ['status', 'version', 'latencyMs']) || !BOT_STATUSES.has(value.bot.status)
     || typeof value.bot.version !== 'string' || value.bot.version.length > 40
     || !(value.bot.latencyMs === null || (Number.isSafeInteger(value.bot.latencyMs) && value.bot.latencyMs >= 0))) return null;
-  if (!hasOnlyKeys(value.guilds, ['adoptedCount'])
+  if (!hasOnlyKeys(value.guilds, ['adoptedCount', 'joinedByDay'])
     || !(value.guilds.adoptedCount === null || (Number.isSafeInteger(value.guilds.adoptedCount) && value.guilds.adoptedCount >= 0))) return null;
   if (!hasOnlyKeys(value.usage, ['date', 'todayInteractions', 'available']) || !ISO_DATE_PATTERN.test(value.usage.date)
     || typeof value.usage.available !== 'boolean'
@@ -171,7 +203,10 @@ export function validatePublicSnapshot(value, { allowStored = false } = {}) {
     updatedAt: value.updatedAt,
     timezone: 'Asia/Taipei',
     bot: { status: value.bot.status, version: value.bot.version, latencyMs: value.bot.latencyMs },
-    guilds: { adoptedCount: value.guilds.adoptedCount },
+    guilds: {
+      adoptedCount: value.guilds.adoptedCount,
+      joinedByDay: normalizeJoinedByDay(value.guilds.joinedByDay, value.guilds.adoptedCount, value.updatedAt),
+    },
     usage: { date: value.usage.date, todayInteractions: value.usage.todayInteractions, available: value.usage.available },
     summary,
     features,
@@ -264,7 +299,7 @@ function unknownSnapshot() {
     updatedAt: null,
     timezone: 'Asia/Taipei',
     bot: { status: 'unknown', version: null, latencyMs: null },
-    guilds: { adoptedCount: null },
+    guilds: { adoptedCount: null, joinedByDay: null },
     usage: { date: null, todayInteractions: null, available: false },
     summary: { normal: 0, maintenance: 0, broken: 0 },
     features: [],
@@ -290,7 +325,8 @@ function staleSnapshot(snapshot) {
   return {
     ...snapshot,
     bot: { ...snapshot.bot, status: snapshot.bot.status === 'outage' ? 'outage' : 'degraded' },
-    guilds: { adoptedCount: null },
+    // The count and the days it is made of go together: neither is shown for a snapshot that stopped arriving.
+    guilds: { adoptedCount: null, joinedByDay: null },
     usage: { date: snapshot.usage.date, todayInteractions: null, available: false },
     summary,
     features,
@@ -324,8 +360,9 @@ function publicStatusView(snapshot) {
   return {
     ...snapshot,
     bot: { status: snapshot.bot.status, version: snapshot.bot.version, latencyMs: null },
-    // The number of servers the bot is in, a number only. loadSnapshot already made it null for a snapshot that stopped arriving.
-    guilds: { adoptedCount: snapshot.guilds.adoptedCount },
+    // The number of servers the bot is in and how many joined on each day: dates and numbers only, never a name or an id.
+    // loadSnapshot already made both null for a snapshot that stopped arriving.
+    guilds: { adoptedCount: snapshot.guilds.adoptedCount, joinedByDay: snapshot.guilds.joinedByDay ?? null },
     usage: { date: snapshot.usage.date, todayInteractions: null, available: false },
     features: snapshot.features.map(({ key, status }) => ({ key, status })),
     commands: (snapshot.commands || []).map(({ key, status, reason, subcommands }) => ({

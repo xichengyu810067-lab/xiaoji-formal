@@ -41,12 +41,19 @@
     const copy = STATUS_COPY[status];
     version.textContent = typeof payload?.bot?.version === 'string' && /^\d+\.\d+\.\d+$/u.test(payload.bot.version)
       ? `v${payload.bot.version}` : '—';
-    // Only a real count is shown; a missing or odd value stays "—", never a guess.
+    // Only a real count is shown; a missing or odd value stays "—", never a guess. A count the overview itself reports as null
+    // (a snapshot that stopped arriving, or a bot that has not seen its servers yet) is "暫時無法確認": not 0, not an old number.
     const adoptedCount = payload?.guilds?.adoptedCount;
     if (guilds) {
-      guilds.textContent = Number.isSafeInteger(adoptedCount) && adoptedCount >= 0
-        ? `${new Intl.NumberFormat('zh-TW').format(adoptedCount)} 個` : '—';
+      const real = Number.isSafeInteger(adoptedCount) && adoptedCount >= 0;
+      const unconfirmed = adoptedCount === null && payload?.guilds !== null && typeof payload?.guilds === 'object';
+      guilds.textContent = real ? `${new Intl.NumberFormat('zh-TW').format(adoptedCount)} 個`
+        : unconfirmed ? '暫時無法確認' : '—';
+      if (unconfirmed) guilds.classList.add('is-unconfirmed');
+      else guilds.classList.remove('is-unconfirmed');
     }
+    // The wall and the replay (guildWall.js) draw from the same payload; without it, or without guilds in it, they stay hidden.
+    window.XiaojiGuildWall?.render?.(payload);
     statusLabel.textContent = copy.label;
     statusDetail.textContent = copy.detail;
     setStatusClass(statusLabel, status);
