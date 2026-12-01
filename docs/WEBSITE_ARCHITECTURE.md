@@ -14,6 +14,7 @@
 |---|---|
 | `website/index.html` | 首頁：角色介紹、邀請小吉（按鈕、三步說明與權限，邀請連結由程式寫入）、即時概況、關於小吉、功能亮點（由清冊產生）。 |
 | `website/guide.html` | 功能與指令頁：所有公開功能與指令，可搜尋、依分類與可用對象篩選。清單由程式寫入。 |
+| `website/faq.html` | 常見問題頁：與官網右下角的自助客服同一份問題與答案，由程式事先寫在 HTML 裡，沒有 JavaScript 也能讀。 |
 | `website/status.html` | 即時狀態頁：整體服務狀態，以及每項公開功能、每個公開斜線指令與子指令的即時狀態；功能說明連到功能與指令頁。 |
 | `website/policies.html` | 使用者政策、隱私權政策與公開資料聲明。內容與 `website/siteSupport.js` 的政策文字必須一致（`test/policyPublication.test.js`）。 |
 | `website/styles.css` | 所有頁面共用的設計變數、頁首、按鈕、首頁區塊、動畫。 |
@@ -32,6 +33,8 @@
 | `src/platform/catalogs/commandCatalog.js` | 公開指令目錄。指令清單的唯一來源，`/help` 與 `docs/COMMANDS.md` 也用它。 |
 | `src/platform/catalogs/statusData.js`、`src/platform/catalogs/gameCatalog.js` | 狀態頁的功能卡清單與遊戲目錄。 |
 | `scripts/render-website-guide.js` | 把目錄複製到 `website/`，再把清冊與指令目錄寫進 `website/guide.html`、`website/index.html` 與 `website/status.html` 的產生區塊。 |
+| `scripts/render-website-seo.js` | 產生 `website/robots.txt`、`website/sitemap.xml`、`website/llms.txt`、`website/llms-full.txt`，並寫入每一頁 `<head>` 的產生區塊（標題、描述、canonical、連結預覽、結構化資料）、`faq.html` 的問題與首頁沒有 JavaScript 時的說明：給搜尋引擎與 AI 讀的內容（第 11 節）。 |
+| `website/robots.txt`、`website/sitemap.xml`、`website/llms.txt`、`website/llms-full.txt` | 由上一列的腳本產生，不要手動編輯；`npm run check` 會比對。 |
 
 ## 3. 頁面與區塊
 
@@ -55,6 +58,12 @@
 | `guide-features` | lavender | 功能清單，依系統分組（產生區塊 `guide-features`） | 點一下功能名稱，就能看怎麼用喔 |
 | `guide-commands` | mint | 指令清單，依 `/help` 的分組（產生區塊 `guide-commands`） | 斜線指令在 Discord 輸入 / 就會跳出來～ |
 
+### `website/faq.html`
+
+| 區塊 id | 底色 | 內容 | 陪伴台詞 |
+|---|---|---|---|
+| `faq` | — | 常見問題：每題一個標題與答案（產生區塊 `faq-list`），題目與答案同官網客服的 `FAQS` | — |
+
 ### `website/status.html`
 
 | 區塊 id | 底色 | 內容 | 陪伴台詞 |
@@ -77,7 +86,7 @@
 
 ## 4. 由程式產生的區塊
 
-HTML 裡夾在 `<!-- generated:名稱:start -->` 與 `<!-- generated:名稱:end -->` 之間的內容由 `scripts/render-website-guide.js` 寫入，不要手動編輯：
+HTML 裡夾在 `<!-- generated:名稱:start -->` 與 `<!-- generated:名稱:end -->` 之間的內容由程式寫入，不要手動編輯。下表前九列由 `scripts/render-website-guide.js` 寫入，後面的 `seo-head`、`faq-list`、`home-noscript` 由 `scripts/render-website-seo.js` 寫入：
 
 | 產生區塊 | 頁面 | 來源 |
 |---|---|---|
@@ -90,6 +99,13 @@ HTML 裡夾在 `<!-- generated:名稱:start -->` 與 `<!-- generated:名稱:end 
 | `invite-hero` | `website/index.html` | 腳本裡的 `INVITE`：標語區的「邀請小吉」按鈕（沒有應用程式 ID 時只捲到邀請區塊） |
 | `invite-action` | `website/index.html` | 腳本裡的 `INVITE`：邀請區塊的按鈕與提醒（沒有應用程式 ID 時改顯示「邀請入口準備中」） |
 | `invite-permissions` | `website/index.html` | 腳本裡的 `INVITE.permissions`：小吉要的權限清單與「不需要管理員」的說明 |
+| `seo-head` | `website/index.html` | `scripts/render-website-seo.js` 的 `SITE_PAGES`（標題、描述、類型）、`SITE_ORIGIN`、`SHARE_IMAGE`：`<title>`、description、canonical、Open Graph、Twitter 卡片與 JSON-LD 結構化資料 |
+| `seo-head` | `website/guide.html` | 同上 |
+| `seo-head` | `website/faq.html` | 同上；結構化資料另有 FAQPage（題目與答案同頁面上看得到的那一份） |
+| `seo-head` | `website/status.html` | 同上 |
+| `seo-head` | `website/policies.html` | 同上 |
+| `faq-list` | `website/faq.html` | `website/siteSupport.js` 的 `FAQS`（自助客服的題目與答案，與 `llms-full.txt` 同一份） |
+| `home-noscript` | `website/index.html` | 沒有 JavaScript 時顯示的說明：即時數字要讀公開概況 API（網址讀自頁面的 `xiaoji-api-base`） |
 
 修改清冊、指令目錄或首頁亮點設定後，執行 `npm run site:render`。`npm run check` 會比對頁面與產生結果，沒有重新產生時會失敗。
 
@@ -205,7 +221,7 @@ HTML 裡夾在 `<!-- generated:名稱:start -->` 與 `<!-- generated:名稱:end 
 - `.reveal` 只在 `html.js` 時才先隱藏。
 - 手機寬度下，沒有 JavaScript 時導覽連結直接排在頁首下方，不需要選單鈕。
 - 配色依系統的淺色／深色偏好。
-- 即時資料（版本、狀態）沒有 JavaScript 時不會更新，維持「讀取中」。
+- 即時資料（版本、狀態）沒有 JavaScript 時不會更新，維持「讀取中」；首頁的產生區塊 `home-noscript` 會在 `<noscript>` 裡說明數字需要 JavaScript，並給公開概況 API 的網址。讀網頁的 AI 要拿到真實的版本與狀態，必須讀公開 API；`llms.txt` 與 `llms-full.txt` 也會寫明網址與欄位意思（第 11 節）。
 
 ## 9. 常見修改
 
@@ -215,7 +231,10 @@ HTML 裡夾在 `<!-- generated:名稱:start -->` 與 `<!-- generated:名稱:end 
 - 填入或更換邀請連結：改 `scripts/render-website-guide.js` 的 `INVITE.clientId`（小吉的應用程式 ID，只放 17 到 20 位數字，不放 token），再執行 `npm run site:render`。邀請連結只在這個腳本裡組出來：OAuth2 範圍是 `bot` 與 `applications.commands`，權限是 `docs/MANAGEMENT_ISOLATION.md`「最小權限建議」的八項（`309237763136`），`test/websiteInvite.test.js` 會比對文件與程式。要改權限，先改那份文件。改了客服答案（`website/siteSupport.js`）或這裡的文字後，也執行 `node scripts/build-support-knowledge.js`。
 - 新增一個頁面區塊：在 HTML 加 `<section id="…" data-scene="…" data-companion="…">`，在本文件第 3 節的表補一列；需要導覽連結就加在 `nav#site-nav`。
 - 調整顏色：改 `website/styles.css` 兩套變數（夜晚值在兩個地方），更新第 5 節的表。
-- 新增頁面：沿用頁首結構與 `theme.js`（`<head>`、不加 `defer`）、`siteSupport.js`、`siteChrome.js`（依序 `defer`），並在第 2、3 節補上。
+- 換網站網址（例如改用自訂網域）：改 `scripts/render-website-seo.js` 的 `SITE_ORIGIN` → `npm run site:render`（網站地圖、canonical、連結預覽與結構化資料的網址一起更新）。
+- 改某一頁的搜尋結果標題、描述或結構化資料類型：改 `scripts/render-website-seo.js` 的 `SITE_PAGES`，不要改頁面的 `<head>`（那是產生區塊）→ `npm run site:render`。
+- 換連結預覽圖：改 `SHARE_IMAGE`（檔案、寬、高、卡片類型）→ `npm run site:render`；測試會比對 PNG 的實際尺寸。
+- 新增頁面：沿用頁首結構與 `theme.js`（`<head>`、不加 `defer`）、`siteSupport.js`、`siteChrome.js`（依序 `defer`），並在第 2、3 節補上，再把它加進 `scripts/render-website-seo.js` 的 `SITE_PAGES`（網站地圖、`llms.txt` 的頁面清單與該頁 `<head>` 的產生區塊；`test/websiteSeo.test.js` 會比對 `website/` 裡的 HTML 檔），頁面 `<head>` 放一組 `generated:seo-head` 標記（不要自己寫 `<title>`、description 或 canonical），並把導覽連結補到其他頁的 `nav#site-nav`。
 
 ## 10. 驗證
 
@@ -223,7 +242,36 @@ HTML 裡夾在 `<!-- generated:名稱:start -->` 與 `<!-- generated:名稱:end 
 npm run site:render
 npm run check
 npm run site:check
-node --test test/commandDocs.test.js test/statusData.test.js test/policyPublication.test.js
+node --test test/commandDocs.test.js test/statusData.test.js test/policyPublication.test.js test/websiteSeo.test.js
 ```
 
 本機預覽：`npm run site:preview`（預設 http://localhost:4173）。本機預覽讀不到正式狀態 API（跨來源限制），即時資料會顯示「未知」，這是正常的。
+
+## 11. 給搜尋引擎與 AI 讀的內容
+
+`scripts/render-website-seo.js` 產生兩類內容，來源都是公開資料（功能清冊、指令目錄、邀請設定 `INVITE`、政策頁、客服 FAQ），改了來源就執行 `npm run site:render`，`npm run check` 會比對，沒重新產生會失敗。
+
+**網站根目錄的四個純文字檔**
+
+- `robots.txt`：所有公開頁面都允許。搜尋與回答型爬蟲（Googlebot、Bingbot、OAI-SearchBot、ChatGPT-User、Claude-SearchBot、Claude-User、PerplexityBot、Perplexity-User 等）完整允許；訓練型爬蟲（GPTBot、ClaudeBot、Google-Extended、Applebot-Extended、CCBot）可以讀頁面，但不能讀 `/assets/` 的角色插圖。清單是腳本裡的 `SEARCH_AND_ANSWER_AGENTS` 與 `TRAINING_AGENTS`（2026-12-01 使用者決定）。最後一行指向 `sitemap.xml`。
+- `sitemap.xml`：列出 `SITE_PAGES` 的每一頁，網址一律是 `SITE_ORIGIN` 加頁面路徑。不寫 `lastmod`：寫不準的日期比不寫更糟。
+- `llms.txt`：給 AI 的短摘要，依 llms.txt 慣例（標題、引言、帶連結的清單）寫成：重點事實、邀請小吉、官網各頁、功能分類、即時資料 API、原始碼與社群、聯絡方式。
+- `llms-full.txt`：邀請小吉（含每項權限的用途）、全部公開功能（用途、使用方式、使用限制、對象）、全部公開斜線指令、常見問題（與官網客服知識庫同一份 `FAQS`，所以兩邊答案一致）、政策全文。
+
+**每一頁的產生區塊**（第 4 節的表）
+
+- `seo-head`：`<title>`、description、絕對網址的 canonical、Open Graph（`og:*`）、`twitter:card` 與一段 JSON-LD。標題與描述寫在 `SITE_PAGES`，每頁各一個，不可重複；頁面自己的 `<head>` 不再寫這些。canonical 讓 `guide.html?cat=…` 這類帶參數的網址都歸到同一頁。
+- JSON-LD：每頁有 `WebPage`（常見問題頁是 `FAQPage`，題目與答案同頁面上看得到的）與指回首頁的 `BreadcrumbList`；首頁另有 `WebSite` 與 `SoftwareApplication`（名稱、別名 Xiaoji、`applicationCategory`、`operatingSystem: Discord`、`featureList`＝公開功能清冊的功能名稱、`installUrl`＝邀請連結、`softwareHelp`＝常見問題頁、`sameAs`＝公開原始碼與官方社群）。**不寫** `offers`、價格、`softwareVersion`、評分、評論與日期：會過期或不是事實。`SoftwareApplication` 因為沒有價格與評分，不會得到 Google 的商品豐富結果，這是刻意的；目的是讓搜尋引擎與 AI 知道小吉是什麼。
+- 連結預覽圖是 `SHARE_IMAGE`（目前用首頁的角色圖，正方形，所以 `twitter:card` 是 `summary`）；圖片尺寸要寫對，測試會讀 PNG 檔頭比對。
+- `faq-list`：`faq.html` 的問題與答案（每題一個 `.faq-item`）。這一頁不可以用 `policy-page-section` 這個 class：`siteSupport.js` 會把含有它的頁面（只給沒有 JavaScript 的瀏覽器看的政策頁）導回首頁。
+- `home-noscript`：首頁沒有 JavaScript 時的說明（第 8 節）。
+
+寫這些檔案與區塊的規則（`test/websiteSeo.test.js` 會檢查）：
+
+- 版本、使用小吉的伺服器數與運作狀態會變，**不寫進任何靜態檔案**，只寫公開 API 的網址與欄位意思；檔案裡唯一允許的版本號是政策版本（政策頁本來就公開）。
+- 聯絡信箱不重複出現：檔案指向政策頁最後一段，政策全文裡的信箱以「政策與公開資料頁最後一段列出的信箱」代替（2026-12-01 使用者決定）。
+- 不寫價格或「免費」：官網沒有公開說明這件事，不替營運方先下承諾（標題、描述、結構化資料與文字檔都一樣）。
+- 不出現私有指令名稱、私有伺服器 ID、私有路徑與 Discord ID；指令只提公開指令目錄裡的。唯一的例外是小吉自己的應用程式 ID，只出現在邀請連結的 `client_id=` 裡（官網的邀請按鈕本來就公開它）。
+- 邀請連結只在 `scripts/render-website-guide.js` 的 `INVITE` 組出來：首頁的按鈕、`llms.txt`、`llms-full.txt` 與首頁 JSON-LD 的 `installUrl` 都是同一個值，測試會逐一比對；要改權限先改 `docs/MANAGEMENT_ISOLATION.md`。
+- 每個網址都必須是本站頁面（連結的 `#片段` 必須是該頁真的有的 id）、`website/` 裡的檔案、狀態 API、邀請連結或 `EXTERNAL_LINKS` 列的官方地方。
+- 網站網址只在 `SITE_ORIGIN` 一處；狀態 API 的網址讀自頁面的 `xiaoji-api-base`。

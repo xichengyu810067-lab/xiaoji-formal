@@ -21,8 +21,8 @@
     "test": "node scripts/run-tests.js",
     "audit": "npm audit --audit-level=moderate",
     "site:preview": "node scripts/serve-website.js",
-    "site:check": "node --test test/websitePublicSmoke.test.js test/websiteGuide.test.js test/websiteArchitecture.test.js",
-    "site:render": "node scripts/render-website-guide.js"
+    "site:check": "node --test test/websitePublicSmoke.test.js test/websiteGuide.test.js test/websiteArchitecture.test.js test/websiteSeo.test.js",
+    "site:render": "node scripts/render-website-guide.js && node scripts/render-website-seo.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "0.133.0",

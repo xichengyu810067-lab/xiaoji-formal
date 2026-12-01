@@ -16,6 +16,7 @@ characters the font does not cover.
 import argparse
 import hashlib
 import pathlib
+import re
 
 from fontTools import subset
 from fontTools.ttLib import TTFont
@@ -26,13 +27,16 @@ FONT_PATH = ROOT / 'website' / 'assets' / 'fonts' / 'xiaoji-hand.woff2'
 CHARS_PATH = ROOT / 'website' / 'assets' / 'fonts' / 'xiaoji-hand.chars.txt'
 TEXT_SUFFIXES = {'.html', '.js', '.css'}
 EXTRA = '　、。，．：；？！「」『』（）《》〈〉…—～・％＋－＝／０１２３４５６７８９'
+# The generated seo-head block (title, description, link preview tags, structured data) is never drawn on the page,
+# so the font does not need its characters (scripts/render-website-seo.js writes it).
+SEO_HEAD = re.compile(r'<!-- generated:seo-head:start -->.*?<!-- generated:seo-head:end -->', re.DOTALL)
 
 
 def website_characters():
     chars = {chr(code) for code in range(0x20, 0x7F)} | set(EXTRA)
     for path in sorted((ROOT / 'website').rglob('*')):
         if path.suffix in TEXT_SUFFIXES and path.is_file() and 'games' not in path.relative_to(ROOT / 'website').parts:
-            chars |= set(path.read_text(encoding='utf-8'))
+            chars |= set(SEO_HEAD.sub('', path.read_text(encoding='utf-8')))
     return {char for char in chars if ord(char) >= 0x20}
 
 
