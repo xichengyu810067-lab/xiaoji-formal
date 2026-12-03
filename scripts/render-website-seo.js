@@ -101,6 +101,11 @@ const SITE_PAGES = Object.freeze([
   },
 ]);
 
+// Pages in website/ that are not pages of the site: 404.html is what the host serves for an address the site does
+// not have. They get no canonical address, no sitemap or llms.txt entry and no generated head, and ask search
+// engines not to index them.
+const UNLISTED_PAGES = Object.freeze(['404.html']);
+
 // The picture shown in link previews. It is the character picture the pages already use; a square picture is shown
 // as a small card (twitter:card summary). When a 1200x630 share picture exists, change this one value.
 const SHARE_IMAGE = Object.freeze({
@@ -485,7 +490,7 @@ function renderLlmsFull({ websiteRoot = WEBSITE_ROOT } = {}) {
     '',
     '## 使用者政策、隱私權政策與公開資料聲明',
     '',
-    `政策版本資訊：${publication.displayText}`,
+    publication.displayText,
     '',
     `全文頁面：${fileUrl('policies.html')}。以下為該頁的內容。`,
     ...policySections(websiteRoot),
@@ -580,6 +585,7 @@ module.exports = {
   SITE_PAGES,
   TRAINING_AGENTS,
   TRAINING_DISALLOWED_PATH,
+  UNLISTED_PAGES,
   findWebsiteSeoIssues,
   pageUrl,
   readStatusApiBase,

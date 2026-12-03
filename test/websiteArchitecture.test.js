@@ -36,7 +36,8 @@ function pageSections(html) {
 test('every official page is described, section by section', () => {
   const pages = documentedPages();
   assert.deepEqual(pages.map((page) => page.file).sort(), [
-    'website/faq.html', 'website/guide.html', 'website/index.html', 'website/policies.html', 'website/status.html',
+    'website/404.html', 'website/faq.html', 'website/guide.html', 'website/index.html', 'website/policies.html',
+    'website/status.html',
   ]);
   for (const page of pages) {
     const actual = pageSections(read(page.file));

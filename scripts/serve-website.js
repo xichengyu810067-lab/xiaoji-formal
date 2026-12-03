@@ -18,6 +18,7 @@ const PUBLIC_STATUS_PATHS = new Set([
 const mimeTypes = new Map([
   ['.css', 'text/css; charset=utf-8'],
   ['.html', 'text/html; charset=utf-8'],
+  ['.ico', 'image/x-icon'],
   ['.js', 'text/javascript; charset=utf-8'],
   ['.json', 'application/json; charset=utf-8'],
   ['.png', 'image/png'],
@@ -125,8 +126,11 @@ const server = http.createServer((request, response) => {
     const resolvedPath = !statError && stats.isDirectory() ? path.join(filePath, 'index.html') : filePath;
     fs.readFile(resolvedPath, (readError, contents) => {
       if (readError) {
-        response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
-        response.end('Not found');
+        // The host answers a missing address with website/404.html and status 404; the preview does the same.
+        fs.readFile(path.join(websiteRoot, '404.html'), (pageError, page) => {
+          response.writeHead(404, { 'Content-Type': pageError ? 'text/plain; charset=utf-8' : 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+          response.end(pageError ? 'Not found' : page);
+        });
         return;
       }
 

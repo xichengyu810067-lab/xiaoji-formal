@@ -264,17 +264,19 @@
     openPolicy(id, link);
   });
 
-  // Each policy is read in its own dialog over the page the reader is on; closing it leaves them there. The
-  // policies page is only the version for browsers without scripts: with scripts it sends the reader to the
-  // home page with that policy's dialog open (/policies.html#privacy opens the privacy policy).
+  // Each policy is read in its own dialog over the page the reader is on; closing it leaves them there. An
+  // address that names one policy (/policies.html#privacy) sends the reader to the home page with that policy's
+  // dialog open. The policies page without a policy in its address stays as it is: it is the page the FAQ, the
+  // sitemap and llms.txt point to, with all three policies and the contact line at its end.
   function enhancePolicyPage() {
     const params = new URLSearchParams(window.location.search);
     const requested = params.get('policy');
     if (document.querySelector('main .policy-page-section')) {
       const hash = window.location.hash.slice(1);
-      const target = POLICY_SECTIONS.some((section) => section.id === hash) ? `/index.html?policy=${hash}` : '/index.html';
-      window.location.replace(target);
-      return;
+      if (POLICY_SECTIONS.some((section) => section.id === hash)) {
+        window.location.replace(`/index.html?policy=${hash}`);
+        return;
+      }
     }
     if (!POLICY_SECTIONS.some((section) => section.id === requested)) return;
     params.delete('policy');
@@ -476,7 +478,7 @@
     launch.setAttribute('aria-haspopup', 'dialog');
     const avatar = document.createElement('img');
     avatar.className = 'support-launch-avatar';
-    avatar.src = '/assets/xiaoji-hero.png';
+    avatar.src = '/assets/icon-192.png';
     avatar.alt = '';
     avatar.width = 40;
     avatar.height = 40;
