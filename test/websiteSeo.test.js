@@ -20,6 +20,7 @@ const {
   SITE_PAGES,
   TRAINING_AGENTS,
   TRAINING_DISALLOWED_PATH,
+  UNLISTED_PAGES,
   findWebsiteSeoIssues,
   readStatusApiBase,
   renderSeoFiles,
@@ -159,8 +160,36 @@ test('the sitemap lists every page of the site once, at its canonical address, a
   }
   // A new page that is not in SITE_PAGES would never reach a search engine.
   const pages = fs.readdirSync(websiteRoot).filter((file) => file.endsWith('.html')).sort();
-  assert.deepEqual(pages, SITE_PAGES.map((page) => page.file).sort());
+  assert.deepEqual(pages, [...SITE_PAGES.map((page) => page.file), ...UNLISTED_PAGES].sort());
   for (const page of SITE_PAGES) assert.equal(websiteFileOf(`${SITE_ORIGIN}${page.path}`), page.file);
+});
+
+test('the host settings add the response headers and never cache the font', () => {
+  const settings = JSON.parse(read('vercel.json'));
+  const rules = new Map(settings.headers.map((rule) => [rule.source, Object.fromEntries(rule.headers.map(({ key, value }) => [key, value]))]));
+  assert.deepEqual(Object.keys(rules.get('/(.*)')).sort(), ['Permissions-Policy', 'Referrer-Policy', 'X-Content-Type-Options', 'X-Frame-Options']);
+  assert.equal(rules.get('/(.*)')['X-Content-Type-Options'], 'nosniff');
+  // The font is a subset of the website's text: its name stays and its content changes, so a cached copy would
+  // lack the new characters. Every rule that sets Cache-Control has to leave /assets/fonts/ out.
+  for (const [source, headers] of rules) {
+    if (!headers['Cache-Control']) continue;
+    assert.doesNotMatch('/assets/fonts/xiaoji-hand.woff2', new RegExp(`^${source}$`, 'u'), source);
+    assert.match(headers['Cache-Control'], /^public, max-age=\d+/u);
+  }
+  assert.match('/assets/xiaoji-hero.png', new RegExp(`^${[...rules.keys()].find((source) => source.startsWith('/assets/'))}$`, 'u'));
+});
+
+test('the page for a missing address stays out of search results and works at any depth', () => {
+  assert.deepEqual([...UNLISTED_PAGES], ['404.html']);
+  const html = read('404.html');
+  assert.match(html, /<meta name="robots" content="noindex" \/>/u);
+  assert.doesNotMatch(html, /rel="canonical"|generated:seo-head|application\/ld\+json/u);
+  for (const file of ['sitemap.xml', 'llms.txt', 'llms-full.txt']) assert.doesNotMatch(read(file), /404\.html/u, file);
+  // The host serves this file for /a/b/c as well, so an address relative to the page would point nowhere.
+  const addresses = [...html.matchAll(/\b(?:href|src)="([^"]+)"/gu)].map(([, address]) => address);
+  assert.ok(addresses.length > 10);
+  for (const address of addresses) assert.match(address, /^(?:\/|#|https:\/\/)/u, address);
+  for (const target of ['/', '/guide.html', '/faq.html', '/status.html']) assert.ok(addresses.includes(target), target);
 });
 
 test('robots.txt points to the sitemap, allows every public page and keeps the artwork from training crawlers', () => {
@@ -400,7 +429,8 @@ test('the structured data of every page parses, matches the page and declares no
 
 test('faq.html shows the questions of the website support, and its structured data holds the same words', () => {
   const html = read('faq.html');
-  // siteSupport.js sends every page with a policy-page-section back to the homepage; this page must stay.
+  // siteSupport.js sends a page with a policy-page-section to the homepage when its address names a policy; this
+  // page is not a policy page.
   assert.doesNotMatch(html, /policy-page-section/u);
   const section = html.match(/<section id="faq" class="faq-page">([\s\S]*?)<\/section>/u)[1];
   const shown = [...section.matchAll(/<h2>([^<]*)<\/h2>\s*<p>([^<]*)<\/p>/gu)].map(([, question, answer]) => [decodeEntities(question), decodeEntities(answer)]);

@@ -17,6 +17,9 @@
 | `website/faq.html` | 常見問題頁：與官網右下角的自助客服同一份問題與答案，由程式事先寫在 HTML 裡，沒有 JavaScript 也能讀。 |
 | `website/status.html` | 即時狀態頁：整體服務狀態，以及每項公開功能、每個公開斜線指令與子指令的即時狀態；功能說明連到功能與指令頁。 |
 | `website/policies.html` | 使用者政策、隱私權政策與公開資料聲明。內容與 `website/siteSupport.js` 的政策文字必須一致（`test/policyPublication.test.js`）。 |
+| `website/404.html` | 網址不存在時顯示的頁面：主機對不存在的網址回 404 並送出這一頁。頁內的位址一律以 `/` 開頭（任何深度的網址都能用）；它不是網站的頁面，沒有 canonical、不進網站地圖，並要求搜尋引擎不要收錄（`scripts/render-website-seo.js` 的 `UNLISTED_PAGES`）。 |
+| `website/favicon.ico`、`website/assets/icon-192.png`、`website/assets/apple-touch-icon.png` | 網站圖示：從 `website/assets/xiaoji-hero.png` 裁出臉部（620×620，左上角在 317,80）再縮小成 16／32／48、192 與 180 像素。右下角客服按鈕的頭像也用 192 像素那一張（每一頁都會載入，所以不用 1.5 MB 的主圖）。換插畫時要重做。 |
+| `website/vercel.json` | 主機的設定（Vercel 專案的 Root Directory 是 `website`，所以這個檔案放在這裡）：每個回應加上 `X-Content-Type-Options`、`Referrer-Policy`、`X-Frame-Options`、`Permissions-Policy`；`/assets/` 的圖片與 `favicon.ico` 快取一天。字型不設快取：它是依網站文字做的子集，檔名不變但內容會變，舊檔會讓新字掉回備用字型。 |
 | `website/styles.css` | 所有頁面共用的設計變數、頁首、按鈕、首頁區塊、動畫。 |
 | `website/guide.css` | 功能與指令頁專用樣式。 |
 | `website/status.css` | 狀態頁專用樣式。 |
@@ -84,6 +87,14 @@
 | `privacy` | — | 隱私權政策 | — |
 | `public-data` | — | 公開資料聲明 | — |
 
+網址帶著政策代號時（例如 `/policies.html#privacy`），`siteSupport.js` 會把讀者帶到首頁並打開該政策的彈窗；不帶代號時留在這一頁，三份政策與最後一段的聯絡方式都讀得到（常見問題、網站地圖與 `llms.txt` 指向的就是這一頁）。
+
+### `website/404.html`
+
+| 區塊 id | 底色 | 內容 | 陪伴台詞 |
+|---|---|---|---|
+| `not-found` | — | 回到官網、功能與指令、常見問題、狀態頁四個連結 | 這裡沒有東西，小吉陪你回官網～ |
+
 每一頁的頁首結構相同：品牌（`.brand`）、主要導覽（`nav#site-nav[data-nav]`，目前頁面的連結加 `aria-current="page"`）、配色切換鈕（`[data-theme-toggle]`）與手機選單鈕（`[data-nav-toggle]`）。
 
 ## 4. 由程式產生的區塊
@@ -141,7 +152,7 @@ HTML 裡夾在 `<!-- generated:名稱:start -->` 與 `<!-- generated:名稱:end 
 | `--surface-soft` | `rgba(255, 255, 255, 0.58)` | `rgba(255, 235, 245, 0.045)` |
 | `--ink` | `#3a2a35` | `#fbeff3` |
 | `--ink-soft` | `#6f5867` | `#d9bfcb` |
-| `--ink-faint` | `#8f7885` | `#b39aa7` |
+| `--ink-faint` | `#7a6371` | `#b39aa7` |
 | `--line` | `rgba(140, 90, 110, 0.16)` | `rgba(255, 220, 235, 0.14)` |
 | `--line-strong` | `rgba(140, 90, 110, 0.3)` | `rgba(255, 220, 235, 0.28)` |
 | `--accent` | `#e8789f` | `#ff9ec4` |
@@ -152,7 +163,7 @@ HTML 裡夾在 `<!-- generated:名稱:start -->` 與 `<!-- generated:名稱:end 
 | `--mint-text` | `#2c7d65` | `#8fe6c6` |
 | `--warn-text` | `#a86a12` | `#ffc46b` |
 | `--danger-text` | `#c23d5c` | `#ff8fa6` |
-| `--on-accent` | `#ffffff` | `#3d2614` |
+| `--on-accent` | `#4a1c33` | `#3d2614` |
 | `--button-from` | `#e8789f` | `#ffc98a` |
 | `--button-to` | `#f19a84` | `#ff9ec4` |
 | `--pink-pale` | `#ffe4ee` | `rgba(255, 158, 196, 0.16)` |
@@ -176,6 +187,25 @@ HTML 裡夾在 `<!-- generated:名稱:start -->` 與 `<!-- generated:名稱:end 
 用法：`--ink` 一般文字、`--ink-soft` 說明文字、`--ink-faint` 次要標記；`--accent-text`／`--accent-2-text` 是放在底色上的強調文字（對比足夠）；`--accent` 是填色；按鈕與徽章用 `--button-from` → `--button-to` 漸層，上面的字用 `--on-accent`；`*-pale` 是淡色底；`--scene-*` 是背景色調；`--wall-*` 是格子牆依加入月份的四個色階（本月最深）與沒有加入日期時的單一顏色，對比由 `test/guildWall.test.js` 檢查（格子的邊線對頁面至少 3:1，相鄰色階至少 1.25:1）。改顏色時兩套都要改，並更新上表。
 
 `support.css` 讀的是 `--support-ink` 與 `--support-line`（在 `styles.css` 指向 `--ink`、`--line`），因為遊戲頁的 `game.css` 也定義了 `--ink`，直接共用會讓客服彈窗在遊戲頁變成深底深字。
+
+### 字體
+
+全站只有兩種字，分工固定；客服對話另外用訪客裝置的內建字型（變數都在 `website/styles.css` 的 `:root`）：
+
+- **閱讀與操作：`--font`，昭源環方（Chiron GoRound TC，圓角黑體）。** 內文、選單、按鈕、卡片標題、數字與狀態、政策、常見問題都用它。粗細 400 到 800；內文字級是 17px（`html { font-size: 106.25% }`）。
+- **小吉的聲音：`--font-hand`，Xiaoji Hand（手寫字）。** 只用在小吉自己說的話：各頁大標（`h1`）、區塊大標（`.section-heading h2`、`.guide-section-head h2`、狀態頁的三個區塊大標）、標語上方那一行（`.eyebrow`）、對話卡（`.speech-card`）、陪伴泡泡（`.support-companion-bubble`）、品牌名與名牌（`.brand strong`、`.profile-badge`），以及手繪的小符號（`.brand-mark`、`.metric-icon`、`.feature-glyph`、`.value-card > span`、`.sparkle`、`.invite-step-number`、配色鈕與搜尋框的圖示）。
+- **客服對話：`--font-system`，訪客裝置的內建字型。** 右下角自助客服的對話視窗（標題、常見問題按鈕、問答泡泡、輸入框、送出鈕）整個用它，寫在 `support.css` 的 `.support-dialog:not(.is-policy)`。原因：AI 的回答和訪客打的字是自由文字，會出現網站字型子集沒有的字；如果用昭源環方，同一句話裡就會有幾個字換成別的字型。客服以讀資訊為主，所以整個視窗統一用裝置字型。同一個彈窗顯示政策時（`.is-policy`）是網站自己的文字，仍用昭源環方。不要把這個變數改成含有子集字型的清單（`test/siteFont.test.js` 會擋）。
+- 手寫字比黑體小又細，所以用它的元素一律寫成 `font-size: calc(<原本的大小> * var(--hand-size))`（目前 1.41），並加上 `-webkit-text-stroke: var(--hand-stroke)`（0.8px）。新增手寫元素時照這個寫法，不要再回到「整站放大」的做法。
+- 判斷用哪一種：是小吉在說話、或是她的名字與手繪符號，用手寫；訪客要讀、要查、要按的，用昭源環方。卡片裡的小標題（`h3`）、常見問題的題目、政策的標題都屬於後者。
+- 兩種字都放在 `website/assets/fonts/`，由網站自己提供，頁面不向其他主機載入字型（`test/siteFont.test.js` 會檢查）。它們都是依網站文字做的子集（`scripts/build-site-font.py`），授權檔放在字型旁邊：
+  - `chiron-goround-tc.woff2`：昭源環方，一個可變粗細的檔（400 到 800），含網站用到的每一個字。授權是 `chiron-goround-tc.OFL.txt`（SIL OFL 1.1，沒有保留字型名稱，所以子集沿用原名）。
+  - Xiaoji Hand 分成下面兩個檔，授權是 `OFL.txt`（辰宇落雁體，SIL OFL 1.1；原名是保留名稱，所以子集改名）。
+  - `xiaoji-hand.woff2`：小吉的聲音會用到的字，每一頁都下載。腳本自己找出這些字：樣式表裡所有寫了 `font-family: var(--font-hand…)` 的規則在各頁對到的元素文字、所有 `data-companion` 的句子，以及 `app.js`、`siteChrome.js`、`theme.js` 的文字（對話卡的台詞與配色鈕的圖示）。清單寫在 `xiaoji-hand.voice.txt`。
+  - `xiaoji-hand-more.woff2`：網站其餘的字的手寫版。只有手寫元素出現第一個檔沒有的字時，瀏覽器才會去下載，所以漏掉的字仍然是手寫，只是多下載一個檔。
+  - `styles.css` 裡 `generated:site-font` 標記之間的三條 `@font-face` 是腳本寫的，不要手改；手寫字的哪個字在哪個檔，由其中的 `unicode-range` 決定。
+  - 手寫字沒有的字由昭源環方補上；昭源環方子集也沒有的字由訪客裝置自己的字型顯示。官網上會出現這種字的地方只有客服對話，所以它整個改用裝置字型（見上）；狀態頁與伺服器數的即時資料都是網站寫好的句子加數字，不會遇到。
+- `.css` 檔的註解也算網站文字，新增中文註解會讓 `test/siteFont.test.js` 要求重做子集，所以樣式表的新註解用英文寫。
+
 
 ## 6. 動畫與互動
 
@@ -244,6 +274,9 @@ HTML 裡夾在 `<!-- generated:名稱:start -->` 與 `<!-- generated:名稱:end 
 - 調整顏色：改 `website/styles.css` 兩套變數（夜晚值在兩個地方），更新第 5 節的表。
 - 換網站網址（例如改用自訂網域）：改 `scripts/render-website-seo.js` 的 `SITE_ORIGIN` → `npm run site:render`（網站地圖、canonical、連結預覽與結構化資料的網址一起更新）。
 - 改某一頁的搜尋結果標題、描述或結構化資料類型：改 `scripts/render-website-seo.js` 的 `SITE_PAGES`，不要改頁面的 `<head>`（那是產生區塊）→ `npm run site:render`。
+- 換網站圖示：照第 2 節那一列的裁切與尺寸重做三個檔案，檔名不變；每一頁 `<head>` 的三行 `<link>` 不用動。
+- 改回應標頭或快取：改 `website/vercel.json`，`test/websiteSeo.test.js` 會檢查字型沒有被設成長快取。
+- 網站出現字型裡沒有的新字，或改了大標、對話卡台詞、陪伴泡泡的句子，或新增用手寫字的樣式規則：重跑 `scripts/build-site-font.py`（用法與兩個原始字型檔的來源在檔案開頭），它會重做三個字型檔與 `styles.css` 的 `@font-face`；`test/siteFont.test.js` 會在網站有新字、或大標與泡泡出現新字時提醒。
 - 換連結預覽圖：改 `SHARE_IMAGE`（檔案、寬、高、卡片類型）→ `npm run site:render`；測試會比對 PNG 的實際尺寸。
 - 新增頁面：沿用頁首結構與 `theme.js`（`<head>`、不加 `defer`）、`siteSupport.js`、`siteChrome.js`（依序 `defer`），並在第 2、3 節補上，再把它加進 `scripts/render-website-seo.js` 的 `SITE_PAGES`（網站地圖、`llms.txt` 的頁面清單與該頁 `<head>` 的產生區塊；`test/websiteSeo.test.js` 會比對 `website/` 裡的 HTML 檔），頁面 `<head>` 放一組 `generated:seo-head` 標記（不要自己寫 `<title>`、description 或 canonical），並把導覽連結補到其他頁的 `nav#site-nav`。
 

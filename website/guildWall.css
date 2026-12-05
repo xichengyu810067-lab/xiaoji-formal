@@ -78,7 +78,7 @@
 .guild-axis { stroke: var(--line-strong); stroke-width: 1; }
 .guild-area { fill: var(--wall-older); fill-opacity: 0.55; stroke: none; }
 .guild-line { stroke: var(--accent-text); stroke-width: 2.5; stroke-linejoin: round; }
-.guild-axis-text { fill: var(--ink-soft); font-size: 0.55rem; -webkit-text-stroke: 0; }
+.guild-axis-text { fill: var(--ink-soft); font-size: 0.68rem; }
 .guild-end { fill: var(--accent-text); }
 .guild-cursor { stroke: var(--accent-2-text); stroke-width: 1.5; stroke-dasharray: 4 3; }
 .guild-dot { fill: var(--surface-strong); stroke: var(--accent-2-text); stroke-width: 3; }

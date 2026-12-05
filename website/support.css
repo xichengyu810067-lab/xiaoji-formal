@@ -2,7 +2,7 @@
    styles.css，所以每個變數都帶著原本的深色值當備用。 */
 .support-companion { position: fixed; z-index: 30; right: 22px; bottom: 22px; display: grid; justify-items: end; gap: 10px; pointer-events: none; }
 .support-companion > * { pointer-events: auto; }
-.support-companion-bubble { position: relative; max-width: min(260px, calc(100vw - 44px)); margin: 0; padding: 10px 14px; color: var(--support-ink, #f7f1fb); border: 1px solid var(--support-line, rgba(255,255,255,0.18)); border-radius: 18px 18px 6px 18px; background: var(--surface-strong, #181224); box-shadow: var(--shadow-soft, 0 16px 38px rgba(0,0,0,0.3)); font-size: 0.86rem; line-height: 1.55; }
+.support-companion-bubble { position: relative; max-width: min(260px, calc(100vw - 44px)); margin: 0; padding: 10px 14px; color: var(--support-ink, #f7f1fb); border: 1px solid var(--support-line, rgba(255,255,255,0.18)); border-radius: 18px 18px 6px 18px; background: var(--surface-strong, #181224); box-shadow: var(--shadow-soft, 0 16px 38px rgba(0,0,0,0.3)); font-size: calc(0.86rem * var(--hand-size, 1)); line-height: 1.55; font-family: var(--font-hand, inherit); -webkit-text-stroke: var(--hand-stroke, 0); }
 .support-companion-bubble[hidden] { display: none; }
 .support-companion-bubble.is-showing { animation: companion-pop 320ms cubic-bezier(0.3, 1.4, 0.5, 1); }
 .support-launch-button { min-height: 52px; padding: 5px 18px 5px 6px; display: inline-flex; gap: 10px; align-items: center; color: var(--on-accent, #25122a); border: 1px solid rgba(255,255,255,0.55); border-radius: 999px; background: linear-gradient(110deg, var(--button-from, #ffb7d9), var(--button-to, #ffb7d9)); box-shadow: 0 16px 38px rgba(0,0,0,0.22); font: inherit; font-weight: 800; cursor: pointer; transition: transform 180ms ease; }
@@ -13,6 +13,10 @@
 .support-modal[hidden] { display: none; }
 .support-modal { position: fixed; z-index: 60; inset: 0; padding: 20px; display: grid; place-items: center; background: rgba(7, 5, 13, 0.62); }
 .support-dialog { width: min(680px, 100%); max-height: min(780px, calc(100vh - 40px)); overflow: auto; color: var(--support-ink, #f7f1fb); border: 1px solid var(--support-line, rgba(255,255,255,0.18)); border-radius: 26px; background: var(--bg, #181224); box-shadow: 0 30px 90px rgba(0,0,0,0.45); }
+/* The support view shows free text: AI answers and what the visitor types. The website's fonts hold only the
+   website's own characters, so the whole view reads in the visitor's own font instead of mixing two typefaces in
+   one sentence. The policy view (.is-policy) is the website's own text and keeps the reading font. */
+.support-dialog:not(.is-policy) { font-family: var(--font-system, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Noto Sans CJK TC", sans-serif); }
 .support-dialog-header { padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--support-line, rgba(255,255,255,0.16)); }
 .support-dialog-header h2 { margin: 0; font-size: 1.15rem; }
 .support-close-button, .support-secondary-button { color: var(--support-ink, #f7f1fb); border: 1px solid var(--line-strong, rgba(255,255,255,0.2)); border-radius: 999px; background: var(--surface-soft, rgba(255,255,255,0.06)); font: inherit; cursor: pointer; }
