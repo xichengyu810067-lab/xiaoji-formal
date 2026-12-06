@@ -3,7 +3,11 @@
 .support-companion { position: fixed; z-index: 30; right: 22px; bottom: 22px; display: grid; justify-items: end; gap: 10px; pointer-events: none; }
 .support-companion > * { pointer-events: auto; }
 .support-companion-bubble { position: relative; max-width: min(260px, calc(100vw - 44px)); margin: 0; padding: 10px 14px; color: var(--support-ink, #f7f1fb); border: 1px solid var(--support-line, rgba(255,255,255,0.18)); border-radius: 18px 18px 6px 18px; background: var(--surface-strong, #181224); box-shadow: var(--shadow-soft, 0 16px 38px rgba(0,0,0,0.3)); font-size: calc(0.86rem * var(--hand-size, 1)); line-height: 1.55; font-family: var(--font-hand, inherit); -webkit-text-stroke: var(--hand-stroke, 0); }
+/* The bubble is decoration (aria-hidden): taps go through it to the page underneath. */
+.support-companion > .support-companion-bubble { pointer-events: none; }
 .support-companion-bubble[hidden] { display: none; }
+/* Room under the footer for the support button, so at the end of a page no footer link is under it. */
+.site-footer { padding-bottom: 100px; }
 .support-companion-bubble.is-showing { animation: companion-pop 320ms cubic-bezier(0.3, 1.4, 0.5, 1); }
 .support-launch-button { min-height: 52px; padding: 5px 18px 5px 6px; display: inline-flex; gap: 10px; align-items: center; color: var(--on-accent, #25122a); border: 1px solid rgba(255,255,255,0.55); border-radius: 999px; background: linear-gradient(110deg, var(--button-from, #ffb7d9), var(--button-to, #ffb7d9)); box-shadow: 0 16px 38px rgba(0,0,0,0.22); font: inherit; font-weight: 800; cursor: pointer; transition: transform 180ms ease; }
 .support-launch-button:hover, .support-launch-button:focus-visible { transform: translateY(-2px); }
@@ -42,7 +46,6 @@
 .support-modal-open { overflow: hidden; }
 .support-footer-links { display: flex; flex-wrap: wrap; gap: 8px 13px; align-items: center; }
 .support-footer-links > a:not(.footer-icon-button) { color: var(--ink-soft); font-size: 0.75rem; text-decoration: none; }
-.support-footer-links a[href^="mailto"] { display: none; }
 .footer-icon-button { width: 44px; height: 44px; display: inline-grid; place-items: center; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft, rgba(255,255,255,0.08)); }
 .footer-icon-button img { width: 24px; height: 24px; object-fit: contain; }
 .game-footer { width: min(1120px, calc(100% - 40px)); margin: 36px auto 20px; padding: 18px 0; display: grid; gap: 10px; border-top: 1px solid rgba(255,255,255,0.15); color: var(--ink-soft); font-size: 0.78rem; }
@@ -58,6 +61,8 @@
 .faq-item p { margin: 0; color: var(--ink-soft); line-height: 1.75; }
 @media (max-width: 620px) {
   .support-companion { right: 14px; bottom: 14px; }
+  .support-companion-bubble { max-width: min(210px, calc(100vw - 96px)); }
+  .site-footer { padding-bottom: 86px; }
   .support-launch-button { padding-right: 6px; }
   .support-launch-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
   .support-modal { padding: 10px; }

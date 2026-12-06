@@ -76,7 +76,7 @@
       ],
     },
     {
-      name: 'Discord 遊戲（舊網頁 token 局僅過渡保留）',
+      name: 'Discord 遊戲',
       features: [
         { name: '統一遊戲目錄', purpose: `集中提供目前 ${unifiedGameCount} 款遊戲：${unifiedGameNames}。`, howTo: '使用 /board start 開局，或使用 /board status 查看目錄與自己可見的現存遊戲。', limitation: '只會顯示目前頻道的公開遊戲，以及查詢者自己的個人遊戲。' },
         { name: '俄羅斯方塊', purpose: '在 Discord 面板操作個人俄羅斯方塊；行動與獎勵由伺服器驗證。', howTo: '使用 /board start 選擇俄羅斯方塊與難度。', limitation: '個人遊戲只由建立者在原伺服器文字頻道操作；面板遺失時使用 /board status。新局不使用網頁入口。' },

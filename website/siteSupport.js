@@ -53,7 +53,7 @@
     { title: '如何邀請小吉？', keywords: ['邀請', 'bot', '機器人'], answer: '到官網首頁按「邀請小吉」，用你的 Discord 帳號選一個你有「管理伺服器」權限的伺服器並按「授權」，就能把小吉加進去。小吉只會要檢視頻道、傳送訊息、嵌入連結、附加檔案、讀取訊息歷史、新增反應、建立公開討論串與在討論串中傳送訊息這八項權限，不需要「管理員」。加入後，管理員可用 /set-welcome 設定新人歡迎訊息，大家輸入 /help 可以看到小吉的指令。加入菇湯集團社群與邀請小吉是不同流程。' },
     { title: '人工使用授權是什麼？', keywords: ['授權', '人工', '使用'], answer: '部分功能取決於服務設定與 Discord 權限；需要人工確認使用資格時，請提供最少的必要資訊。', needsGmail: true },
     { title: 'AI 為什麼沒有回覆？', keywords: ['ai', '聊天', '429', '額度', '限制'], answer: 'AI 回覆可能受服務狀態、速率或額度限制影響。遇到 429 或額度限制時，小吉會回覆「小吉有點累了，請稍後再跟我聊天」。' },
-    { title: '功能或遊戲無法使用怎麼辦？', keywords: ['無法', '壞', '錯誤', '不能', '狀態', '遊戲'], answer: '請先確認所在伺服器可使用小吉、具備該功能所需權限，並查看狀態頁是否顯示未知或異常。所有新遊戲都在 Discord 使用 /board start；面板遺失或要查看現存遊戲時，在同一頻道使用 /board status。新局不從官網建立，舊網頁局只保留給既有過渡流程。', needsGmail: true },
+    { title: '功能或遊戲無法使用怎麼辦？', keywords: ['無法', '壞', '錯誤', '不能', '狀態', '遊戲'], answer: '請先確認所在伺服器可使用小吉、具備該功能所需權限，並查看狀態頁是否顯示未知或異常。所有新遊戲都在 Discord 使用 /board start；面板遺失或要查看現存遊戲時，在同一頻道使用 /board status。官網不能開新局。', needsGmail: true },
     { title: '如何詢問或刪除個人資料？', keywords: ['隱私', '刪除', '資料', '記憶'], answer: '個人記憶僅供本人查詢。若要詢問資料、要求刪除或回報隱私疑慮，請使用 Gmail 聯繫。', needsGmail: true },
     { title: '如何領取或取消關注？', keywords: ['領取', '取消', '關注', '訂閱'], answer: '官網沒有追蹤或訂閱功能，因此沒有需要取消的網站關注；Discord 功能請依對應指令操作。' },
     { title: '其他問題', keywords: [], answer: '這個頁面只提供本機自助說明，無法判定你的問題。', needsGmail: true },
@@ -80,43 +80,6 @@
     gmail.target = '_blank';
     gmail.rel = 'noopener noreferrer';
     return gmail;
-  }
-
-  function makeFooterIcon(href, label, imageSource) {
-    const link = make('a', 'footer-icon-button');
-    link.href = href;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.setAttribute('aria-label', label);
-    const image = document.createElement('img');
-    image.src = imageSource;
-    image.alt = '';
-    image.width = 24;
-    image.height = 24;
-    link.append(image);
-    return link;
-  }
-
-  function refreshFooterLinks() {
-    document.querySelectorAll('[data-support-footer-links]').forEach((container) => {
-      const terms = make('a', '', '使用者政策');
-      terms.href = '/policies.html#terms';
-      const privacy = make('a', '', '隱私權政策');
-      privacy.href = '/policies.html#privacy';
-      const publicData = make('a', '', '公開資料聲明');
-      publicData.href = '/policies.html#public-data';
-      const discord = makeFooterIcon(
-        'https://discord.gg/TqkCx9kYmk',
-        '加入菇湯集團 Discord',
-        'https://cdn.prod.website-files.com/6257adef93867e50d84d30e2/66e3d718355f9c89eb0fd350_Logo.svg',
-      );
-      const gmail = makeFooterIcon(
-        `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CONTACT_EMAIL)}&su=${encodeURIComponent(CONTACT_SUBJECT)}`,
-        '用 Gmail 撰寫小吉服務詢問',
-        'https://www.gstatic.com/marketing-cms/assets/images/60/db/3a25579a4b0d87c2a1bfa95c609d/gmail.webp=s80-fcrop64=1,00000000ffffffff-rw',
-      );
-      container.replaceChildren(terms, privacy, publicData, discord, gmail);
-    });
   }
 
   function focusModal() {
@@ -464,9 +427,13 @@
 
   // The support button doubles as 小吉's companion: a small portrait with a speech bubble that the
   // page fills as the reader moves between sections (siteChrome.js calls say()). The bubble only
-  // repeats what the page already shows, so screen readers skip it.
+  // repeats what the page already shows, so screen readers skip it. Each line is said once per page
+  // view, and on a phone the bubble leaves sooner because it covers a larger part of the screen.
+  const COMPANION_SHOW_MS = 5200;
+  const COMPANION_SHOW_MS_NARROW = 3200;
   let companionBubble = null;
   let companionTimer = null;
+  const companionLinesSaid = new Set();
 
   function addLaunchButton() {
     const companion = make('div', 'support-companion');
@@ -490,7 +457,10 @@
 
   function say(text) {
     if (!companionBubble || !text || (modal && !modal.hidden)) return;
-    companionBubble.textContent = String(text).slice(0, 60);
+    const line = String(text).slice(0, 60);
+    if (companionLinesSaid.has(line)) return;
+    companionLinesSaid.add(line);
+    companionBubble.textContent = line;
     companionBubble.hidden = false;
     companionBubble.classList.remove('is-showing');
     void companionBubble.offsetWidth;
@@ -499,14 +469,13 @@
     companionTimer = window.setTimeout(() => {
       companionBubble.classList.remove('is-showing');
       companionBubble.hidden = true;
-    }, 5200);
+    }, window.matchMedia?.('(max-width: 620px)').matches ? COMPANION_SHOW_MS_NARROW : COMPANION_SHOW_MS);
   }
 
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && modal && !modal.hidden) closeModal();
   });
   document.querySelectorAll('[data-current-year]').forEach((node) => { node.textContent = String(new Date().getFullYear()); });
-  refreshFooterLinks();
   addLaunchButton();
   enhancePolicyPage();
   window.XiaojiSiteSupport = Object.freeze({ openSupport, openPolicy, say, POLICY_SECTIONS });
