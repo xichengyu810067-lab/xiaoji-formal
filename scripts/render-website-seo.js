@@ -164,7 +164,7 @@ function readStatusApiBase(websiteRoot) {
   return match[1];
 }
 
-// "Discord 遊戲（舊網頁 token 局僅過渡保留）" reads as "Discord 遊戲": the note in brackets is for maintainers.
+// A section name such as "某分類（維護者註記）" reads as "某分類": a note in full-width brackets is for maintainers.
 function shortName(name) {
   return name.replace(/（[^（）]*）$/u, '');
 }

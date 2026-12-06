@@ -25,6 +25,14 @@
   }
 
   // The search state as the address bar keeps it: ?q=天氣&cat=實用工具&who=public.
+  // A category name once carried a note in full-width brackets ("Discord 遊戲（…）"); links saved with
+  // the old name still select the category.
+  function knownCategory(cat, categories) {
+    if (categories.includes(cat)) return cat;
+    const withoutNote = cat.replace(/（[^（）]*）$/u, '');
+    return withoutNote !== cat && categories.includes(withoutNote) ? withoutNote : '';
+  }
+
   function parseState(search, categories = []) {
     const params = new URLSearchParams(String(search || ''));
     const q = String(params.get('q') || '').slice(0, MAX_QUERY_LENGTH);
@@ -32,7 +40,7 @@
     const who = String(params.get('who') || '');
     return {
       q,
-      cat: categories.includes(cat) ? cat : '',
+      cat: knownCategory(cat, categories),
       who: AUDIENCES.includes(who) ? who : '',
     };
   }

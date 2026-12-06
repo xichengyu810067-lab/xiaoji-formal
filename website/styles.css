@@ -379,8 +379,13 @@ html.js .site-header:not(.is-scrolled) { min-height: 76px; border-color: transpa
 
 /* ---- Hero -------------------------------------------------------------------------------- */
 .hero { min-height: 690px; padding-block: 80px 104px; display: grid; grid-template-columns: 1.04fr 0.96fr; gap: clamp(40px, 7vw, 90px); align-items: center; }
-.hero h1 { max-width: 720px; margin: 22px 0; font-size: clamp(calc(3rem * var(--hand-size)), 6.2vw, calc(5.9rem * var(--hand-size))); line-height: 1.04; letter-spacing: -0.06em; font-family: var(--font-hand); -webkit-text-stroke: var(--hand-stroke); }
-.hero h1 span, .guide-hero h1 span { color: transparent; background: linear-gradient(105deg, var(--accent-text), var(--accent-2-text)); background-clip: text; -webkit-background-clip: text; }
+/* The first headline line is about 6.5em wide in Xiaoji Hand, so the size is capped at a 6.8th of the column
+   (100cqi of .hero-copy) and the line never wraps inside a word. Browsers without container units keep the clamp. */
+.hero-copy { container-type: inline-size; }
+.hero h1 { max-width: 720px; margin: 22px 0; font-size: clamp(calc(3rem * var(--hand-size)), 6.2vw, calc(5.9rem * var(--hand-size))); font-size: min(clamp(calc(3rem * var(--hand-size)), 6.2vw, calc(5.9rem * var(--hand-size))), 100cqi / 6.8); line-height: 1.04; letter-spacing: -0.06em; font-family: var(--font-hand); -webkit-text-stroke: var(--hand-stroke); }
+.hero h1 .hero-accent, .guide-hero h1 span { color: transparent; background: linear-gradient(105deg, var(--accent-text), var(--accent-2-text)); background-clip: text; -webkit-background-clip: text; }
+/* A phrase of the headline ("聊天、") stays on one line: lines break only between phrases. */
+.hero-phrase { white-space: nowrap; }
 .hero-lead { max-width: 600px; margin: 0; color: var(--ink-soft); font-size: clamp(1rem, 1.6vw, 1.14rem); }
 .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 32px; }
 .hero-note { margin: 20px 0 0; color: var(--ink-faint); font-size: 0.82rem; }
@@ -408,7 +413,8 @@ html.js .site-header:not(.is-scrolled) { min-height: 76px; border-color: transpa
 .portrait-button.is-happy .portrait-frame { animation: happy-hop 620ms cubic-bezier(0.3, 1.4, 0.5, 1); }
 .portrait-heart { position: absolute; z-index: 5; left: 50%; top: 32%; color: var(--accent); font-size: calc(1.5rem * var(--hand-size)); pointer-events: none; opacity: 0; animation: heart-rise 1.4s ease-out var(--heart-delay, 0ms) forwards; font-family: var(--font-hand); -webkit-text-stroke: var(--hand-stroke); }
 
-.speech-card { position: absolute; z-index: 3; right: -8px; bottom: 22px; min-width: 230px; padding: 17px 20px; color: var(--ink); border: 1px solid var(--line); border-radius: 20px; background: var(--surface-strong); box-shadow: var(--shadow-soft); backdrop-filter: blur(14px); transform: rotate(-2deg); font-size: calc(1rem * var(--hand-size)); font-family: var(--font-hand); -webkit-text-stroke: var(--hand-stroke); }
+/* Bottom left of the portrait: the support button sits at the bottom right of the window. */
+.speech-card { position: absolute; z-index: 3; left: -8px; bottom: 22px; min-width: 230px; padding: 17px 20px; color: var(--ink); border: 1px solid var(--line); border-radius: 20px; background: var(--surface-strong); box-shadow: var(--shadow-soft); backdrop-filter: blur(14px); transform: rotate(-2deg); font-size: calc(1rem * var(--hand-size)); font-family: var(--font-hand); -webkit-text-stroke: var(--hand-stroke); }
 .speech-card span { position: absolute; right: 14px; top: 10px; color: var(--accent); font-size: calc(0.75rem * var(--hand-size)); }
 .speech-card strong, .speech-card small { display: block; }
 .speech-card strong { padding-right: 75px; }
@@ -554,12 +560,12 @@ html.js .reveal.from-above:not(.is-visible) { transform: translateY(-16px); }
   .section-shell { width: min(100% - 32px, 1160px); }
   .site-header { width: calc(100% - 20px); }
   .hero { padding-top: 55px; gap: 30px; }
-  .hero h1 { font-size: clamp(calc(2.8rem * var(--hand-size)), 14vw, calc(4.1rem * var(--hand-size))); }
+  .hero h1 { font-size: clamp(calc(2.8rem * var(--hand-size)), 14vw, calc(4.1rem * var(--hand-size))); font-size: min(clamp(calc(2.8rem * var(--hand-size)), 14vw, calc(4.1rem * var(--hand-size))), 100cqi / 6.8); }
   .hero-actions .button { width: 100%; }
   .hero-art { min-height: 360px; }
   .portrait-button { width: min(340px, 90%); }
   .portrait-frame { border-width: 6px; }
-  .speech-card { right: 0; bottom: -5px; min-width: 210px; padding: 14px 16px; }
+  .speech-card { left: 0; bottom: -5px; min-width: 210px; padding: 14px 16px; }
   .speech-card strong { padding-right: 64px; }
   .sparkle-one { left: 0; }
   .section-heading.compact { align-items: flex-start; flex-direction: column; }

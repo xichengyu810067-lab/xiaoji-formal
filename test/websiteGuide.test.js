@@ -136,6 +136,10 @@ test('the address bar keeps a search that can be shared', () => {
   assert.deepEqual(guideSearch.parseState('?q=%E5%A4%A9%E6%B0%A3&cat=%E5%AF%A6%E7%94%A8%E5%B7%A5%E5%85%B7&who=admin', categories),
     { q: '天氣', cat: '實用工具', who: 'admin' });
   assert.deepEqual(guideSearch.parseState('?cat=unknown&who=owner', categories), { q: '', cat: '', who: '' });
+  // A link saved while the section was still called "Discord 遊戲（舊網頁 token 局僅過渡保留）" selects it under its new name.
+  assert.deepEqual(guideSearch.parseState(`?cat=${encodeURIComponent('Discord 遊戲（舊網頁 token 局僅過渡保留）')}`, ['Discord 遊戲']),
+    { q: '', cat: 'Discord 遊戲', who: '' });
+  assert.deepEqual(guideSearch.parseState(`?cat=${encodeURIComponent('實用工具（註記）')}`, ['Discord 遊戲']), { q: '', cat: '', who: '' });
   assert.equal(guideSearch.parseState(`?q=${'a'.repeat(200)}`).q.length, 60);
   assert.equal(guideSearch.serializeState({ q: ' 天氣 ', cat: '', who: 'public' }), '?q=%E5%A4%A9%E6%B0%A3&who=public');
   assert.equal(guideSearch.serializeState({ q: '', cat: '', who: '' }), '');

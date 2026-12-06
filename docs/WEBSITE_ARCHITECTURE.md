@@ -19,6 +19,7 @@
 | `website/policies.html` | 使用者政策、隱私權政策與公開資料聲明。內容與 `website/siteSupport.js` 的政策文字必須一致（`test/policyPublication.test.js`）。 |
 | `website/404.html` | 網址不存在時顯示的頁面：主機對不存在的網址回 404 並送出這一頁。頁內的位址一律以 `/` 開頭（任何深度的網址都能用）；它不是網站的頁面，沒有 canonical、不進網站地圖，並要求搜尋引擎不要收錄（`scripts/render-website-seo.js` 的 `UNLISTED_PAGES`）。 |
 | `website/favicon.ico`、`website/assets/icon-192.png`、`website/assets/apple-touch-icon.png` | 網站圖示：從 `website/assets/xiaoji-hero.png` 裁出臉部（620×620，左上角在 317,80）再縮小成 16／32／48、192 與 180 像素。右下角客服按鈕的頭像也用 192 像素那一張（每一頁都會載入，所以不用 1.5 MB 的主圖）。換插畫時要重做。 |
+| `website/assets/icons/discord.svg`、`website/assets/icons/mail.svg` | 頁尾的兩個圖示，由網站自己提供，頁面不向其他主機載入圖片（`test/websitePublicSmoke.test.js` 會檢查）。Discord 那張是 Discord 官方標誌（2026-12-06 從 Discord 官網的 CDN 下載整條字樣，只留左邊的頭像圖形，改成官方藍紫 `#5865F2`）；信封是自己畫的，玫瑰色 `#c9578a`。兩個顏色在亮色與暗色背景上的對比都在 3:1 以上。信封連到 `mailto:`（主旨「小吉服務詢問」），用訪客自己的信箱程式寄信；客服視窗裡的「用 Gmail 聯繫」照舊。 |
 | `website/vercel.json` | 主機的設定（Vercel 專案的 Root Directory 是 `website`，所以這個檔案放在這裡）：每個回應加上 `X-Content-Type-Options`、`Referrer-Policy`、`X-Frame-Options`、`Permissions-Policy`；`/assets/` 的圖片與 `favicon.ico` 快取一天。字型不設快取：它是依網站文字做的子集，檔名不變但內容會變，舊檔會讓新字掉回備用字型。 |
 | `website/styles.css` | 所有頁面共用的設計變數、頁首、按鈕、首頁區塊、動畫。 |
 | `website/guide.css` | 功能與指令頁專用樣式。 |
@@ -217,7 +218,7 @@ HTML 裡夾在 `<!-- generated:名稱:start -->` 與 `<!-- generated:名稱:end 
 | 背景色調漸變 | `html[data-scene]` 切換 `--scene`（以 `@property` 註冊，可以平滑過渡），`body::before` 的光暈讀它 | 區塊捲到畫面中間，讀該區塊的 `data-scene`（pink、lavender、mint、peach） |
 | 頁首變化 | 頁面頂端時頁首透明；捲動超過 24px 加 `.is-scrolled`，變成較矮的毛玻璃底 | 捲動 |
 | 目前區塊 | 導覽中指向該區塊的連結加 `.is-active` 與 `aria-current="location"` | 同背景色調 |
-| 陪伴泡泡 | `siteSupport.js` 的 `say(text)` 在右下角小吉按鈕上方顯示約 5 秒；泡泡設 `aria-hidden`，只重複頁面已有的資訊 | 區塊捲到畫面中間，讀該區塊的 `data-companion` |
+| 陪伴泡泡 | `siteSupport.js` 的 `say(text)` 在右下角小吉按鈕上方顯示約 5 秒（寬度 620px 以下約 3 秒、最寬 210px）；同一句台詞每次開頁只說一次，往回捲不會再出現。泡泡設 `aria-hidden`，只重複頁面已有的資訊，點擊會穿過它按到底下的頁面 | 區塊捲到畫面中間，讀該區塊的 `data-companion` |
 | 頭像看向游標 | `app.js` 依游標在頭像框內的位置設定 `--look-x`、`--look-y`（-1～1）：頭像框 3D 微轉、插畫反向位移，眼珠圖層往游標方向移動 | 游標在頭像框內（只在有滑鼠的裝置） |
 | 頭像開心 | 點擊或用鍵盤按頭像（它是按鈕，名稱「摸摸小吉」）：加上 `.is-happy`，笑臉圖層淡入、眼珠圖層淡出，跳一下、冒出 ♡ ✦、對話卡換一句 `HAPPY_LINES` 的台詞，約 1.8 秒後恢復 | 點擊 |
 | 配色切換 | 背景與文字顏色 0.5 秒過渡 | 配色鈕或台北時間到點 |
@@ -274,6 +275,7 @@ HTML 裡夾在 `<!-- generated:名稱:start -->` 與 `<!-- generated:名稱:end 
 - 調整顏色：改 `website/styles.css` 兩套變數（夜晚值在兩個地方），更新第 5 節的表。
 - 換網站網址（例如改用自訂網域）：改 `scripts/render-website-seo.js` 的 `SITE_ORIGIN` → `npm run site:render`（網站地圖、canonical、連結預覽與結構化資料的網址一起更新）。
 - 改某一頁的搜尋結果標題、描述或結構化資料類型：改 `scripts/render-website-seo.js` 的 `SITE_PAGES`，不要改頁面的 `<head>`（那是產生區塊）→ `npm run site:render`。
+- 改首頁大標（`index.html` 的 `h1`）：第一行每個詞組包在 `<span class="hero-phrase">`，只在詞組之間斷行；字級上限是 `.hero-copy` 寬度的 1/6.8（`100cqi / 6.8`），因為第一行用手寫字約 6.5 個字寬。第一行變長或換字時，量新的寬度再改這個數字；`test/websitePublicSmoke.test.js` 會檢查詞組。對話卡（`.speech-card`）放在頭像左下角，避開右下角的客服按鈕。
 - 換網站圖示：照第 2 節那一列的裁切與尺寸重做三個檔案，檔名不變；每一頁 `<head>` 的三行 `<link>` 不用動。
 - 改回應標頭或快取：改 `website/vercel.json`，`test/websiteSeo.test.js` 會檢查字型沒有被設成長快取。
 - 網站出現字型裡沒有的新字，或改了大標、對話卡台詞、陪伴泡泡的句子，或新增用手寫字的樣式規則：重跑 `scripts/build-site-font.py`（用法與兩個原始字型檔的來源在檔案開頭），它會重做三個字型檔與 `styles.css` 的 `@font-face`；`test/siteFont.test.js` 會在網站有新字、或大標與泡泡出現新字時提醒。
