@@ -106,14 +106,14 @@ const SITE_PAGES = Object.freeze([
 // engines not to index them.
 const UNLISTED_PAGES = Object.freeze(['404.html']);
 
-// The picture shown in link previews. It is the character picture the pages already use; a square picture is shown
-// as a small card (twitter:card summary). When a 1200x630 share picture exists, change this one value.
+// The picture shown in link previews: 1200x630, the size link previews show large (twitter:card
+// summary_large_image). scripts/render-share-card.js draws it; the width and height are the JPEG's own.
 const SHARE_IMAGE = Object.freeze({
-  file: 'assets/xiaoji-hero.png',
-  width: 1254,
-  height: 1254,
-  card: 'summary',
-  alt: '小吉的角色插畫：粉紫色背景前，短髮的女生微笑著揮手',
+  file: 'assets/share-card.jpg',
+  width: 1200,
+  height: 630,
+  card: 'summary_large_image',
+  alt: '小吉的連結預覽圖：左邊寫著「聊天、互動、遊戲，都交給小吉吧！」，下面是小吉農場與小吉廚房的像素畫面；右邊是粉紫色背景前微笑揮手的小吉',
 });
 
 // Official places outside the website that the files may link to. Anything else is refused by the tests.

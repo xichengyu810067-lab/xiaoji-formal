@@ -14,11 +14,11 @@
     <meta property="og:title" content="小吉 Discord Bot｜繁體中文 AI 聊天、吉幣與遊戲社群助手" />
     <meta property="og:description" content="小吉是繁體中文的 Discord 機器人：AI 聊天、台北時間的每日活動、吉幣、遊戲與社群互動。在官網邀請小吉到你的伺服器，並查看公開功能、指令與即時狀態。" />
     <meta property="og:url" content="https://xiaoji-zeta.vercel.app/" />
-    <meta property="og:image" content="https://xiaoji-zeta.vercel.app/assets/xiaoji-hero.png" />
-    <meta property="og:image:width" content="1254" />
-    <meta property="og:image:height" content="1254" />
-    <meta property="og:image:alt" content="小吉的角色插畫：粉紫色背景前，短髮的女生微笑著揮手" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://xiaoji-zeta.vercel.app/assets/share-card.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="小吉的連結預覽圖：左邊寫著「聊天、互動、遊戲，都交給小吉吧！」，下面是小吉農場與小吉廚房的像素畫面；右邊是粉紫色背景前微笑揮手的小吉" />
+    <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -48,7 +48,7 @@
           "applicationCategory": "CommunicationApplication",
           "operatingSystem": "Discord",
           "inLanguage": "zh-Hant",
-          "image": "https://xiaoji-zeta.vercel.app/assets/xiaoji-hero.png",
+          "image": "https://xiaoji-zeta.vercel.app/assets/share-card.jpg",
           "featureList": [
             "@小吉聊天",
             "個人化對話風格",
@@ -204,7 +204,8 @@
             <span class="portrait-frame">
               <img
                 class="portrait-base"
-                src="./assets/xiaoji-hero.png"
+                src="./assets/xiaoji-hero.webp"
+                fetchpriority="high"
                 alt="粉紫色系的小吉少女角色插畫"
                 width="1024"
                 height="1024"
@@ -213,7 +214,7 @@
                 <img src="./assets/xiaoji-hero-eyes-white.png" alt="" width="1024" height="1024" decoding="async" />
                 <span class="portrait-eyes-track"><img src="./assets/xiaoji-hero-eyes.png" alt="" width="1024" height="1024" decoding="async" /></span>
               </span>
-              <img class="portrait-smile" data-smile-layer src="./assets/xiaoji-hero-smile.png" alt="" width="1024" height="1024" decoding="async" />
+              <img class="portrait-smile" data-smile-layer src="./assets/xiaoji-hero-smile.webp" alt="" width="1024" height="1024" decoding="async" />
             </span>
           </button>
           <div class="speech-card" aria-live="polite">
@@ -535,6 +536,42 @@
 
           <p class="features-more reveal"><a class="button button-secondary" href="./guide.html">看全部功能與指令</a></p>
         </div>
+      </section>
+
+      <section id="screens" class="screens section-shell" aria-labelledby="screens-title" data-scene="mint" data-companion="小吉在 Discord 裡就是這樣陪大家的！">
+        <div class="section-heading reveal">
+          <div>
+            <p class="kicker">IN DISCORD</p>
+            <h2 id="screens-title">在 Discord 裡陪大家玩</h2>
+          </div>
+          <p>下面是小吉在 Discord 裡的實際畫面，成員名稱都已遮掉。</p>
+        </div>
+
+        <details class="screens-box reveal" data-screens>
+          <summary class="button button-secondary"><span class="screens-show">看實際畫面（5 張）</span><span class="screens-hide">收起實際畫面</span></summary>
+          <div class="screens-grid">
+            <figure class="screen-card">
+              <img class="is-pixel" src="./assets/screens/farm.webp" alt="小吉農場的像素動畫：在田地裡播種、澆水、收成，再把作物出售" width="432" height="288" loading="lazy" decoding="async" />
+              <figcaption><strong>小吉農場</strong>播種、澆水、收成，每個動作都有像素動畫。</figcaption>
+            </figure>
+            <figure class="screen-card">
+              <img class="is-pixel" src="./assets/screens/kitchen.webp" alt="小吉廚房的像素動畫：把農場作物做成料理，再品嚐、送人或出售" width="432" height="288" loading="lazy" decoding="async" />
+              <figcaption><strong>小吉廚房</strong>把農場作物做成料理，可以吃、賣或送人。</figcaption>
+            </figure>
+            <figure class="screen-card">
+              <img src="./assets/screens/turtle-soup.webp" alt="海龜湯的遊戲面板：題目卡下面有提問與猜答案的按鈕" width="380" height="460" loading="lazy" decoding="async" />
+              <figcaption><strong>海龜湯</strong>小吉當主持人和裁判，大家按按鈕提問、猜答案。</figcaption>
+            </figure>
+            <figure class="screen-card">
+              <img src="./assets/screens/game-catalog.webp" alt="小吉遊戲目錄：海龜湯、西洋棋、五子棋、圍棋、六角星跳棋、象棋等遊戲清單" width="480" height="300" loading="lazy" decoding="async" />
+              <figcaption><strong>遊戲目錄</strong>一個 /board start 就能開 21 款遊戲。</figcaption>
+            </figure>
+            <figure class="screen-card">
+              <img src="./assets/screens/checkers.webp" alt="六角星跳棋的棋盤：每個點位都標有名稱，下面有移動與認輸按鈕" width="372" height="372" loading="lazy" decoding="async" />
+              <figcaption><strong>六角星跳棋</strong>2、3、4 或 6 人同局，棋盤上每個點都標有名稱。</figcaption>
+            </figure>
+          </div>
+        </details>
       </section>
 
     </main>

@@ -13,11 +13,11 @@
     <meta property="og:title" content="常見問題｜小吉 Discord Bot" />
     <meta property="og:description" content="小吉 Discord 機器人的常見問題與簡短答案：邀請、AI 回覆、功能無法使用、個人資料與聯絡方式。" />
     <meta property="og:url" content="https://xiaoji-zeta.vercel.app/faq.html" />
-    <meta property="og:image" content="https://xiaoji-zeta.vercel.app/assets/xiaoji-hero.png" />
-    <meta property="og:image:width" content="1254" />
-    <meta property="og:image:height" content="1254" />
-    <meta property="og:image:alt" content="小吉的角色插畫：粉紫色背景前，短髮的女生微笑著揮手" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://xiaoji-zeta.vercel.app/assets/share-card.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="小吉的連結預覽圖：左邊寫著「聊天、互動、遊戲，都交給小吉吧！」，下面是小吉農場與小吉廚房的像素畫面；右邊是粉紫色背景前微笑揮手的小吉" />
+    <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -51,18 +51,34 @@
             },
             {
               "@type": "Question",
-              "name": "人工使用授權是什麼？",
+              "name": "小吉有哪些指令？怎麼開始？",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "部分功能取決於服務設定與 Discord 權限；需要人工確認使用資格時，請提供最少的必要資訊。"
+                "text": "在 Discord 輸入 /help，就能看到小吉可以用的指令。想聊天就 @小吉、用「小吉」開頭說話，或回覆小吉的訊息；想玩遊戲用 /board start，從遊戲目錄選一款開局；每天可以用 /daily 簽到領吉幣。官網的「功能與指令」頁也整理了每個功能的用法。"
               }
             },
             {
               "@type": "Question",
-              "name": "AI 為什麼沒有回覆？",
+              "name": "小吉會記住我說的話嗎？",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "AI 回覆可能受服務狀態、速率或額度限制影響。遇到 429 或額度限制時，小吉會回覆「小吉有點累了，請稍後再跟我聊天」。"
+                "text": "會。和小吉聊過天後，小吉會記住你親口說的喜好，以及你在伺服器頻道裡說過的文字訊息，讓小吉記得剛剛聊過什麼；私訊的內容不會被記住。其他成員查不到你的記憶，開發者為了維護小吉會看到。聊天紀錄每月 1 號中午 12:00 刪除上個月的內容。用 /memory view 查看、/memory off 停止記憶、/memory delete 刪除全部記憶；完整說明在隱私權政策。"
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "怎麼設定新人歡迎訊息？",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "小吉預設會在新成員加入時打招呼。有「管理伺服器」權限的人可以用 /set-welcome 調整：channel 選要發在哪個頻道，message 換成自己的文字（{member} 是新成員、{server} 是伺服器名稱，最多 300 字，不能放連結或 @everyone），enabled 開啟或關閉，reset-message 還原成預設文字。只輸入 /set-welcome 不加選項，會顯示目前的設定。"
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "小吉為什麼沒有回我？",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "在伺服器裡，要 @小吉、用「小吉」開頭，或回覆小吉的訊息，小吉才會回話。短時間問了很多次、一直重複同一句話，或伺服器的 AI 額度用完時，小吉會暫停一下或請你晚點再試；AI 服務暫時達到使用上限時，小吉會回「小吉有點累了，請稍後再跟我聊天」。也請確認小吉在這個頻道有檢視與傳送訊息的權限，並看看狀態頁是否正常。"
               }
             },
             {
@@ -75,6 +91,14 @@
             },
             {
               "@type": "Question",
+              "name": "為什麼有些功能寫「限授權伺服器」？",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "寫著「限授權伺服器」的是還在測試的功能，目前是伺服器美食地圖（/food add、/food list、/food remove）：只在開發者開放的伺服器能用，其他伺服器使用時小吉會說明還沒開放。/food recipe、/food nearby 與其他功能每個伺服器都能用。想讓你的伺服器試用，請寫信給開發者（信箱在「政策與公開資料」頁的最後一段），寫上伺服器名稱與想怎麼使用。"
+              }
+            },
+            {
+              "@type": "Question",
               "name": "如何詢問或刪除個人資料？",
               "acceptedAnswer": {
                 "@type": "Answer",
@@ -83,10 +107,10 @@
             },
             {
               "@type": "Question",
-              "name": "如何領取或取消關注？",
+              "name": "要回報問題或提建議，找誰？",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "官網沒有追蹤或訂閱功能，因此沒有需要取消的網站關注；Discord 功能請依對應指令操作。"
+                "text": "請寫信給開發者，信箱在「政策與公開資料」頁的最後一段，主旨用「小吉服務詢問」。信裡寫下發生的時間、用了哪個指令或功能、看到什麼畫面；附上畫面圖片時，請先遮掉其他成員的名稱與個人資料。功能不能用時，可以先看狀態頁。"
               }
             }
           ],
@@ -148,24 +172,36 @@
           <p>到官網首頁按「邀請小吉」，用你的 Discord 帳號選一個你有「管理伺服器」權限的伺服器並按「授權」，就能把小吉加進去。小吉只會要檢視頻道、傳送訊息、嵌入連結、附加檔案、讀取訊息歷史、新增反應、建立公開討論串與在討論串中傳送訊息這八項權限，不需要「管理員」。加入後，管理員可用 /set-welcome 設定新人歡迎訊息，大家輸入 /help 可以看到小吉的指令。加入菇湯集團社群與邀請小吉是不同流程。</p>
         </div>
         <div class="faq-item">
-          <h2>人工使用授權是什麼？</h2>
-          <p>部分功能取決於服務設定與 Discord 權限；需要人工確認使用資格時，請提供最少的必要資訊。</p>
+          <h2>小吉有哪些指令？怎麼開始？</h2>
+          <p>在 Discord 輸入 /help，就能看到小吉可以用的指令。想聊天就 @小吉、用「小吉」開頭說話，或回覆小吉的訊息；想玩遊戲用 /board start，從遊戲目錄選一款開局；每天可以用 /daily 簽到領吉幣。官網的「功能與指令」頁也整理了每個功能的用法。</p>
         </div>
         <div class="faq-item">
-          <h2>AI 為什麼沒有回覆？</h2>
-          <p>AI 回覆可能受服務狀態、速率或額度限制影響。遇到 429 或額度限制時，小吉會回覆「小吉有點累了，請稍後再跟我聊天」。</p>
+          <h2>小吉會記住我說的話嗎？</h2>
+          <p>會。和小吉聊過天後，小吉會記住你親口說的喜好，以及你在伺服器頻道裡說過的文字訊息，讓小吉記得剛剛聊過什麼；私訊的內容不會被記住。其他成員查不到你的記憶，開發者為了維護小吉會看到。聊天紀錄每月 1 號中午 12:00 刪除上個月的內容。用 /memory view 查看、/memory off 停止記憶、/memory delete 刪除全部記憶；完整說明在隱私權政策。</p>
+        </div>
+        <div class="faq-item">
+          <h2>怎麼設定新人歡迎訊息？</h2>
+          <p>小吉預設會在新成員加入時打招呼。有「管理伺服器」權限的人可以用 /set-welcome 調整：channel 選要發在哪個頻道，message 換成自己的文字（{member} 是新成員、{server} 是伺服器名稱，最多 300 字，不能放連結或 @everyone），enabled 開啟或關閉，reset-message 還原成預設文字。只輸入 /set-welcome 不加選項，會顯示目前的設定。</p>
+        </div>
+        <div class="faq-item">
+          <h2>小吉為什麼沒有回我？</h2>
+          <p>在伺服器裡，要 @小吉、用「小吉」開頭，或回覆小吉的訊息，小吉才會回話。短時間問了很多次、一直重複同一句話，或伺服器的 AI 額度用完時，小吉會暫停一下或請你晚點再試；AI 服務暫時達到使用上限時，小吉會回「小吉有點累了，請稍後再跟我聊天」。也請確認小吉在這個頻道有檢視與傳送訊息的權限，並看看狀態頁是否正常。</p>
         </div>
         <div class="faq-item">
           <h2>功能或遊戲無法使用怎麼辦？</h2>
           <p>請先確認所在伺服器可使用小吉、具備該功能所需權限，並查看狀態頁是否顯示未知或異常。所有新遊戲都在 Discord 使用 /board start；面板遺失或要查看現存遊戲時，在同一頻道使用 /board status。官網不能開新局。</p>
         </div>
         <div class="faq-item">
+          <h2>為什麼有些功能寫「限授權伺服器」？</h2>
+          <p>寫著「限授權伺服器」的是還在測試的功能，目前是伺服器美食地圖（/food add、/food list、/food remove）：只在開發者開放的伺服器能用，其他伺服器使用時小吉會說明還沒開放。/food recipe、/food nearby 與其他功能每個伺服器都能用。想讓你的伺服器試用，請寫信給開發者（信箱在「政策與公開資料」頁的最後一段），寫上伺服器名稱與想怎麼使用。</p>
+        </div>
+        <div class="faq-item">
           <h2>如何詢問或刪除個人資料？</h2>
           <p>個人記憶僅供本人查詢。若要詢問資料、要求刪除或回報隱私疑慮，請使用 Gmail 聯繫。</p>
         </div>
         <div class="faq-item">
-          <h2>如何領取或取消關注？</h2>
-          <p>官網沒有追蹤或訂閱功能，因此沒有需要取消的網站關注；Discord 功能請依對應指令操作。</p>
+          <h2>要回報問題或提建議，找誰？</h2>
+          <p>請寫信給開發者，信箱在「政策與公開資料」頁的最後一段，主旨用「小吉服務詢問」。信裡寫下發生的時間、用了哪個指令或功能、看到什麼畫面；附上畫面圖片時，請先遮掉其他成員的名稱與個人資料。功能不能用時，可以先看狀態頁。</p>
         </div>
         <!-- generated:faq-list:end -->
       </section>

@@ -36,6 +36,7 @@
     "scripts/build-site-font.py",
     "scripts/build-readme-art.py",
     "scripts/build-readme-animations.js",
+    "scripts/render-share-card.js",
     "scripts/requirements-site-font.txt",
     "scripts/ci-public-runtime.js",
     "scripts/build-support-knowledge.js",

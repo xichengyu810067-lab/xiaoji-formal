@@ -181,13 +181,51 @@ test('the public export carries the guide, its generator and its tests', () => {
   ]) assert.ok(files.includes(file), file);
 });
 
+// The homepage shows real pictures from Discord in a section of their own. Phones get it folded: the pictures are
+// lazy, so a folded section downloads none of them, and app.js opens it only on wider screens (without JavaScript
+// it stays folded everywhere).
+test('the real Discord pictures fold on phones and download only when shown', () => {
+  const page = read('index.html');
+  const section = page.match(/<section id="screens"[\s\S]*?<\/section>/u)?.[0];
+  assert.ok(section, 'the homepage has the screens section');
+  assert.match(section, /<details class="screens-box[^"]*" data-screens>/u, 'the pictures sit in a <details> that starts closed');
+  const pictures = [...section.matchAll(/<img\b([^>]*)\/>/gu)].map(([, attributes]) => attributes);
+  assert.equal(pictures.length, 5);
+  assert.match(section, new RegExp(`看實際畫面（${pictures.length} 張）`, 'u'), 'the button says how many pictures it opens');
+  let total = 0;
+  for (const attributes of pictures) {
+    const src = attributes.match(/\bsrc="\.\/(assets\/screens\/[a-z-]+\.webp)"/u)?.[1];
+    assert.ok(src, attributes);
+    assert.match(attributes, /\balt="[^"]{8,}"/u, `${src} says what it shows`);
+    assert.match(attributes, /\bwidth="\d+" height="\d+"/u, `${src} keeps its space before it loads`);
+    assert.match(attributes, /\bloading="lazy"/u, `${src} waits until it is shown`);
+    const bytes = fs.readFileSync(path.join(websiteRoot, src));
+    assert.equal(`${bytes.subarray(0, 4).toString('latin1')}${bytes.subarray(8, 12).toString('latin1')}`, 'RIFFWEBP', src);
+    total += bytes.length;
+  }
+  assert.ok(total < 200 * 1024, `the five pictures are ${Math.round(total / 1024)} KB together`);
+  const { GAME_CATALOG } = require('../src/platform/catalogs/gameCatalog');
+  assert.match(section, new RegExp(`就能開 ${GAME_CATALOG.length} 款遊戲`, 'u'), 'the catalog caption counts the games /board start offers');
+  const app = read('app.js');
+  assert.match(app, /window\.matchMedia\('\(max-width: 620px\)'\)\.matches\) return;\s*box\.open = true;/u, 'only wider screens open it');
+  assert.match(read('styles.css'), /@media \(max-width: 620px\)/u, 'the same width as the phone layout');
+});
+
 test('the portrait layers sit on the unchanged base art and stay hidden until they can work', () => {
   const page = read('index.html');
   for (const file of ['xiaoji-hero.png', 'xiaoji-hero-eyes.png', 'xiaoji-hero-eyes-white.png', 'xiaoji-hero-eyes-mask.png', 'xiaoji-hero-smile.png']) {
     assert.ok(fs.existsSync(path.join(websiteRoot, 'assets', file)), file);
   }
+  // The page loads WebP copies of the two full pictures (the PNGs stay as the masters they are made from), and they
+  // keep the master's shape, so the eye layers drawn on the PNG still line up.
+  for (const file of ['xiaoji-hero.webp', 'xiaoji-hero-smile.webp']) {
+    const bytes = fs.readFileSync(path.join(websiteRoot, 'assets', file));
+    assert.equal(`${bytes.subarray(0, 4).toString('latin1')}${bytes.subarray(8, 12).toString('latin1')}`, 'RIFFWEBP', file);
+    assert.ok(bytes.length < 80 * 1024, `${file} is ${Math.round(bytes.length / 1024)} KB`);
+  }
+  assert.match(page, /class="portrait-base"\s+src="\.\/assets\/xiaoji-hero\.webp"\s+fetchpriority="high"/u, 'the first picture on the page loads first');
   assert.match(page, /<span class="portrait-eyes" data-eye-layer hidden>/u, 'the eye layer waits for both of its images');
-  assert.match(page, /class="portrait-smile" data-smile-layer src="\.\/assets\/xiaoji-hero-smile\.png"/u);
+  assert.match(page, /class="portrait-smile" data-smile-layer src="\.\/assets\/xiaoji-hero-smile\.webp"/u);
   const css = read('styles.css');
   assert.match(css, /\.portrait-smile \{ opacity: 0;/u, 'the smile only shows while 小吉 is happy');
   assert.match(css, /\.portrait-button\.is-happy \.portrait-eyes \{ opacity: 0; \}/u, 'the moving eyes never sit on the closed smile');
