@@ -180,7 +180,17 @@
     });
   }
 
+  // The real pictures stay folded on phones (620px and narrower), where they would make the page much longer and
+  // cost data, until the visitor opens them; wider screens show them open. Without JavaScript they stay folded.
+  function setupScreens() {
+    const box = document.querySelector('[data-screens]');
+    if (!box || window.matchMedia('(max-width: 620px)').matches) return;
+    box.open = true;
+    box.dataset.autoOpen = '';
+  }
+
   document.querySelector('[data-current-year]').textContent = String(new Date().getFullYear());
   setupPortrait();
+  setupScreens();
   loadOverview();
 })();

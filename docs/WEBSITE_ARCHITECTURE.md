@@ -12,13 +12,16 @@
 
 | 檔案 | 用途 |
 |---|---|
-| `website/index.html` | 首頁：角色介紹、邀請小吉（按鈕、三步說明與權限，邀請連結由程式寫入）、即時概況、關於小吉、功能亮點（由清冊產生）。 |
+| `website/index.html` | 首頁：角色介紹、邀請小吉（按鈕、三步說明與權限，邀請連結由程式寫入）、即時概況、關於小吉、功能亮點（由清冊產生）、Discord 裡的實際畫面。 |
 | `website/guide.html` | 功能與指令頁：所有公開功能與指令，可搜尋、依分類與可用對象篩選。清單由程式寫入。 |
 | `website/faq.html` | 常見問題頁：與官網右下角的自助客服同一份問題與答案，由程式事先寫在 HTML 裡，沒有 JavaScript 也能讀。 |
 | `website/status.html` | 即時狀態頁：整體服務狀態，以及每項公開功能、每個公開斜線指令與子指令的即時狀態；功能說明連到功能與指令頁。 |
 | `website/policies.html` | 使用者政策、隱私權政策與公開資料聲明。內容與 `website/siteSupport.js` 的政策文字必須一致（`test/policyPublication.test.js`）。 |
 | `website/404.html` | 網址不存在時顯示的頁面：主機對不存在的網址回 404 並送出這一頁。頁內的位址一律以 `/` 開頭（任何深度的網址都能用）；它不是網站的頁面，沒有 canonical、不進網站地圖，並要求搜尋引擎不要收錄（`scripts/render-website-seo.js` 的 `UNLISTED_PAGES`）。 |
 | `website/favicon.ico`、`website/assets/icon-192.png`、`website/assets/apple-touch-icon.png` | 網站圖示：從 `website/assets/xiaoji-hero.png` 裁出臉部（620×620，左上角在 317,80）再縮小成 16／32／48、192 與 180 像素。右下角客服按鈕的頭像也用 192 像素那一張（每一頁都會載入，所以不用 1.5 MB 的主圖）。換插畫時要重做。 |
+| `website/assets/xiaoji-hero.webp`、`website/assets/xiaoji-hero-smile.webp` | 首頁頭像的底圖與笑臉圖層實際載入的檔案：從同名 PNG 縮成 1024×1024 的 WebP（品質 80），各約 45–50 KB；PNG 留著當母版，換插畫時從 PNG 重做（第 6 節「頭像圖層」）。 |
+| `website/assets/screens/` | 首頁「實際畫面」的五張圖，全部是 WebP，從 `docs/images/` 的公開截圖與 README 動畫轉來（成員名稱在原圖裡就已遮掉），做法見第 9 節。 |
+| `website/assets/share-card.jpg` | 連結預覽圖（1200×630），由 `scripts/render-share-card.js` 畫出（第 11 節）。 |
 | `website/assets/icons/discord.svg`、`website/assets/icons/mail.svg` | 頁尾的兩個圖示，由網站自己提供，頁面不向其他主機載入圖片（`test/websitePublicSmoke.test.js` 會檢查）。Discord 那張是 Discord 官方標誌（2026-12-06 從 Discord 官網的 CDN 下載整條字樣，只留左邊的頭像圖形，改成官方藍紫 `#5865F2`）；信封是自己畫的，玫瑰色 `#c9578a`。兩個顏色在亮色與暗色背景上的對比都在 3:1 以上。信封連到 `mailto:`（主旨「小吉服務詢問」），用訪客自己的信箱程式寄信；客服視窗裡的「用 Gmail 聯繫」照舊。 |
 | `website/vercel.json` | 主機的設定（Vercel 專案的 Root Directory 是 `website`，所以這個檔案放在這裡）：每個回應加上 `X-Content-Type-Options`、`Referrer-Policy`、`X-Frame-Options`、`Permissions-Policy`；`/assets/` 的圖片與 `favicon.ico` 快取一天。字型不設快取：它是依網站文字做的子集，檔名不變但內容會變，舊檔會讓新字掉回備用字型。 |
 | `website/styles.css` | 所有頁面共用的設計變數、頁首、按鈕、首頁區塊、動畫。 |
@@ -28,7 +31,7 @@
 | `website/theme.js` | 白天／夜晚配色。放在 `<head>`、不加 `defer`，在畫面繪製前決定配色，避免閃爍。 |
 | `website/siteChrome.js` | 共用互動：選單按鈕、配色切換、頁首捲動變化、目前區塊、背景色調、陪伴泡泡台詞、淡入。要在 `siteSupport.js` 之後載入。 |
 | `website/siteSupport.js` | 自助客服、政策彈窗、右下角的小吉陪伴按鈕與泡泡（`say()`）。 |
-| `website/app.js` | 首頁專用：即時概況資料、頭像互動。把同一份概況交給 `guildWall.js`。 |
+| `website/app.js` | 首頁專用：即時概況資料、頭像互動、在寬螢幕自動展開「實際畫面」。把同一份概況交給 `guildWall.js`。 |
 | `website/guildWall.js` | 首頁「使用小吉的伺服器」下方的格子牆、里程碑、階梯累計圖與時光回放（第 12 節）。純前端，不加函式庫；邏輯與畫面分開，`test/guildWall.test.js` 直接測。要在 `app.js` 之前載入。 |
 | `website/guildWall.css` | 格子牆與時光回放的樣式，顏色只讀 `styles.css` 的 `--wall-*` 變數；兩個動畫只在 `prefers-reduced-motion: no-preference` 裡。 |
 | `website/guideSearch.js` | 功能與指令頁的搜尋與篩選；只負責隱藏不符合的項目。 |
@@ -41,6 +44,7 @@
 | `scripts/render-website-guide.js` | 把目錄複製到 `website/`，再把清冊與指令目錄寫進 `website/guide.html`、`website/index.html` 與 `website/status.html` 的產生區塊。 |
 | `scripts/render-website-seo.js` | 產生 `website/robots.txt`、`website/sitemap.xml`、`website/llms.txt`、`website/llms-full.txt`，並寫入每一頁 `<head>` 的產生區塊（標題、描述、canonical、連結預覽、結構化資料）、`faq.html` 的問題與首頁沒有 JavaScript 時的說明：給搜尋引擎與 AI 讀的內容（第 11 節）。 |
 | `website/robots.txt`、`website/sitemap.xml`、`website/llms.txt`、`website/llms-full.txt` | 由上一列的腳本產生，不要手動編輯；`npm run check` 會比對。 |
+| `scripts/render-share-card.js` | 畫連結預覽圖 `website/assets/share-card.jpg`：用無視窗的 Google Chrome 截一張 1200×630 的頁面（首頁大標、農場與廚房動畫各一格、角色圖），再用 ffmpeg 存成 JPEG。要換預覽圖時手動執行，沒有測試或建置會跑它。 |
 
 ## 3. 頁面與區塊
 
@@ -55,6 +59,7 @@
 | `live-overview` | mint | 公開功能、公開版本、使用小吉的伺服器數、目前狀態四張卡（`app.js` 讀 `/api/public/overview`；伺服器數只顯示數字，讀不到或不是整數時顯示「—」，概況回報數字是 `null` 時顯示「暫時無法確認」），卡片下方是格子牆與時光回放（`guildWall.js`，第 12 節） | 這裡看得到小吉今天的狀態！ |
 | `about` | lavender | 小吉檔案卡與三張價值卡 | 想多認識小吉一點嗎？嘿嘿 |
 | `features` | peach | 搜尋框（送出到 `guide.html?q=`）、功能亮點卡（產生區塊 `home-highlights`） | 想找特定功能？用搜尋框問小吉～ |
+| `screens` | mint | 實際畫面：農場與廚房的像素動畫、海龜湯、遊戲目錄、六角星跳棋五張圖，包在 `<details>` 裡。寬度 620px 以下預設收起，按「看實際畫面（5 張）」才展開；圖片都是 `loading="lazy"`，收起時一張都不下載。較寬的螢幕由 `app.js` 自動展開並藏起按鈕；沒有 JavaScript 時一律收起（2026-12-06 使用者決定） | 小吉在 Discord 裡就是這樣陪大家的！ |
 
 ### `website/guide.html`
 
@@ -228,7 +233,7 @@ HTML 裡夾在 `<!-- generated:名稱:start -->` 與 `<!-- generated:名稱:end 
 
 ### 頭像圖層
 
-底圖 `website/assets/xiaoji-hero.png`（1254×1254，HTML 標示 1024×1024）永遠保持原樣。其餘圖層都是同尺寸、只有局部不透明的 PNG，疊在底圖上方，並跟底圖使用同一個位移：
+底圖 `website/assets/xiaoji-hero.png`（1254×1254，HTML 標示 1024×1024）永遠保持原樣。其餘圖層都是同尺寸、只有局部不透明的 PNG，疊在底圖上方，並跟底圖使用同一個位移。頁面上的底圖與笑臉載入的是縮成 1024×1024 的 WebP 複本（`xiaoji-hero.webp`、`xiaoji-hero-smile.webp`，每張約 1.5 MB 降到 50 KB 以下，肉眼看不出差別）；三張眼睛圖層很小，維持 PNG。所有圖層都畫在同一個方框裡，所以尺寸不同也一樣對齊：
 
 | 圖層 | 檔案 | 作用 |
 |---|---|---|
@@ -245,7 +250,12 @@ HTML 裡夾在 `<!-- generated:名稱:start -->` 與 `<!-- generated:名稱:end 
 2. 把產生的圖縮放成底圖的尺寸。笑臉圖只保留臉部的橢圓範圍（羽化約 28px）。
 3. 用「底圖與去眼珠圖的差異」找出眼眶與虹膜：眼眶等於去眼珠圖裡的亮白區域加上差異區域；虹膜等於眼眶裡不是原圖眼白的部分。眼白補丁取去眼珠圖的眼眶範圍；眼珠圖層取底圖的虹膜範圍；遮罩取眼眶範圍並往內縮 1px。
 4. 透明像素的顏色要清成 0，檔案才會小（眼睛相關的三張各約 10–25 KB）。
-5. 用瀏覽器確認：眼珠在原位時跟底圖看不出差別；往四個方向看時，眼珠不會跑出眼皮外。
+5. 從 PNG 重做頁面載入的兩張 WebP（`test/websiteGuide.test.js` 會檢查它們是 WebP 而且夠小）：
+   ```
+   ffmpeg -i website/assets/xiaoji-hero.png -vf scale=1024:1024:flags=lanczos -c:v libwebp -quality 80 -compression_level 6 -preset picture website/assets/xiaoji-hero.webp
+   ffmpeg -i website/assets/xiaoji-hero-smile.png -vf scale=1024:1024:flags=lanczos -c:v libwebp -quality 80 -compression_level 6 -preset picture website/assets/xiaoji-hero-smile.webp
+   ```
+6. 用瀏覽器確認：眼珠在原位時跟底圖看不出差別；往四個方向看時，眼珠不會跑出眼皮外。
 
 ## 7. 搜尋與篩選
 
@@ -279,7 +289,16 @@ HTML 裡夾在 `<!-- generated:名稱:start -->` 與 `<!-- generated:名稱:end 
 - 換網站圖示：照第 2 節那一列的裁切與尺寸重做三個檔案，檔名不變；每一頁 `<head>` 的三行 `<link>` 不用動。
 - 改回應標頭或快取：改 `website/vercel.json`，`test/websiteSeo.test.js` 會檢查字型沒有被設成長快取。
 - 網站出現字型裡沒有的新字，或改了大標、對話卡台詞、陪伴泡泡的句子，或新增用手寫字的樣式規則：重跑 `scripts/build-site-font.py`（用法與兩個原始字型檔的來源在檔案開頭），它會重做三個字型檔與 `styles.css` 的 `@font-face`；`test/siteFont.test.js` 會在網站有新字、或大標與泡泡出現新字時提醒。
-- 換連結預覽圖：改 `SHARE_IMAGE`（檔案、寬、高、卡片類型）→ `npm run site:render`；測試會比對 PNG 的實際尺寸。
+- 換連結預覽圖：改 `scripts/render-share-card.js` 的頁面（只能用網站已經有的字，手寫字是網站文字的子集）→ `node scripts/render-share-card.js`（要 Google Chrome 與 ffmpeg；Chrome 不在預設位置時加 `--chrome <路徑>`）→ 檔名或尺寸變了才改 `SHARE_IMAGE` → `npm run site:render`；測試會讀 JPEG 的實際尺寸比對，並要求 1200×630、300 KB 以下。
+- 換首頁的實際畫面：圖放 `website/assets/screens/`，一律 WebP，成員名稱與頭像要先遮掉。目前五張的做法（`docs/images/` 的原圖不動）：
+  ```
+  ffmpeg -i docs/images/readme/farm.gif -c:v libwebp_anim -lossless 1 -loop 0 website/assets/screens/farm.webp
+  ffmpeg -i docs/images/readme/kitchen.gif -c:v libwebp_anim -lossless 1 -loop 0 website/assets/screens/kitchen.webp
+  ffmpeg -i docs/images/turtle-soup-start.png -c:v libwebp -quality 85 -compression_level 6 website/assets/screens/turtle-soup.webp
+  ffmpeg -i docs/images/games-catalog.jpg -vf crop=480:300:20:310 -c:v libwebp -quality 85 -compression_level 6 website/assets/screens/game-catalog.webp
+  ffmpeg -i docs/images/checkers-board.png -vf crop=372:372:0:148 -c:v libwebp -quality 85 -compression_level 6 website/assets/screens/checkers.webp
+  ```
+  在 `index.html` 的 `screens` 區塊改 `<figure>`，每張 `<img>` 都要有說明內容的 `alt`、實際的 `width`／`height` 與 `loading="lazy"`，按鈕上的張數跟著改；五張合計要在 200 KB 以下。像素動畫加 `class="is-pixel"`，放大時才不會糊。`test/websiteGuide.test.js` 會檢查這些，也會比對「遊戲目錄」說明裡的遊戲數跟遊戲目錄一致。
 - 新增頁面：沿用頁首結構與 `theme.js`（`<head>`、不加 `defer`）、`siteSupport.js`、`siteChrome.js`（依序 `defer`），並在第 2、3 節補上，再把它加進 `scripts/render-website-seo.js` 的 `SITE_PAGES`（網站地圖、`llms.txt` 的頁面清單與該頁 `<head>` 的產生區塊；`test/websiteSeo.test.js` 會比對 `website/` 裡的 HTML 檔），頁面 `<head>` 放一組 `generated:seo-head` 標記（不要自己寫 `<title>`、description 或 canonical），並把導覽連結補到其他頁的 `nav#site-nav`。
 
 ## 10. 驗證
@@ -309,7 +328,7 @@ node --test test/commandDocs.test.js test/statusData.test.js test/policyPublicat
 - `seo-head`：`<title>`、description、絕對網址的 canonical、Open Graph（`og:*`）、`twitter:card` 與一段 JSON-LD。標題與描述寫在 `SITE_PAGES`，每頁各一個，不可重複；頁面自己的 `<head>` 不再寫這些。canonical 讓 `guide.html?cat=…` 這類帶參數的網址都歸到同一頁。
 - JSON-LD：每頁有 `WebPage`（常見問題頁是 `FAQPage`，題目與答案同頁面上看得到的）與指回首頁的 `BreadcrumbList`；首頁另有 `WebSite` 與 `SoftwareApplication`（名稱、別名 Xiaoji、`applicationCategory`、`operatingSystem: Discord`、`featureList`＝公開功能清冊的功能名稱、`installUrl`＝邀請連結、`softwareHelp`＝常見問題頁、`sameAs`＝公開原始碼與官方社群）。**不寫** `offers`、價格、`softwareVersion`、評分、評論與日期：會過期或不是事實。`SoftwareApplication` 因為沒有價格與評分，不會得到 Google 的商品豐富結果，這是刻意的；目的是讓搜尋引擎與 AI 知道小吉是什麼。
 - Google Search Console 的所有權驗證標記（`<meta name="google-site-verification" …>`，HTML 標記方式、網址前置字元資源）只寫在首頁的 `seo-head`，值是腳本裡的 `SITE_VERIFICATION.google`。這個值本來就公開，不是機密；**不要移除**，移除後 Search Console 會取消驗證。要用 Bing Webmaster Tools 手動驗證時，同樣在 `SITE_VERIFICATION` 加 `msvalidate.01` 的值。不用「HTML 檔案」方式，因為 `website/` 裡每個 HTML 檔都必須是 `SITE_PAGES` 的一頁。
-- 連結預覽圖是 `SHARE_IMAGE`（目前用首頁的角色圖，正方形，所以 `twitter:card` 是 `summary`）；圖片尺寸要寫對，測試會讀 PNG 檔頭比對。
+- 連結預覽圖是 `SHARE_IMAGE`：`website/assets/share-card.jpg`，1200×630，所以 `twitter:card` 是 `summary_large_image`（連結預覽顯示成大圖）。粉色底、左邊是首頁大標與農場、廚房的像素畫面，右邊是角色圖（2026-12-06 使用者選定），由 `scripts/render-share-card.js` 畫出；圖片尺寸要寫對，測試會讀 JPEG 的尺寸比對。
 - `faq-list`：`faq.html` 的問題與答案（每題一個 `.faq-item`）。這一頁不可以用 `policy-page-section` 這個 class：`siteSupport.js` 會把含有它的頁面（只給沒有 JavaScript 的瀏覽器看的政策頁）導回首頁。
 - `home-noscript`：首頁沒有 JavaScript 時的說明（第 8 節）。
 

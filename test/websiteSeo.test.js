@@ -355,6 +355,22 @@ test('titles and descriptions are distinct, fit a search result and state no pri
   }
 });
 
+// The width and height of a JPEG, read from its first start-of-frame marker (SOF0 to SOF15, without the DHT, JPG and
+// DAC markers that share the range).
+function jpegSize(bytes) {
+  assert.equal(bytes.readUInt16BE(0), 0xffd8, 'the link preview picture is a JPEG');
+  let offset = 2;
+  while (offset + 9 < bytes.length) {
+    assert.equal(bytes[offset], 0xff, 'JPEG markers follow one another');
+    const marker = bytes[offset + 1];
+    if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
+      return { height: bytes.readUInt16BE(offset + 5), width: bytes.readUInt16BE(offset + 7) };
+    }
+    offset += 2 + bytes.readUInt16BE(offset + 2);
+  }
+  throw new Error('the JPEG has no start-of-frame marker');
+}
+
 test('canonical address, Open Graph tags and the link preview picture agree with the sitemap', () => {
   const sitemap = read('sitemap.xml');
   for (const page of SITE_PAGES) {
@@ -372,10 +388,13 @@ test('canonical address, Open Graph tags and the link preview picture agree with
   }
   const picture = path.join(websiteRoot, SHARE_IMAGE.file);
   assert.ok(fs.existsSync(picture), 'the link preview picture is a file of the website');
-  // The size written in the tags is the size of the PNG (width and height are in its header).
-  const header = fs.readFileSync(picture).subarray(0, 24);
-  assert.equal(header.readUInt32BE(16), SHARE_IMAGE.width);
-  assert.equal(header.readUInt32BE(20), SHARE_IMAGE.height);
+  // The size written in the tags is the size of the JPEG: its start-of-frame marker holds the height, then the width.
+  const { width, height } = jpegSize(fs.readFileSync(picture));
+  assert.equal(width, SHARE_IMAGE.width);
+  assert.equal(height, SHARE_IMAGE.height);
+  // The size link previews show large; a smaller picture would be drawn as a thumbnail instead.
+  assert.deepEqual([SHARE_IMAGE.width, SHARE_IMAGE.height, SHARE_IMAGE.card], [1200, 630, 'summary_large_image']);
+  assert.ok(fs.statSync(picture).size < 300 * 1024, 'link previews fetch the picture, so it stays small');
   assert.ok(SHARE_IMAGE.alt.length > 0);
 });
 
