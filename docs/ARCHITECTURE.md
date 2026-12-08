@@ -207,7 +207,7 @@
 
 #### schedule（提醒與個人行事曆）
 
-- **位置**：`src/systems/schedule/`（`calendar/calendarSystem.js`、`reminders/reminderSystem.js`、`delivery/reminderDelivery.js`）。舊路徑 `src/systems/community/calendarSystem.js` 與 `src/systems/reminders/reminderSystem.js` 是一行轉接檔；`src/services/calendarService.js` 與 `src/services/reminderService.js` 是把個人資料路徑綁上去的包裝。
+- **位置**：`src/systems/schedule/`（`calendar/calendarSystem.js`、`reminders/reminderSystem.js`、`delivery/reminderDelivery.js`）。`calendar/calendarService.js` 與 `reminders/reminderService.js` 是把個人資料路徑綁上去的包裝，指令、啟動與資料預檢都載入這兩個。舊路徑 `src/systems/community/calendarSystem.js` 與 `src/systems/reminders/reminderSystem.js` 是一行轉接檔。
 - **資料**：不使用資料表，存成 JSON 檔；位置由 `src/platform/personalDataPaths.js` 與 `src/platform/retainedDataSource.js` 決定（第 10 節）。
 - **備註**：`schedule` 目前沒有列在 `SYSTEMS` 裡（它沒有資料表，也不受 R4 約束）。
 
@@ -301,17 +301,15 @@ R1 列管的儲存引擎有下列幾個；入口程式不可以直接載入它�
 | 條目 | 檔案（`src/services/`） | 現在歸屬 | 建議落點 | 規模 | 被載入（正式） | 被載入（測試與腳本） | 載入其他 services | 相依 | 順位 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | R9-001 | `admissionDataContract.js` | （未歸屬） | admission（新） | 小 | 少 | 少 | 少 | 低 | 1 |
-| R9-006 | `calendarService.js` | （未歸屬） | schedule | 小 | 少 | 少 | 少 | 低 | 1 |
 | R9-017 | `conversationHistoryService.js` | conversation | conversation | 中 | 少 | 多 | 少 | 低 | 1 |
 | R9-033 | `pollService.js` | community | community | 中 | 中 | 少 | 少 | 中 | 2 |
 | R9-034 | `publicStatusServer.js` | （未歸屬） | status（新） | 小 | 少 | 少 | 少 | 低 | 1 |
 | R9-036 | `quotaService.js` | （未歸屬） | conversation | 小 | 少 | 中 | 少 | 低 | 1 |
 | R9-037 | `releaseAnnouncementService.js` | community | community | 中 | 少 | 中 | 少 | 低 | 1 |
-| R9-038 | `reminderService.js` | （未歸屬） | schedule | 小 | 少 | 中 | 少 | 低 | 1 |
 | R9-040 | `statusService.js` | （未歸屬） | status（新） | 小 | 少 | 少 | 少 | 低 | 1 |
 | R9-041 | `statusSnapshotPublisher.js` | （未歸屬） | status（新） | 小 | 少 | 少 | 少 | 低 | 1 |
 | R9-043 | `weatherService.js` | （未歸屬） | weather（新） | 中 | 少 | 中 | 少 | 低 | 1 |
-| R9-044 | `welcomeService.js` | community | community | 小 | 少 | 少 | 少 | 低 | 1 |
+| R9-044 | `welcomeService.js` | community | community | 小 | 少 | 中 | 少 | 低 | 1 |
 | R9-002 | `aiArchiveService.js` | conversation | conversation | 小 | 中 | 多 | 少 | 中 | 2 |
 | R9-007 | `casinoFacilityService.js` | casino | casino | 中 | 少 | 中 | 少 | 低 | 1 |
 | R9-008 | `casinoService.js` | casino | casino | 大 | 中 | 中 | 少 | 中 | 2 |
@@ -332,7 +330,6 @@ R1 列管的儲存引擎有下列幾個；入口程式不可以直接載入它�
 **順位 1：低相依的葉節點。** 幾乎不載入其他 services，搬走不會牽動別人。同一組要一起搬：
 
 - `status`（新）：`statusService.js`、`publicStatusService.js`、`publicStatusServer.js`、`statusSnapshotPublisher.js`。後兩者載入 `publicStatusService.js`（順位 2），所以四個一起搬。
-- `schedule`：`calendarService.js`、`reminderService.js`。系統本體已在 `src/systems/schedule/`，這兩個只是包裝。
 - `weather`（新）：`weatherService.js`。對話端本來就經由 `conversationCoordinator.js` 的 `weatherPort` 取用它，不直接載入，所以適合當獨立系統。
 
 **順位 2：功能服務。** 先後關係：

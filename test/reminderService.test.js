@@ -4,7 +4,7 @@ const {
   MAX_REMINDER_MS,
   createReminder,
   parseReminderDuration,
-} = require('../src/services/reminderService');
+} = require('../src/systems/schedule/reminders/reminderService');
 
 test('parseReminderDuration supports relative reminder formats', () => {
   assert.equal(parseReminderDuration('10m').ms, 10 * 60 * 1000);

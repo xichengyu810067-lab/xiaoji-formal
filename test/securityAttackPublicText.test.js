@@ -22,7 +22,7 @@ const session = attack.createAttackSession({ prefix: 'xiaoji-attack-public-text-
 
 const coinService = require('../src/systems/economy/coinService');
 const chipService = require('../src/systems/economy/chipService');
-const reminderService = require('../src/services/reminderService');
+const reminderService = require('../src/systems/schedule/reminders/reminderService');
 const workService = require('../src/systems/work/workService');
 const { withCoinDatabase } = require('../src/systems/economy/storage/coinDatabase');
 

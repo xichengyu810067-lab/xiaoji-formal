@@ -457,7 +457,7 @@ function createReadyHarness() {
         }, 0));
       },
     },
-    'services/reminderService.js': { restoreActiveReminders: job('reminders.restore') },
+    'systems/schedule/reminders/reminderService.js': { restoreActiveReminders: job('reminders.restore') },
     'services/releaseAnnouncementService.js': { startReleaseAnnouncementScheduler: job('release.scheduler') },
     'systems/work/workService.js': {
       processDueJobs: job('work.payroll'),

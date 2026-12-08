@@ -5,8 +5,8 @@ require('dotenv').config({ quiet: true });
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
-const { createReminderSystem } = require('../src/services/reminderService');
-const { createCalendarSystem } = require('../src/services/calendarService');
+const { createReminderSystem } = require('../src/systems/schedule/reminders/reminderService');
+const { createCalendarSystem } = require('../src/systems/schedule/calendar/calendarService');
 const { createProvenance, personalDataTarget, provenancePath, realTargetLocation } = require('../src/platform/personalDataPaths');
 
 function sha256(filePath) {

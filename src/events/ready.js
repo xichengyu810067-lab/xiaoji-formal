@@ -1,6 +1,6 @@
 const { Events } = require('discord.js');
 const { restoreActivePolls } = require('../services/pollService');
-const { restoreActiveReminders } = require('../services/reminderService');
+const { restoreActiveReminders } = require('../systems/schedule/reminders/reminderService');
 const { processDueJobs, processExpiredWorkTasks, processWorkPenaltyAnnouncements, processWorkReminders } = require('../systems/work/workService');
 const { processBankInterest } = require('../systems/economy/bankService');
 const { processCasinoLoanInterest, processExpiredBlackjackSessions } = require('../services/casinoService');

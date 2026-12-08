@@ -264,7 +264,7 @@ test('shared compatibility deletion also retains a hidden marker', (t) => {
 });
 
 test('calendar slash command exposes one personal-global entry and always replies ephemerally', async (t) => {
-  const servicePath = require.resolve('../src/services/calendarService');
+  const servicePath = require.resolve('../src/systems/schedule/calendar/calendarService');
   const commandPath = require.resolve('../src/commands/calendar');
   const originalService = require.cache[servicePath];
   const originalCommand = require.cache[commandPath];
@@ -375,7 +375,7 @@ test('the list reply names the range it read, and an empty list points at the da
 });
 
 test('/calendar list reads 30 days by default and passes the range it read to the reply', async (t) => {
-  const servicePath = require.resolve('../src/services/calendarService');
+  const servicePath = require.resolve('../src/systems/schedule/calendar/calendarService');
   const commandPath = require.resolve('../src/commands/calendar');
   const originalService = require.cache[servicePath];
   const originalCommand = require.cache[commandPath];
@@ -601,7 +601,7 @@ test('one owner keeps only the 100 newest deletion markers', (t) => {
 });
 
 test('/calendar add tells a person at the limit what to do and does not report a data fault', async (t) => {
-  const servicePath = require.resolve('../src/services/calendarService');
+  const servicePath = require.resolve('../src/systems/schedule/calendar/calendarService');
   const commandPath = require.resolve('../src/commands/calendar');
   const originalService = require.cache[servicePath];
   const originalCommand = require.cache[commandPath];
@@ -645,7 +645,7 @@ test('/calendar add tells a person at the limit what to do and does not report a
 });
 
 function commandWithService(t, service) {
-  const servicePath = require.resolve('../src/services/calendarService');
+  const servicePath = require.resolve('../src/systems/schedule/calendar/calendarService');
   const commandPath = require.resolve('../src/commands/calendar');
   const originalService = require.cache[servicePath];
   const originalCommand = require.cache[commandPath];

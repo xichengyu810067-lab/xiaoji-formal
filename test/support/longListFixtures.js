@@ -233,7 +233,7 @@ const SERVICE_FUNCTIONS = Object.freeze({
   'systems/economy/coinService': ['listShopItems', 'getPurchaseHistory', 'getAllPurchaseHistory', 'getAllTransactions', 'getAllInventory',
     'readInventory', 'getInventory', 'getTransactions', 'readCoinDatabaseStats'],
   'systems/economy/luxuryService': ['listLuxuryItems', 'getLuxuryPurchaseHistory', 'listPawnRecords'],
-  'services/reminderService': ['listUserReminders', 'deleteUserReminder', 'createReminder', 'addReminder', 'parseReminderDuration'],
+  'systems/schedule/reminders/reminderService': ['listUserReminders', 'deleteUserReminder', 'createReminder', 'addReminder', 'parseReminderDuration'],
   'systems/economy/bankService': ['getAllBalanceSummaries', 'readBalanceSummary', 'listFixedDeposits', 'getRateHistory'],
   'systems/work/workService': ['getWorkStatus', 'getAllWorkStatuses', 'listWorkTasks', 'listPendingWorkSubmissions', 'previewPayroll',
     'getPayrollHistory', 'getPrimaryPayrollHistory', 'listWorkPenalties', 'listPrimaryPenalties'],
