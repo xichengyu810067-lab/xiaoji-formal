@@ -1,6 +1,6 @@
-const { retainedDataFile } = require('../platform/retainedDataSource');
-const { createCalendarSystem } = require('../systems/community/calendarSystem');
-const { resolvePersonalDataPath } = require('../platform/personalDataPaths');
+const { retainedDataFile } = require('../../../platform/retainedDataSource');
+const { createCalendarSystem } = require('./calendarSystem');
+const { resolvePersonalDataPath } = require('../../../platform/personalDataPaths');
 
 const calendarPath = retainedDataFile('calendarEvents.json');
 let activeSystem = null;

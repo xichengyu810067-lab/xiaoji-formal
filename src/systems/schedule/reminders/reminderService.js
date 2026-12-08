@@ -1,7 +1,7 @@
-const { retainedDataFile } = require('../platform/retainedDataSource');
-const logger = require('../utils/logger');
-const { createReminderSystem } = require('../systems/reminders/reminderSystem');
-const { resolvePersonalDataPath } = require('../platform/personalDataPaths');
+const { retainedDataFile } = require('../../../platform/retainedDataSource');
+const logger = require('../../../utils/logger');
+const { createReminderSystem } = require('./reminderSystem');
+const { resolvePersonalDataPath } = require('../../../platform/personalDataPaths');
 
 const remindersPath = retainedDataFile('reminders.json');
 let activeSystem = null;

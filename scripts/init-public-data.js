@@ -8,8 +8,8 @@ const {
   getAdmissionDataConfiguration,
   initializeAdmissionDataFiles,
 } = require('../src/services/admissionDataContract');
-const { createReminderSystem } = require('../src/services/reminderService');
-const { createCalendarSystem } = require('../src/services/calendarService');
+const { createReminderSystem } = require('../src/systems/schedule/reminders/reminderService');
+const { createCalendarSystem } = require('../src/systems/schedule/calendar/calendarService');
 const { createProvenance, personalDataTarget, provenancePath } = require('../src/platform/personalDataPaths');
 
 const projectRoot = path.resolve(__dirname, '..');

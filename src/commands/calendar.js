@@ -6,7 +6,7 @@ const {
   formatCalendarEventList,
   listPersonalEvents,
   parseTaipeiCalendarDate,
-} = require('../services/calendarService');
+} = require('../systems/schedule/calendar/calendarService');
 
 module.exports = {
   data: new SlashCommandBuilder()

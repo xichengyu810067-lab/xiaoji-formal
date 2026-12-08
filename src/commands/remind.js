@@ -5,7 +5,7 @@ const {
   deleteUserReminder,
   listUserReminders,
   parseReminderDuration,
-} = require('../services/reminderService');
+} = require('../systems/schedule/reminders/reminderService');
 const { clipText, fitListText, omittedLine } = require('../utils/replyLengthGuard');
 
 const MAX_LISTED_REMINDERS = 10;
