@@ -13,7 +13,7 @@ const {
   playSlots,
   startBlackjack,
   bindBlackjackMessage,
-} = require('../../../services/casinoService');
+} = require('../casinoService');
 const { formatChips } = require('../../economy/coinPresentation');
 
 const diceChoiceLabels = {

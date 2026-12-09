@@ -27,7 +27,7 @@ const {
   createProtectedEffects,
   resolveBotIdentity,
 } = require('../src/systems/safety/protectedEffects');
-const { buildFeatureStatuses, buildPublicStatusSnapshot } = require('../src/services/publicStatusService');
+const { buildFeatureStatuses, buildPublicStatusSnapshot } = require('../src/systems/status/publicStatusService');
 const coinDatabase = require('../src/systems/economy/storage/coinDatabase');
 const { createReporter } = require('../src/platform/testControlPolicy');
 const { parseSafeControlLine, safeControlLine } = require('../src/platform/testControlProtocol');

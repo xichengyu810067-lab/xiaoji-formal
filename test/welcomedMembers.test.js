@@ -681,7 +681,7 @@ const EVENT_PATH = require.resolve('../src/events/guildMemberAdd');
 // modules are put back afterwards.
 async function withJoinEvent({ welcomeHandler }, callback) {
   const replaced = [
-    ['../src/services/welcomeService', { handleGuildMemberWelcome: welcomeHandler }],
+    ['../src/systems/community/welcomeService', { handleGuildMemberWelcome: welcomeHandler }],
   ].map(([request, replacement]) => {
     const resolved = require.resolve(request);
     const previous = require.cache[resolved] || null;

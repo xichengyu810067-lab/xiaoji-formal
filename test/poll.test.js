@@ -6,7 +6,7 @@ const path = require('node:path');
 
 const retainedRoot = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'xiaoji-poll-test-')));
 require('../src/platform/retainedDataSource').configureRetainedDataSourceRoot(retainedRoot);
-const servicePath = require.resolve('../src/services/pollService');
+const servicePath = require.resolve('../src/systems/community/pollService');
 let { createPoll, getPollCounts, handlePollButton, readPolls, restoreActivePolls, validatePollInput } = require(servicePath);
 
 test.after(() => fs.rmSync(retainedRoot, { recursive: true, force: true }));

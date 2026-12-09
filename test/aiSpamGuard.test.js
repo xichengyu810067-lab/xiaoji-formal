@@ -38,7 +38,7 @@ const { clearMemoryForTests } = require('../src/systems/conversation/projection'
 const {
   getRecentConversationTurns,
   resetConversationHistoryForTests,
-} = require('../src/services/conversationHistoryService');
+} = require('../src/systems/conversation/conversationHistoryService');
 const {
   clearConversationStateForTests,
   hasActiveConversation,
@@ -50,7 +50,7 @@ const {
   closeArchiveForTests,
   configureArchivePathResolver,
   getArchive,
-} = require('../src/services/aiArchiveService');
+} = require('../src/systems/conversation/aiArchiveService');
 
 const MINUTE = 60_000;
 const GUILD = '111111111111111111';
@@ -775,7 +775,7 @@ const {
   generateChatReply,
 } = require('../src/systems/conversation/provider');
 const { ProviderCallGuard } = require('../src/systems/conversation/providerGuard');
-const { getGuildQuota, quotaPath, resetGuildQuota, setGuildQuota } = require('../src/services/quotaService');
+const { getGuildQuota, quotaPath, resetGuildQuota, setGuildQuota } = require('../src/systems/conversation/quotaService');
 const { createJudgeProvider } = require('../src/systems/games/board/turtleSoup/providerAdapter');
 const {
   SPAM_BLOCKED_MESSAGES,

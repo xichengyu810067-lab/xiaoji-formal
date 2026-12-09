@@ -18,7 +18,7 @@
 //
 // countMakerItemsInWindowWithApi reads the venue half of the least-busy maker ranking: the venue
 // items of each maker in the window, under the venue conditions of that ranking.
-// src/services/venueService.js passes its counts to src/systems/work/venueTasks.js, which reads
+// src/systems/casino/venueService.js passes its counts to src/systems/work/venueTasks.js, which reads
 // the work tables and does the ranking.
 //
 // The three venue-sweep ports share one order condition: venueService's 24-hour sweep lists its

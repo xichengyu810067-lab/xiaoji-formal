@@ -4,7 +4,7 @@ const {
   CHAT_STYLE_NAMES,
   getUserChatPreference,
   setUserChatPreference,
-} = require('../services/chatStyleService');
+} = require('../systems/conversation/chatStyleService');
 const { replyEphemeral } = require('../utils/moderation');
 
 function getCurrentDisplayName(interaction) {

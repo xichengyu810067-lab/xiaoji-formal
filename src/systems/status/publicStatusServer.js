@@ -1,6 +1,6 @@
 const http = require('node:http');
-const { getEnv } = require('../utils/env');
-const logger = require('../utils/logger');
+const { getEnv } = require('../../utils/env');
+const logger = require('../../utils/logger');
 const {
   buildPublicOverviewSnapshot,
   buildPublicStatusSnapshot,

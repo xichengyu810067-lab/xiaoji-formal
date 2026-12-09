@@ -1966,7 +1966,7 @@ const REFUSALS = Object.freeze([
 // reaction, thread or REST request.
 const REFUSAL_MAY_CHANGE = Object.freeze({
   feature_usage_daily: 'interactionCreate counts every interaction whose handler returned, a refusal included '
-    + '(src/services/publicStatusService.js, recordPublicInteraction)',
+    + '(src/systems/status/publicStatusService.js, recordPublicInteraction)',
 });
 const REFUSED_CATEGORIES = Object.freeze(['denied']);
 

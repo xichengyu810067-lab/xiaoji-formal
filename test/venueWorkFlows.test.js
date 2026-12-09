@@ -51,7 +51,7 @@ const {
   refundCancelledOrderTipForTests,
   refundOverdueOrderTipForTests,
   serveVenueOrder,
-} = require('../src/services/venueService');
+} = require('../src/systems/casino/venueService');
 const {
   TASK_STATUS,
   addPendingTask,

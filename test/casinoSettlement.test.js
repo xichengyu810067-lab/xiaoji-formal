@@ -21,7 +21,7 @@ const {
   withCoinDatabase,
   withCoinTransaction,
 } = require('../src/systems/economy/storage/coinDatabase');
-const { enterDuelTower } = require('../src/services/casinoFacilityService');
+const { enterDuelTower } = require('../src/systems/casino/casinoFacilityService');
 const { adjustPlayerBalance } = require('../src/systems/economy/coinService');
 const {
   hitBlackjack,
@@ -32,7 +32,7 @@ const {
   playSlots,
   standBlackjack,
   startBlackjack,
-} = require('../src/services/casinoService');
+} = require('../src/systems/casino/casinoService');
 
 const GUILD_ID = 'casino-settlement-guild';
 const PAYOUT_LIMIT = 9_000_000_000;

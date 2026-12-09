@@ -1,20 +1,20 @@
 const { createHash, randomUUID } = require('node:crypto');
 const { ChannelType, EmbedBuilder, PermissionFlagsBits } = require('discord.js');
-const { runWithBackgroundContext } = require('../platform/hostOperationContext');
+const { runWithBackgroundContext } = require('../../platform/hostOperationContext');
 const {
   OFFICIAL_RELEASE_REPOSITORY,
   inspectReleaseUrl,
   parseStableSemverTag,
-} = require('../platform/linkPolicy');
-const { cachedBotMember, resolveBotMember } = require('../utils/botMember');
-const logger = require('../utils/logger');
-const { isBotOwner } = require('../utils/ownerOnly');
-const { withCoinDatabase, withCoinTransaction } = require('../systems/economy/storage/coinDatabase');
+} = require('../../platform/linkPolicy');
+const { cachedBotMember, resolveBotMember } = require('../../utils/botMember');
+const logger = require('../../utils/logger');
+const { isBotOwner } = require('../../utils/ownerOnly');
+const { withCoinDatabase, withCoinTransaction } = require('../economy/storage/coinDatabase');
 const {
   getGuildFeatureSetting,
   recordFeatureUsage,
   setFeatureHealth,
-} = require('./featurePlatformService');
+} = require('../../services/featurePlatformService');
 
 const FEATURE_KEY = 'release_announcements';
 const DEFAULT_REPOSITORY = OFFICIAL_RELEASE_REPOSITORY;

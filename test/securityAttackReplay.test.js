@@ -30,7 +30,7 @@ const { BoardCoreError } = require('../src/systems/games/board/core/contracts');
 const { GameError } = require('../src/systems/games/soloGameError');
 const { CoinCampaignError } = require('../src/systems/economy/coinCampaignService');
 const coinAdminCommand = require('../src/commands/coin-admin');
-const { previewPayloadHash } = require('../src/services/coinAdminAddService');
+const { previewPayloadHash } = require('../src/systems/economy/coinAdminAddService');
 
 const { IDS } = session;
 const HOME = IDS.approvedGuild;

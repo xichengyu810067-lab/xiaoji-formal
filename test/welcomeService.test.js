@@ -9,7 +9,7 @@ const {
   createWelcomeChannelLookup,
   formatWelcomeMessage,
   handleGuildMemberWelcome,
-} = require('../src/services/welcomeService');
+} = require('../src/systems/community/welcomeService');
 const logger = require('../src/utils/logger');
 
 const BOT_ID = '10000000000000001';

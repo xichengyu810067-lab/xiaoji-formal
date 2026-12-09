@@ -29,8 +29,8 @@ const guildConfig = require('../src/utils/guildConfig');
 const logger = require('../src/utils/logger');
 const setWelcomeCommand = require('../src/commands/set-welcome');
 const weatherCommand = require('../src/commands/weather');
-const welcomeService = require('../src/services/welcomeService');
-const weatherService = require('../src/services/weatherService');
+const welcomeService = require('../src/systems/community/welcomeService');
+const weatherService = require('../src/systems/weather/weatherService');
 
 const GUILD = '900000000000000001';
 const OTHER_GUILD = '900000000000000002';

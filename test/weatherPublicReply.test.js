@@ -6,7 +6,7 @@ const {
   safeErrorCode,
   WeatherError,
   CITY_NOT_FOUND_MESSAGE,
-} = require('../src/services/weatherService');
+} = require('../src/systems/weather/weatherService');
 const {
   normalizeWeatherCommandLocation,
   parseWeatherQuery,

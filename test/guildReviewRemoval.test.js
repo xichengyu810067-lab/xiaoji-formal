@@ -18,7 +18,7 @@ const WHITELIST_PATH = path.join(root, 'inviterWhitelist.json');
 process.env.XIAOJI_AUDIT_DATA_PATH = AUDIT_PATH;
 process.env.XIAOJI_INVITER_WHITELIST_PATH = WHITELIST_PATH;
 
-const auditService = require('../src/services/auditService');
+const auditService = require('../src/systems/admission/auditService');
 const { createPublicEffectAuthority } = require('../src/platform/publicEffectGrant');
 const adapter = require('../src/platform/publicEffectAdapter');
 

@@ -1,6 +1,6 @@
 // Work-table SQL used by the casino venue flows.
 //
-// src/services/venueService.js reads and writes the work system's tables (coin_jobs,
+// src/systems/casino/venueService.js reads and writes the work system's tables (coin_jobs,
 // coin_work_tasks, coin_work_legacy_snapshots, coin_work_legacy_snapshot_items,
 // coin_primary_jobs_global, coin_primary_job_cycles) through the statements in this module.
 // The SQL text (including the whitespace inside template literals), the bound values, their

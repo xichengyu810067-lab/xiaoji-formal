@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { buildReleaseMessage, readReleaseAnnouncementConfig,
-  startReleaseAnnouncementScheduler, stopReleaseAnnouncementScheduler } = require('../src/services/releaseAnnouncementService');
+  startReleaseAnnouncementScheduler, stopReleaseAnnouncementScheduler } = require('../src/systems/community/releaseAnnouncementService');
 
 test('release notice contains only the public version and approved link', () => {
   const marker = 'PRIVATE_DRAFT_CANARY';

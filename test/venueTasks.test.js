@@ -36,7 +36,7 @@ const {
   withCoinTransaction,
 } = require('../src/systems/economy/storage/coinDatabase');
 const { TASK_STATUS, WAITER_JOB_NAMES } = require('../src/systems/work/workService');
-const venueService = require('../src/services/venueService');
+const venueService = require('../src/systems/casino/venueService');
 const venueTasks = require('../src/systems/work/venueTasks');
 const { countMakerItemsInWindowWithApi } = require('../src/systems/casino/venueOrders');
 

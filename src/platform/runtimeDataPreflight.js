@@ -1,10 +1,10 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { getCoinDatabasePath, initializeCoinDatabase } = require('../systems/economy/storage/coinDatabase');
-const { getAdmissionDataConfiguration, readAdmissionDataFile } = require('../services/admissionDataContract');
+const { getAdmissionDataConfiguration, readAdmissionDataFile } = require('../systems/admission/admissionDataContract');
 const { readReminders } = require('../systems/schedule/reminders/reminderService');
 const { readCalendarEvents } = require('../systems/schedule/calendar/calendarService');
-const { getArchivePath, isArchiveCaptureEnabled, preflightArchive } = require('../services/aiArchiveService');
+const { getArchivePath, isArchiveCaptureEnabled, preflightArchive } = require('../systems/conversation/aiArchiveService');
 const { assertDistinctDataPaths } = require('./dataPaths');
 const { resolvePersonalDataPath } = require('./personalDataPaths');
 

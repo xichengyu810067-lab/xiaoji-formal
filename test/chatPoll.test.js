@@ -21,7 +21,7 @@ const {
   offerChatPoll,
   preparePollProposal,
 } = require('../src/systems/conversation/chatPoll');
-const { readPolls } = require('../src/services/pollService');
+const { readPolls } = require('../src/systems/community/pollService');
 
 const ASKER = '500000000000000001';
 const OTHER = '500000000000000002';

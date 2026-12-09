@@ -1,14 +1,14 @@
-const packageJson = require('../../package.json');
-const { PUBLIC_FEATURE_CATALOG } = require('../platform/catalogs/statusData');
-const { getTaipeiDateKey } = require('../utils/taipeiClock');
-const logger = require('../utils/logger');
-const { serviceStatus } = require('../platform/serviceHealth');
-const { buildCommandStatuses } = require('../platform/publicCommandStatus');
+const packageJson = require('../../../package.json');
+const { PUBLIC_FEATURE_CATALOG } = require('../../platform/catalogs/statusData');
+const { getTaipeiDateKey } = require('../../utils/taipeiClock');
+const logger = require('../../utils/logger');
+const { serviceStatus } = require('../../platform/serviceHealth');
+const { buildCommandStatuses } = require('../../platform/publicCommandStatus');
 const {
   listFeatureHealth,
   listFeatureUsageForDate,
   recordFeatureUsage,
-} = require('./featurePlatformService');
+} = require('../../services/featurePlatformService');
 
 const PUBLIC_STATUS_SCHEMA_VERSION = 1;
 const PUBLIC_USAGE_FEATURE_KEY = 'public_website';

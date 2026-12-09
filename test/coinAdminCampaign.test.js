@@ -13,7 +13,7 @@ process.env.BOT_OWNER_ID = 'owner-user';
 
 const coinAdmin = require('../src/commands/coin-admin');
 const { authorizeRoleAdd, cancelAddConfirmation, confirmUserAdd, createAddConfirmation,
-  getAddConfirmation, roleAddPaymentGate } = require('../src/services/coinAdminAddService');
+  getAddConfirmation, roleAddPaymentGate } = require('../src/systems/economy/coinAdminAddService');
 const {
   CoinCampaignError,
   applyOwnerCampaign,

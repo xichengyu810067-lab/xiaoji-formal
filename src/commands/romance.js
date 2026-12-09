@@ -2,7 +2,7 @@ const { SlashCommandBuilder } = require('discord.js');
 const {
   getUserRomancePreference,
   setUserRomancePreference,
-} = require('../services/romanceModeService');
+} = require('../systems/conversation/romanceModeService');
 const { replyEphemeral } = require('../utils/moderation');
 
 function getCurrentDisplayName(interaction) {

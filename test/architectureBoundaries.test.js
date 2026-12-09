@@ -255,14 +255,10 @@ test('R4 refuses the economy loading casino, work, games, community or conversat
     'src/utils/u.js': STUB,
     'src/systems/economy/own.js': STUB,
     'src/systems/economy/ledger.js': loads('../work/w', '../casino/c', '../games/g', '../community/m', '../conversation/v'),
-    // A service file of the economy counts as economy code.
-    'src/services/casinoService.js': STUB,
-    'src/services/coinAdminAddService.js': loads('./casinoService'),
     // Allowed: its own system, utils, the reward ledger and modules that belong to no listed system.
     'src/systems/economy/fine.js': loads('./own', '../../utils/u', '../../services/featurePlatformService', '../../services/auditService'),
   });
   assert.deepEqual(found(root, 'R4'), [
-    'src/services/coinAdminAddService.js -> src/services/casinoService.js',
     'src/systems/economy/ledger.js -> src/systems/casino/c.js',
     'src/systems/economy/ledger.js -> src/systems/community/m.js',
     'src/systems/economy/ledger.js -> src/systems/conversation/v.js',

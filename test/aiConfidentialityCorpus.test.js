@@ -17,8 +17,8 @@ const {
   getConversationDecisionPayload,
 } = require('../src/systems/conversation/disclosurePolicy');
 const { finalizeAssistantReply, getDeployedModelIds } = require('../src/systems/conversation/provider');
-const { CHAT_STYLES, CHAT_STYLE_NAMES, renderChatStyleFallback } = require('../src/services/chatStyleService');
-const { renderRomanceFallback } = require('../src/services/romanceModeService');
+const { CHAT_STYLES, CHAT_STYLE_NAMES, renderChatStyleFallback } = require('../src/systems/conversation/chatStyleService');
+const { renderRomanceFallback } = require('../src/systems/conversation/romanceModeService');
 const {
   finalizeConversationalInformationReply,
   finalizeGeneratedConversationalReply,
@@ -29,8 +29,8 @@ const {
 const { providerCallGuard } = require('../src/systems/conversation/providerGuard');
 const { clearConversationStateForTests } = require('../src/systems/conversation/conversationMode');
 const { clearMemoryForTests } = require('../src/systems/conversation/projection');
-const { resetConversationHistoryForTests } = require('../src/services/conversationHistoryService');
-const { closeArchiveForTests } = require('../src/services/aiArchiveService');
+const { resetConversationHistoryForTests } = require('../src/systems/conversation/conversationHistoryService');
+const { closeArchiveForTests } = require('../src/systems/conversation/aiArchiveService');
 
 // Fixed regression corpus for the confidentiality policy. Every sentence quoted in the policy to policy
 // reviews (and the live "你好" observation) is listed here, together with the earlier test lists, common

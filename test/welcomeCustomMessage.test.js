@@ -23,7 +23,7 @@ const {
   validateWelcomeTemplate,
 } = require('../src/platform/welcomeMessage');
 const { createPublicEffectAuthority } = require('../src/platform/publicEffectGrant');
-const { formatWelcomeMessage, handleGuildMemberWelcome } = require('../src/services/welcomeService');
+const { formatWelcomeMessage, handleGuildMemberWelcome } = require('../src/systems/community/welcomeService');
 const setWelcomeCommand = require('../src/commands/set-welcome');
 const guildConfig = require('../src/utils/guildConfig');
 

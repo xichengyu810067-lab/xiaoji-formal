@@ -5,9 +5,9 @@ const {
   safeErrorCode,
   CITY_NOT_FOUND_MESSAGE,
   FORECAST_UNAVAILABLE_MESSAGE,
-} = require('../services/weatherService');
+} = require('../systems/weather/weatherService');
 const { normalizeWeatherCommandLocation, parseWeatherQuery } = require('../utils/weatherNLP');
-const { recordPublicInteraction } = require('../services/publicStatusService');
+const { recordPublicInteraction } = require('../systems/status/publicStatusService');
 const logger = require('../utils/logger');
 
 function getAdvice(weather) {

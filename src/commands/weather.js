@@ -5,7 +5,7 @@ const {
   getWeather,
   safeErrorCode,
   CITY_NOT_FOUND_MESSAGE,
-} = require('../services/weatherService');
+} = require('../systems/weather/weatherService');
 const { normalizeWeatherCommandLocation } = require('../utils/weatherNLP');
 const { sanitizeUserFacingOutput } = require('../systems/conversation/userFacingOutputPolicy');
 const logger = require('../utils/logger');

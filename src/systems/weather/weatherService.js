@@ -6,9 +6,9 @@ const {
   resolveWeatherLocation,
   normalizeTaiwanName,
   TAIWAN_DISTRICTS,
-} = require('../utils/weatherNLP');
-const logger = require('../utils/logger');
-const { recordServiceOutcome, registerServiceConfiguration } = require('../platform/serviceHealth');
+} = require('../../utils/weatherNLP');
+const logger = require('../../utils/logger');
+const { recordServiceOutcome, registerServiceConfiguration } = require('../../platform/serviceHealth');
 
 // The weather service is configured when either provider has its key (the status page reads it).
 registerServiceConfiguration('weather', () => Boolean(process.env.CWA_API_KEY || process.env.OPENWEATHER_API_KEY));
@@ -598,7 +598,7 @@ async function getWeekendWeather(city) {
 // and capped at 100 characters. The settings store is required here and not at the top, so that
 // loading the weather service never loads guildConfig before the retained data root is set.
 function getDefaultCity(guildId) {
-  const { getGuildConfig } = require('../utils/guildConfig');
+  const { getGuildConfig } = require('../../utils/guildConfig');
   return getGuildConfig(guildId).weatherDefaultCity;
 }
 

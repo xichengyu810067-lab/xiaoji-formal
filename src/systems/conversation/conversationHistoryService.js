@@ -1,16 +1,16 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const logger = require('../utils/logger');
-const { runWithBackgroundContext } = require('../platform/hostOperationContext');
-const { captureProofFor, hasPublicCaptureProof, isCurrentPublicChannel } = require('../systems/conversation/publicVisibility');
+const logger = require('../../utils/logger');
+const { runWithBackgroundContext } = require('../../platform/hostOperationContext');
+const { captureProofFor, hasPublicCaptureProof, isCurrentPublicChannel } = require('./publicVisibility');
 const {
   getConversationDecisionPayload,
   getMessageDecisionContext,
   sanitizeUntrustedText,
   verifyConversationDecisionContext,
-} = require('../systems/conversation/disclosurePolicy');
+} = require('./disclosurePolicy');
 
-const DEFAULT_HISTORY_PATH = path.join(__dirname, '..', '..', 'data', 'aiConversationHistory.json');
+const DEFAULT_HISTORY_PATH = path.join(__dirname, '..', '..', '..', 'data', 'aiConversationHistory.json');
 const DEFAULT_RETENTION_CLEANUP_INTERVAL_MS = 24 * 60 * 60 * 1000;
 let cachedState = null;
 let cachePath = null;

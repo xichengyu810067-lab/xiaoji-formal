@@ -1,5 +1,5 @@
 const fs = require('node:fs');
-const logger = require('../utils/logger');
+const logger = require('../../utils/logger');
 const {
   getAdmissionDataConfiguration,
   initializeDefaultAdmissionDataFilesIfEmpty,

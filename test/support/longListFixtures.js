@@ -238,9 +238,9 @@ const SERVICE_FUNCTIONS = Object.freeze({
   'systems/work/workService': ['getWorkStatus', 'getAllWorkStatuses', 'listWorkTasks', 'listPendingWorkSubmissions', 'previewPayroll',
     'getPayrollHistory', 'getPrimaryPayrollHistory', 'listWorkPenalties', 'listPrimaryPenalties'],
   'systems/economy/chipService': ['getChipHistory'],
-  'services/casinoService': ['listCasinoHistory'],
-  'services/casinoFacilityService': ['listOwnedBattleWeapons', 'getDuelTowerHistory'],
-  'services/venueService': ['listVenueMenu', 'listVenueHistory', 'addVenueMenuItem', 'getVenueRecipe', 'completeVenueOrderItem'],
+  'systems/casino/casinoService': ['listCasinoHistory'],
+  'systems/casino/casinoFacilityService': ['listOwnedBattleWeapons', 'getDuelTowerHistory'],
+  'systems/casino/venueService': ['listVenueMenu', 'listVenueHistory', 'addVenueMenuItem', 'getVenueRecipe', 'completeVenueOrderItem'],
 });
 
 // An interaction of a member who may do everything (administrator and owner of the bot), in a guild of three members.

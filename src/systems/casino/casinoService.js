@@ -5,22 +5,22 @@ const {
   ButtonStyle,
   EmbedBuilder,
 } = require('discord.js');
-const { withCoinDatabase, withCoinTransaction } = require('../systems/economy/storage/coinDatabase');
-const { CoinServiceError, ensureGuildSettings } = require('../systems/economy/coinService');
+const { withCoinDatabase, withCoinTransaction } = require('../economy/storage/coinDatabase');
+const { CoinServiceError, ensureGuildSettings } = require('../economy/coinService');
 const {
   ChipLedgerType,
   assertPayoutWithinLimit,
   creditChipsWithApi,
   debitChipsForCasinoWithApi,
   ensureChipAccount,
-} = require('../systems/economy/chipService');
-const { CasinoLedgerType, insertCasinoLedger } = require('../systems/economy/casinoLedger');
+} = require('../economy/chipService');
+const { CasinoLedgerType, insertCasinoLedger } = require('../economy/casinoLedger');
 const { LOAN_INTEREST_RATE, LOAN_RELIEF_STEP_RATIO, MIN_LOAN_INTEREST_RATE,
   applyCasinoLoanRelief, applyLoanInterest, borrowCasinoLoan, collectCasinoDebt,
   getCasinoLoanStatus, processCasinoLoanInterest,
-  readCasinoDebtStatus, repayCasinoLoan } = require('../systems/economy/loans');
-const { formatChips } = require('../systems/economy/coinPresentation');
-const { applyGameLaunchOnce } = require('../systems/games/gameLaunchReceipt');
+  readCasinoDebtStatus, repayCasinoLoan } = require('../economy/loans');
+const { formatChips } = require('../economy/coinPresentation');
+const { applyGameLaunchOnce } = require('../games/gameLaunchReceipt');
 
 const MAX_CASINO_AMOUNT = 9_000_000_000;
 const BLACKJACK_TTL_MS = 10 * 60 * 1000;

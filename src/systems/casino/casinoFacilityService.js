@@ -1,19 +1,19 @@
 const { randomInt } = require('node:crypto');
-const { withCoinDatabase, withCoinTransaction } = require('../systems/economy/storage/coinDatabase');
+const { withCoinDatabase, withCoinTransaction } = require('../economy/storage/coinDatabase');
 const {
   CoinServiceError,
   ShopItemTypes,
   ensureGuildSettings,
   ensurePlayer,
-} = require('../systems/economy/coinService');
+} = require('../economy/coinService');
 const {
   ChipLedgerType,
   assertPayoutWithinLimit,
   creditChipsWithApi,
   debitChipsForCasinoWithApi,
   normalizeAmount,
-} = require('../systems/economy/chipService');
-const { applyGameLaunchOnce } = require('../systems/games/gameLaunchReceipt');
+} = require('../economy/chipService');
+const { applyGameLaunchOnce } = require('../games/gameLaunchReceipt');
 
 // A won tower fight pays back twice the wager; a bet is refused before the fight when that is above the chip limit.
 const DUEL_WIN_MULTIPLIER = 2;

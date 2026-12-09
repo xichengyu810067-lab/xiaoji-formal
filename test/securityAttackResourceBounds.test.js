@@ -20,7 +20,7 @@ const harness = require('./support/securityAttackHarness');
 const root = harness.createAttackEnvironment('xiaoji-attack-resources-');
 
 const coin = require('../src/systems/economy/coinService');
-const venueService = require('../src/services/venueService');
+const venueService = require('../src/systems/casino/venueService');
 const { withCoinTransaction } = require('../src/systems/economy/storage/coinDatabase');
 const { retainedDataFile } = require('../src/platform/retainedDataSource');
 
@@ -137,7 +137,7 @@ test('the conversation maps drop entries that have expired', () => {
 const pollFindings = {};
 
 test('observation: a poll stores one small entry per voter, and each vote rewrites the whole polls file', async (t) => {
-  const pollService = require('../src/services/pollService');
+  const pollService = require('../src/systems/community/pollService');
   const pollsFile = retainedDataFile('polls.json');
   const channelId = '860000000000000500';
   let nextMessage = 0;
@@ -187,7 +187,7 @@ test('observation: a poll stores one small entry per voter, and each vote rewrit
   t.diagnostic(`${VOTERS} voters: file ${pollFindings.fileBytes} bytes (${JSON.stringify(sizes)}); mean vote ${early.toFixed(2)} ms early, `
     + `${late.toFixed(2)} ms late (${(late / early).toFixed(1)}x)`);
   // Observation: the polls file is read, parsed, written to a temporary file, fsynced and renamed for every vote
-  // (src/services/pollService.js savePoll), and no number caps the voters of a poll; the bound is the size of the
+  // (src/systems/community/pollService.js savePoll), and no number caps the voters of a poll; the bound is the size of the
   // guild. One voter costs about 30 bytes of the file, so six hundred voters are 18 KB and the cost of a vote stays near
   // the cost of the fsync; this only becomes a problem for a guild of a hundred thousand members.
   assert.ok(Math.max(...timings) < 5_000, 'a vote does not hang');

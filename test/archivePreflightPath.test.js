@@ -10,7 +10,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
-const archiveService = require('../src/services/aiArchiveService');
+const archiveService = require('../src/systems/conversation/aiArchiveService');
 const { resolveDataPath } = require('../src/platform/dataPaths');
 const { preflightRuntimeData } = require('../src/platform/runtimeDataPreflight');
 

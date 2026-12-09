@@ -23,7 +23,7 @@ const { CoinCampaignError, applyOwnerCampaign, classifyOwnerCampaignHistoryRecor
   getOwnerCampaignHistoryReviewPlan, getOwnerCampaignPreview, importOwnerCampaignHistory,
   previewOwnerCampaign, reviewOwnerCampaignHistory } = require('../systems/economy/coinCampaignService');
 const { authorizeRoleAdd, cancelAddConfirmation, confirmUserAdd, createAddConfirmation,
-  recordRoleAddResult, roleAddPaymentGate } = require('../services/coinAdminAddService');
+  recordRoleAddResult, roleAddPaymentGate } = require('../systems/economy/coinAdminAddService');
 
 const ADD_COMPONENT_PREFIX = 'coin-admin|1|add|';
 const ADD_PREVIEW_TTL_SECONDS = 15 * 60;

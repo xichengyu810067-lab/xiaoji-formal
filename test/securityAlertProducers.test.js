@@ -37,11 +37,11 @@ const { handleMentionMessage } = require('../src/systems/conversation/chatFlow')
 const { INTERNAL_REPLY } = require('../src/systems/conversation/disclosurePolicy');
 const { providerCallGuard } = require('../src/systems/conversation/providerGuard');
 const { MEMORY_NOT_FOUND_REPLY, clearMemoryForTests } = require('../src/systems/conversation/projection');
-const { resetConversationHistoryForTests } = require('../src/services/conversationHistoryService');
+const { resetConversationHistoryForTests } = require('../src/systems/conversation/conversationHistoryService');
 const { clearConversationStateForTests } = require('../src/systems/conversation/conversationMode');
 const { openArchive } = require('../src/systems/conversation/aiArchive');
 const { ARCHIVE_POLICY_VERSION, closeArchiveForTests, configureArchivePathResolver } =
-  require('../src/services/aiArchiveService');
+  require('../src/systems/conversation/aiArchiveService');
 const { ensureBotOwner } = require('../src/utils/ownerOnly');
 const economyCommand = require('../src/commands/economy');
 const bankCommand = require('../src/commands/bank');

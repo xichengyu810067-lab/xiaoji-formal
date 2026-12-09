@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const { retainedDataFile } = require('../platform/retainedDataSource');
+const { retainedDataFile } = require('../../platform/retainedDataSource');
 const quotaPath = retainedDataFile('guildQuotas.json');
 const QUOTA_EXHAUSTED_MESSAGE = '小吉現在有點忙，請晚點再試。';
 

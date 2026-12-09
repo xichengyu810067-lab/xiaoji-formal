@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { getGuildConfig } = require('../../utils/guildConfig');
 const logger = require('../../utils/logger');
-const { archivePublicMessage, getArchive, isArchiveCaptureEnabled } = require('../../services/aiArchiveService');
+const { archivePublicMessage, getArchive, isArchiveCaptureEnabled } = require('./aiArchiveService');
 const { captureProofFor, everyoneCanRead, hasPublicCaptureProof, isCurrentPublicChannel } = require('./publicVisibility');
 const {
   decidePublicMessagePersistence,

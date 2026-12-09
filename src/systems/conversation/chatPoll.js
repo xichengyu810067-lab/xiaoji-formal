@@ -3,7 +3,7 @@
 // 確認, within two minutes, in the same channel. Opening it is the same createPoll as /poll, with the same limits.
 const crypto = require('node:crypto');
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
-const { createPoll, validatePollInput } = require('../../services/pollService');
+const { createPoll, validatePollInput } = require('../community/pollService');
 
 const CUSTOM_ID_PREFIX = 'chatpoll|1|';
 const PROPOSAL_TTL_MS = 2 * 60 * 1000;

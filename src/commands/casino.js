@@ -5,7 +5,7 @@ const {
   getCasinoLoanStatus,
   listCasinoHistory,
   repayCasinoLoan,
-} = require('../services/casinoService');
+} = require('../systems/casino/casinoService');
 const { executeCasinoGame, formatAutoTopUp, formatSignedChips } = require('../systems/casino/discord/casinoLaunch');
 const { formatChips, formatCoins, formatLoanStatus, replyCoinError } = require('../systems/economy/coinPresentation');
 const { fitListText, omittedLine } = require('../utils/replyLengthGuard');

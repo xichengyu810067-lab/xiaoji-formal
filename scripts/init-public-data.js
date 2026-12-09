@@ -7,7 +7,7 @@ const path = require('node:path');
 const {
   getAdmissionDataConfiguration,
   initializeAdmissionDataFiles,
-} = require('../src/services/admissionDataContract');
+} = require('../src/systems/admission/admissionDataContract');
 const { createReminderSystem } = require('../src/systems/schedule/reminders/reminderService');
 const { createCalendarSystem } = require('../src/systems/schedule/calendar/calendarService');
 const { createProvenance, personalDataTarget, provenancePath } = require('../src/platform/personalDataPaths');

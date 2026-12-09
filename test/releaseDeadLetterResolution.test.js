@@ -33,7 +33,7 @@ const {
   persistReleasesAndDeliveries,
   refreshReleaseAnnouncementHealth,
   resolveDeadLetterDelivery,
-} = require('../src/services/releaseAnnouncementService');
+} = require('../src/systems/community/releaseAnnouncementService');
 
 const GUILD_A = '10000000000000901';
 const GUILD_B = '10000000000000902';

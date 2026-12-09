@@ -8,7 +8,7 @@
 // is replaced or dropped. Nothing about the member (name, ID) is sent.
 
 const { getAnthropicClient, getAnthropicModel, recordClaudeOutcome } = require('../../conversation/provider');
-const { tryConsumeGuildQuota } = require('../../../services/quotaService');
+const { tryConsumeGuildQuota } = require('../../conversation/quotaService');
 const { IMAGE_QUOTA_UNITS } = require('../../conversation/imageInput');
 const { containsInternalDisclosure, sanitizeUntrustedText } = require('../../conversation/disclosurePolicy');
 const logger = require('../../../utils/logger');

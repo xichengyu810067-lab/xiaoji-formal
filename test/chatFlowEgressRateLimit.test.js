@@ -15,7 +15,7 @@ const { clearMemoryForTests, getPrivateMemoryContext } = require('../src/systems
 const {
   getRecentConversationTurns,
   resetConversationHistoryForTests,
-} = require('../src/services/conversationHistoryService');
+} = require('../src/systems/conversation/conversationHistoryService');
 const { clearConversationStateForTests } = require('../src/systems/conversation/conversationMode');
 const { openArchive } = require('../src/systems/conversation/aiArchive');
 const {
@@ -23,7 +23,7 @@ const {
   closeArchiveForTests,
   configureArchivePathResolver,
   getArchive,
-} = require('../src/services/aiArchiveService');
+} = require('../src/systems/conversation/aiArchiveService');
 
 const BOT_ID = '999999999999999999';
 const USER_ID = 'egress-flow-user';

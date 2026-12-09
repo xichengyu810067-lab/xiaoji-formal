@@ -24,22 +24,22 @@ const {
   buildChatStyleInstructions,
   normalizeChatStyle,
   resolveUserChatPreference,
-} = require('../../services/chatStyleService');
+} = require('./chatStyleService');
 const {
   buildRomanceInstructions,
   normalizeRomanceEnabled,
   resolveUserRomancePreference,
-} = require('../../services/romanceModeService');
+} = require('./romanceModeService');
 const {
   getConversationKey,
   getRecentConversationTurns,
-} = require('../../services/conversationHistoryService');
+} = require('./conversationHistoryService');
 const {
   LocalProviderGuardError,
   isLocalProviderGuardError,
   providerCallGuard,
 } = require('./providerGuard');
-const { QUOTA_EXHAUSTED_MESSAGE, tryConsumeGuildQuota } = require('../../services/quotaService');
+const { QUOTA_EXHAUSTED_MESSAGE, tryConsumeGuildQuota } = require('./quotaService');
 const { observe } = require('../../platform/testControlObservation');
 const { createFixedCodeLog } = require('./fixedCodeLog');
 const { PREFERENCE_CATEGORIES } = require('./preferenceMemory');

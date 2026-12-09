@@ -21,11 +21,11 @@ const {
   renderChatStyleFallback,
   renderChatStyleInformationalReply,
   resolveUserChatPreference,
-} = require('../../services/chatStyleService');
+} = require('./chatStyleService');
 const {
   renderRomanceFallback,
   resolveUserRomancePreference,
-} = require('../../services/romanceModeService');
+} = require('./romanceModeService');
 const {
   checkCooldown,
   endConversation,
@@ -68,8 +68,8 @@ const {
   verifyConversationDecisionContext,
 } = require('./disclosurePolicy');
 const { ARCHIVE_UNAVAILABLE_REPLY, archiveInteraction, confirmArchiveInteraction,
-  markArchivePartialDelivery, preflightArchive } = require('../../services/aiArchiveService');
-const { getRecentConversationTurns, rememberConversationTurn } = require('../../services/conversationHistoryService');
+  markArchivePartialDelivery, preflightArchive } = require('./aiArchiveService');
+const { getRecentConversationTurns, rememberConversationTurn } = require('./conversationHistoryService');
 const { captureProofFor, isCurrentPublicChannel } = require('./publicVisibility');
 const logger = require('../../utils/logger');
 const { isEgressRateLimitError } = require('../../platform/egressLimiter');
