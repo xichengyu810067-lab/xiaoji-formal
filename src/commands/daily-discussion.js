@@ -5,7 +5,7 @@ const {
   getDailyDiscussionEvent,
   processDailyDiscussionTick,
 } = require('../systems/community/daily/dailyDiscussionService');
-const { getGuildFeatureSetting, setGuildFeatureSetting } = require('../services/featurePlatformService');
+const { getGuildFeatureSetting, setGuildFeatureSetting } = require('../systems/community/featurePlatformService');
 const { formatDailyEventStatus } = require('../utils/dailyEventStatus');
 const { getTaipeiDateKey } = require('../utils/taipeiClock');
 const { ensureModerationAccess, handleCommandError, replyEphemeral } = require('../utils/moderation');

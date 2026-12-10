@@ -25,7 +25,7 @@ const attack = require('./support/attackSession');
 const session = attack.createAttackSession({ prefix: 'xiaoji-attack-storm-', liveEgress: true });
 
 const coinService = require('../src/systems/economy/coinService');
-const { setGuildFeatureSetting } = require('../src/services/featurePlatformService');
+const { setGuildFeatureSetting } = require('../src/systems/community/featurePlatformService');
 const { corpusVersion } = require('../src/systems/community/daily/dailyRiddleCorpus');
 const { registerEvents } = require('../src/handlers/registerEvents');
 const { withCoinDatabase } = require('../src/systems/economy/storage/coinDatabase');

@@ -29,7 +29,7 @@ const {
   enqueueFeatureOutboxWithApi,
   expireFeatureOutbox,
   retryFeatureOutbox,
-} = require('../src/services/featurePlatformService');
+} = require('../src/systems/community/featurePlatformService');
 const { configurePublicEffectAdapter } = require('../src/platform/publicEffectAdapter');
 const {
   closeFence,

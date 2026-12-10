@@ -1,6 +1,6 @@
 const { ChannelType, PermissionFlagsBits, SlashCommandBuilder } = require('discord.js');
 const { FEATURE_KEY, selectReleaseChannel } = require('../systems/community/releaseAnnouncementService');
-const { getGuildFeatureSetting, setGuildFeatureSetting } = require('../services/featurePlatformService');
+const { getGuildFeatureSetting, setGuildFeatureSetting } = require('../systems/community/featurePlatformService');
 const { ensureModerationAccess, handleCommandError, replyEphemeral } = require('../utils/moderation');
 
 const REQUIRED_BOT_PERMISSIONS = [

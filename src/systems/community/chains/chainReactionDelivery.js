@@ -11,7 +11,7 @@ const {
   markFeatureOutboxDelivered,
   markFeatureOutboxDeliveredByDedupe,
   retryFeatureOutbox,
-} = require('../../../services/featurePlatformService');
+} = require('../featurePlatformService');
 const { getHostOperationContext } = require('../../../platform/hostOperationContext');
 const {
   getPublicEffectRuntime,

@@ -2,7 +2,8 @@ const { createHash, randomUUID } = require('node:crypto');
 const { EmbedBuilder } = require('discord.js');
 const { withCoinDatabase, withCoinTransaction } = require('../../economy/storage/coinDatabase');
 const { ensureGuildEconomyRowWithApi, readGuildEconomyEnabledWithApi } = require('../../economy/coinService');
-const { getGuildFeatureSetting, grantRewardOnce, setFeatureHealth } = require('../../../services/featurePlatformService');
+const { getGuildFeatureSetting, setFeatureHealth } = require('../featurePlatformService');
+const { grantRewardOnce } = require('../../rewards/rewardLedger');
 const { corpusVersion, selectRiddleForDate } = require('./dailyRiddleCorpus');
 const { getDailyContentGenerator } = require('./dailyContentGenerator');
 const {

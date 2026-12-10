@@ -17,7 +17,7 @@ const {
   getGuildFeatureSettingRowWithApi,
   listEnabledFeatureChannelsWithApi,
   upsertGuildFeatureSettingWithApi,
-} = require('../src/services/featurePlatformService');
+} = require('../src/systems/community/featurePlatformService');
 const { listEnabledDailyChannels } = require('../src/systems/community/daily/dailyEventKit');
 
 test.before(async () => {

@@ -8,7 +8,7 @@
 const {
   listFeatureUsageSince,
   recordFeatureUsage,
-} = require('../../services/featurePlatformService');
+} = require('./featurePlatformService');
 const { PUBLIC_USAGE_FEATURE_KEY, PUBLIC_USAGE_METRIC_KEY } = require('../status/publicStatusService');
 const { getTaipeiDateKey } = require('../../utils/taipeiClock');
 const logger = require('../../utils/logger');

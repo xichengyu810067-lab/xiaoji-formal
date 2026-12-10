@@ -8,7 +8,7 @@ const {
   listFeatureHealth,
   listFeatureUsageForDate,
   recordFeatureUsage,
-} = require('../../services/featurePlatformService');
+} = require('../community/featurePlatformService');
 
 const PUBLIC_STATUS_SCHEMA_VERSION = 1;
 const PUBLIC_USAGE_FEATURE_KEY = 'public_website';

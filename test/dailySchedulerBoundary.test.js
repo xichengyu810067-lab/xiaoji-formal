@@ -26,7 +26,7 @@ const {
 } = require('../src/systems/economy/storage/coinDatabase');
 const riddleService = require('../src/systems/community/daily/dailyRiddleService');
 const discussionService = require('../src/systems/community/daily/dailyDiscussionService');
-const { setGuildFeatureSetting } = require('../src/services/featurePlatformService');
+const { setGuildFeatureSetting } = require('../src/systems/community/featurePlatformService');
 
 const HOUR = 60 * 60 * 1000;
 // A post within this long after the start of its window is on time (published); later it is published_late.

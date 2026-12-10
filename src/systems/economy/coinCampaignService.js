@@ -1,12 +1,12 @@
 const crypto = require('node:crypto');
 const { withCoinDatabase, withCoinTransaction } = require('./storage/coinDatabase');
-// The reward ledger belongs to featurePlatformService; this module reads and writes the
+// The reward ledger belongs to the rewards system; this module reads and writes the
 // ledger only through its transaction ports.
 const { grantRewardOnceV2WithApi, getRewardReceiptV2, makeRewardKey,
   getRewardReceiptByKeyWithApi, importOwnerCampaignReceiptWithApi, getOwnerCampaignReceiptWithApi,
   getOwnerCampaignReceiptTransactionWithApi, hasOwnerCampaignReceiptWithApi,
   listOwnerCampaignReceiptAmountsWithApi, listLegacyRewardGrantsByUserWithApi,
-} = require('../../services/featurePlatformService');
+} = require('../rewards/rewardLedger');
 const { isBotOwner } = require('../../utils/ownerOnly');
 
 class CoinCampaignError extends Error {

@@ -62,7 +62,7 @@ const {
   claimFeatureOutbox,
   enqueueFeatureOutbox,
   setGuildFeatureSetting,
-} = require('../src/services/featurePlatformService');
+} = require('../src/systems/community/featurePlatformService');
 const {
   buildWorkPenaltyAnnouncementBody,
   proveWorkPenaltySourceWithApi,

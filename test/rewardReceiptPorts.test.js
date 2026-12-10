@@ -10,7 +10,7 @@ const path = require('node:path');
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'xiaoji-reward-ports-'));
 process.env.COIN_DB_PATH = path.join(root, 'never-opened.sqlite');
 
-const ledger = require('../src/services/featurePlatformService');
+const ledger = require('../src/systems/rewards/rewardLedger');
 
 test.after(() => {
   assert.equal(fs.existsSync(process.env.COIN_DB_PATH), false);

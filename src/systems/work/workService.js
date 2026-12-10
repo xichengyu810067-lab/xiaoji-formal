@@ -12,7 +12,7 @@ const {
   insertAdminLog,
 } = require('../economy/coinService');
 const { mutateWalletWithApi } = require('../economy/coinWalletService');
-const { grantRewardOnceV2, getRewardReceiptV2, grantRewardOnceV2WithApi, makeRewardKey } = require('../../services/featurePlatformService');
+const { grantRewardOnceV2, getRewardReceiptV2, grantRewardOnceV2WithApi, makeRewardKey } = require('../rewards/rewardLedger');
 const { getWorkRewardCoordinator } = require('./workRewardPort');
 const { getWorkRoleCoordinator } = require('./workRolePort');
 const {

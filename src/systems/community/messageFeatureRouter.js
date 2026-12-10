@@ -1,4 +1,4 @@
-const { FEATURE_KEYS, getGuildFeatureSetting } = require('../../services/featurePlatformService');
+const { FEATURE_KEYS, getGuildFeatureSetting } = require('./featurePlatformService');
 const { handleWordChainMessage } = require('./chains/wordChainService');
 const { handleNumberChainMessage } = require('./chains/numberChainService');
 const { handleDailyRiddleMessage } = require('./daily/dailyRiddleService');

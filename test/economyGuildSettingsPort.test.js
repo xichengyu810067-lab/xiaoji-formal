@@ -18,7 +18,7 @@ const {
   readGuildEconomyEnabledWithApi,
   setGuildEconomyEnabled,
 } = require('../src/systems/economy/coinService');
-const { grantRewardOnce, grantRewardOnceV2 } = require('../src/services/featurePlatformService');
+const { grantRewardOnce, grantRewardOnceV2 } = require('../src/systems/rewards/rewardLedger');
 const {
   claimDailyDiscussionEvent,
   claimDailyDiscussionSettlement,
@@ -225,7 +225,7 @@ test('moving the SQL leaves every coin_guild_settings column and every read resu
 });
 
 // ---------------------------------------------------------------------------------------
-// Call sites: featurePlatformService
+// Call sites: the reward ledger (src/systems/rewards/rewardLedger.js, split out of featurePlatformService)
 // ---------------------------------------------------------------------------------------
 
 test('grantRewardOnce pays nothing for a disabled guild and keeps its settings row as it was', async () => {

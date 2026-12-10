@@ -438,7 +438,7 @@ test('no public code reports health for the solo games on its own', () => {
   };
   walk(root);
   const relative = (file) => path.relative(root, file).split(path.sep).join('/');
-  const store = 'services/featurePlatformService.js';
+  const store = 'systems/community/featurePlatformService.js';
   const writers = files.filter((file) => {
     const name = relative(file);
     if (name === store || name.startsWith('systems/economy/storage/')) return false;

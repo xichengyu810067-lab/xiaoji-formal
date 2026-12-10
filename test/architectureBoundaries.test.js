@@ -250,13 +250,13 @@ test('R4 refuses the economy loading casino, work, games, community or conversat
     'src/systems/community/m.js': STUB,
     'src/systems/conversation/v.js': STUB,
     'src/services/workService.js': STUB,
-    'src/services/featurePlatformService.js': STUB,
+    'src/systems/rewards/rewardLedger.js': STUB,
     'src/services/auditService.js': STUB,
     'src/utils/u.js': STUB,
     'src/systems/economy/own.js': STUB,
     'src/systems/economy/ledger.js': loads('../work/w', '../casino/c', '../games/g', '../community/m', '../conversation/v'),
     // Allowed: its own system, utils, the reward ledger and modules that belong to no listed system.
-    'src/systems/economy/fine.js': loads('./own', '../../utils/u', '../../services/featurePlatformService', '../../services/auditService'),
+    'src/systems/economy/fine.js': loads('./own', '../../utils/u', '../rewards/rewardLedger', '../../services/auditService'),
   });
   assert.deepEqual(found(root, 'R4'), [
     'src/systems/economy/ledger.js -> src/systems/casino/c.js',
@@ -520,7 +520,7 @@ test('R6 refuses a file that names a table another system owns, for every SQL ve
   const root = makeProject(t, {
     'src/systems/economy/storage/coinDatabase.js': SCHEMA,
     // Owners: the feature platform for its own table, work for its own table, the economy for its own.
-    'src/services/featurePlatformService.js': "api.get('SELECT * FROM feature_guild_settings');\n",
+    'src/systems/community/featurePlatformService.js': "api.get('SELECT * FROM feature_guild_settings');\n",
     'src/systems/work/own.js': "api.get('SELECT * FROM coin_jobs');\n",
     'src/systems/economy/own.js': "api.get('SELECT * FROM coin_wallets');\n",
     // Not owners.

@@ -2,7 +2,7 @@
 // feature, kept in daily_events under their own event_kind, post it in the guild's channel with a thread under it,
 // and find their own posts again by the footer when a post was sent but not yet recorded.
 const { withCoinDatabase } = require('../../economy/storage/coinDatabase');
-const { listEnabledFeatureChannelsWithApi } = require('../../../services/featurePlatformService');
+const { listEnabledFeatureChannelsWithApi } = require('../featurePlatformService');
 const logger = require('../../../utils/logger');
 const { runWithBackgroundContext } = require('../../../platform/hostOperationContext');
 

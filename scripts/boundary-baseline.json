@@ -7,7 +7,6 @@
     { "id": "R6-001", "rule": "R6", "file": "src/systems/casino/casinoFacilityService.js", "target": "coin_global_inventory", "count": 2, "disposition": "unscheduled", "note": "Reads the shop and inventory tables of the economy." },
     { "id": "R6-002", "rule": "R6", "file": "src/systems/casino/casinoFacilityService.js", "target": "coin_global_shop_items", "count": 2, "disposition": "unscheduled", "note": "Reads the shop and inventory tables of the economy." },
     { "id": "R6-003", "rule": "R6", "file": "src/systems/casino/casinoService.js", "target": "casino_ledger", "count": 1, "disposition": "unscheduled", "note": "Reads the casino ledger table of the economy." },
-    { "id": "R6-010", "rule": "R6", "file": "src/systems/safety/chainReactionFence.js", "target": "feature_guild_settings", "count": 1, "disposition": "unscheduled", "note": "The reaction fence keeps its data in the feature settings row." },
-    { "id": "R9-023", "rule": "R9", "file": "src/services/featurePlatformService.js", "target": "src/services", "count": 1, "disposition": "unscheduled" }
+    { "id": "R6-010", "rule": "R6", "file": "src/systems/safety/chainReactionFence.js", "target": "feature_guild_settings", "count": 1, "disposition": "unscheduled", "note": "The reaction fence keeps its data in the feature settings row." }
   ]
 }

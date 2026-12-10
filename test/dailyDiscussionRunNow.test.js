@@ -23,7 +23,7 @@ const {
   resetCoinDatabaseForTests,
 } = require('../src/systems/economy/storage/coinDatabase');
 const discussionService = require('../src/systems/community/daily/dailyDiscussionService');
-const { setGuildFeatureSetting } = require('../src/services/featurePlatformService');
+const { setGuildFeatureSetting } = require('../src/systems/community/featurePlatformService');
 const command = require('../src/commands/daily-discussion');
 
 const LOCAL_DATE = '2026-09-30';

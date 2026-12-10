@@ -8,7 +8,7 @@ const rules = require('./rules');
 const judge = require('./judge');
 const { getSparkRelayStore } = require('./store');
 const { getAnthropicClient } = require('../../conversation/provider');
-const { grantRewardOnce } = require('../../../services/featurePlatformService');
+const { grantRewardOnce } = require('../../rewards/rewardLedger');
 const { looksLikeInjectionAttempt, sanitizeUntrustedText } = require('../../conversation/disclosurePolicy');
 const logger = require('../../../utils/logger');
 

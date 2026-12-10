@@ -15,7 +15,7 @@ const test = require('node:test');
 const { fileURLToPath } = require('node:url');
 
 const { withCoinDatabase, withCoinTransaction } = require('../src/systems/economy/storage/coinDatabase');
-const { enqueueFeatureOutboxWithApi } = require('../src/services/featurePlatformService');
+const { enqueueFeatureOutboxWithApi } = require('../src/systems/community/featurePlatformService');
 const { buildReactionOutboxPayload } = require('../src/systems/community/chains/chainReactionDelivery');
 const {
   acceptWordChainMessage,
