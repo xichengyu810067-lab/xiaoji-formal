@@ -21,7 +21,7 @@ const {
   markFeatureOutboxDelivered,
   markFeatureOutboxDeliveredByDedupe,
   setFeatureHealth,
-} = require('../src/services/featurePlatformService');
+} = require('../src/systems/community/featurePlatformService');
 
 const GUILD = '900000000000000001';
 const WORKER = 'worker-1';

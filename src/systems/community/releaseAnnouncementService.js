@@ -14,7 +14,7 @@ const {
   getGuildFeatureSetting,
   recordFeatureUsage,
   setFeatureHealth,
-} = require('../../services/featurePlatformService');
+} = require('./featurePlatformService');
 
 const FEATURE_KEY = 'release_announcements';
 const DEFAULT_REPOSITORY = OFFICIAL_RELEASE_REPOSITORY;

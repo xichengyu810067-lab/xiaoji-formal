@@ -148,7 +148,7 @@ test('the code that records transactions and rate changes writes no fixed Englis
   const files = [
     ['src', 'systems', 'economy', 'bankService.js'],
     ['src', 'systems', 'economy', 'luxuryService.js'],
-    ['src', 'services', 'featurePlatformService.js'],
+    ['src', 'systems', 'rewards', 'rewardLedger.js'],
   ];
   const english = /bank deposit|bank withdraw|fixed deposit (?:created|principal|interest|cancellation)|day fixed deposit|bank interest \(|event expired|default rate|initial price|feature reward/u;
   for (const parts of files) {

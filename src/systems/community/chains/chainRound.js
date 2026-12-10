@@ -9,7 +9,7 @@ const {
   enqueueFeatureOutboxWithApi,
   getGuildFeatureSettingRowWithApi,
   upsertGuildFeatureSettingWithApi,
-} = require('../../../services/featurePlatformService');
+} = require('../featurePlatformService');
 const { REACTION_EVENT_TYPE, buildReactionOutboxPayload, dispatchImmediateChainReaction } = require('./chainReactionDelivery');
 const {
   RESERVED_KEY,

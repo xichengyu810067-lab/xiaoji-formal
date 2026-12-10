@@ -26,7 +26,7 @@ const casinoService = require('../src/systems/casino/casinoService');
 const casinoFacility = require('../src/systems/casino/casinoFacilityService');
 const workService = require('../src/systems/work/workService');
 const venueService = require('../src/systems/casino/venueService');
-const featurePlatform = require('../src/services/featurePlatformService');
+const rewardLedger = require('../src/systems/rewards/rewardLedger');
 const { createRuntimeRewardCoordinator } = require('../src/coordinators/rewardRuntime');
 const { configureWorkRewardCoordinator } = require('../src/systems/work/workRewardPort');
 
@@ -443,8 +443,8 @@ test('a reward is granted once per key; another amount, recipient or operation i
   assert.equal((await harness.readWallet(USER)).balance, 50);
   assert.equal((await harness.readWallet(OTHER_USER)).balance, 50);
 
-  const legacy = await featurePlatform.grantRewardOnce(GUILD, USER, 'game', 'attack-legacy-source', 'win', 10);
-  const legacyBurst = await Promise.all(Array.from({ length: 4 }, () => featurePlatform.grantRewardOnce(
+  const legacy = await rewardLedger.grantRewardOnce(GUILD, USER, 'game', 'attack-legacy-source', 'win', 10);
+  const legacyBurst = await Promise.all(Array.from({ length: 4 }, () => rewardLedger.grantRewardOnce(
     GUILD, USER, 'game', 'attack-legacy-source', 'win', 10
   )));
   assert.equal(legacy.alreadyGranted, false);

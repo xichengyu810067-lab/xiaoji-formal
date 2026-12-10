@@ -22,7 +22,7 @@ const {
   proveWorkPenaltySourceWithApi,
 } = require('../src/systems/safety/workPenaltySource');
 const { dispatchImmediateChainReaction } = require('../src/systems/community/chains/chainReactionDelivery');
-const { setGuildFeatureSetting } = require('../src/services/featurePlatformService');
+const { setGuildFeatureSetting } = require('../src/systems/community/featurePlatformService');
 const { startWordChain, acceptWordChainMessage, stopWordChain } = require('../src/systems/community/chains/wordChainService');
 const { startNumberChain, acceptNumberChainMessage, processNumberChainReactionOutbox, stopNumberChain, MAX_TARGET } = require('../src/systems/community/chains/numberChainService');
 

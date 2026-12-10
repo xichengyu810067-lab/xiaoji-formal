@@ -202,6 +202,8 @@ const CITED_PATTERN = new RegExp(`(${Object.keys(CITED).join('|')})（目前 (\\
 const PATH_ROOTS = Object.freeze(['src/', 'scripts/', 'test/', 'docs/', 'website/', 'assets/', 'cloudflare/', 'public-export/', '.github/']);
 // Written in the guide, but only present where the bot has run.
 const RUNTIME_ONLY_PATHS = new Set(['src/data/']);
+// Written in the guide, but gone: src/services was emptied in 1.3.7 and the rules still name it (R3, R5, R9).
+const RETIRED_PATHS = new Set(['src/services', 'src/services/']);
 
 function rowCells(line) {
   return line.split('|').slice(1, -1).map((cell) => cell.trim());
@@ -218,7 +220,7 @@ function checkDocument(root = PROJECT_ROOT) {
     const token = match[1];
     if (seen.has(token) || !PATH_ROOTS.some((prefix) => token.startsWith(prefix))) continue;
     seen.add(token);
-    if (/[<>*{}()\s]/u.test(token) || RUNTIME_ONLY_PATHS.has(token)) continue;
+    if (/[<>*{}()\s]/u.test(token) || RUNTIME_ONLY_PATHS.has(token) || RETIRED_PATHS.has(token)) continue;
     if (!fs.existsSync(path.join(root, token))) problems.push(`the path ${token} does not exist`);
   }
   // File names written without their directory.

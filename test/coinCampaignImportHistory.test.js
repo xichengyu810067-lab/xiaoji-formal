@@ -30,7 +30,7 @@ const {
 } = require('../src/systems/economy/storage/coinDatabase');
 const { setGuildEconomyEnabled } = require('../src/systems/economy/coinService');
 const { getWalletPlayerWithApi, mutateWalletWithApi, setDebtWithApi } = require('../src/systems/economy/coinWalletService');
-const { grantRewardOnce } = require('../src/services/featurePlatformService');
+const { grantRewardOnce } = require('../src/systems/rewards/rewardLedger');
 
 test.before(async () => {
   await initializeNewCoinDatabase({ expectedPath: process.env.COIN_DB_PATH });

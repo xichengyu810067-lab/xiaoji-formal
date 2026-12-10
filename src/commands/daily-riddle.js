@@ -1,7 +1,7 @@
 const { ChannelType, PermissionFlagsBits, SlashCommandBuilder } = require('discord.js');
 const { corpusVersion } = require('../systems/community/daily/dailyRiddleCorpus');
 const { FEATURE_KEY, getDailyRiddleEvent } = require('../systems/community/daily/dailyRiddleService');
-const { getGuildFeatureSetting, setGuildFeatureSetting } = require('../services/featurePlatformService');
+const { getGuildFeatureSetting, setGuildFeatureSetting } = require('../systems/community/featurePlatformService');
 const { formatDailyEventStatus } = require('../utils/dailyEventStatus');
 const { getTaipeiDateKey } = require('../utils/taipeiClock');
 const { ensureModerationAccess, handleCommandError, replyEphemeral } = require('../utils/moderation');

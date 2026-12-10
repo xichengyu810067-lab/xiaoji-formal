@@ -13,7 +13,7 @@ const root = fs.mkdtempSync(path.join(os.tmpdir(), 'xiaoji-feature-stats-'));
 process.env.COIN_DB_PATH = path.join(root, 'synthetic.sqlite');
 
 const { initializeNewCoinDatabase, resetCoinDatabaseForTests } = require('../src/systems/economy/storage/coinDatabase');
-const { listFeatureUsageSince, recordFeatureUsage } = require('../src/services/featurePlatformService');
+const { listFeatureUsageSince, recordFeatureUsage } = require('../src/systems/community/featurePlatformService');
 const { recordPublicInteraction } = require('../src/systems/status/publicStatusService');
 const {
   buildFeatureStats,

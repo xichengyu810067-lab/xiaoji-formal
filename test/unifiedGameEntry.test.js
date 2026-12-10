@@ -70,7 +70,7 @@ const {
   withCoinDatabase,
   withCoinTransaction,
 } = require('../src/systems/economy/storage/coinDatabase');
-const { setGuildFeatureSetting } = require('../src/services/featurePlatformService');
+const { setGuildFeatureSetting } = require('../src/systems/community/featurePlatformService');
 const { openOrGetDailyRiddle } = require('../src/systems/community/daily/dailyRiddleService');
 const logger = require('../src/utils/logger');
 

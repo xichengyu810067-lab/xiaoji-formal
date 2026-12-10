@@ -4,7 +4,7 @@
 // The rules keep the dependency direction between the bot's layers one-way and give every database
 // table one owner. Layers, from the top: entry (commands, events, handlers, index.js, loadCommands.js,
 // deploy-commands.js) -> coordinators -> systems -> storage engines -> platform and utils.
-// src/services holds modules that have not moved into a system yet and is frozen.
+// src/services held modules from before the systems; every one has moved (1.3.7) and the directory stays frozen.
 //
 // Violations that already existed when the checks were introduced are listed in
 // scripts/boundary-baseline.json. The file is a ratchet:
@@ -105,8 +105,6 @@ const SYSTEMS = Object.freeze({
     directories: ['src/systems/games'],
     files: [],
   },
-  // featurePlatformService is not part of community: it also holds the reward ledger, which the economy
-  // calls, so it is listed as rewardLedger until the ledger moves into a module of its own.
   community: {
     directories: ['src/systems/community'],
     files: [],
@@ -123,9 +121,11 @@ const SYSTEMS = Object.freeze({
     directories: ['src/systems/farm'],
     files: [],
   },
+  // The reward ledger, split out of featurePlatformService (1.3.7). It is a system of its own because the economy
+  // calls it, and the economy must not load community code (R4).
   rewardLedger: {
-    directories: [],
-    files: ['src/services/featurePlatformService.js'],
+    directories: ['src/systems/rewards'],
+    files: [],
   },
 });
 
@@ -193,7 +193,7 @@ const TABLE_FAMILIES = Object.freeze([
   {
     name: 'feature platform',
     tables: /^feature_.+$/u,
-    owners: ['src/services/featurePlatformService.js'],
+    owners: ['src/systems/community/featurePlatformService.js'],
   },
   {
     name: 'daily events',

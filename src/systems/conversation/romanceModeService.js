@@ -1,6 +1,6 @@
 const logger = require('../../utils/logger');
 const { withCoinDatabase, withCoinTransaction } = require('../economy/storage/coinDatabase');
-const { setFeatureHealth } = require('../../services/featurePlatformService');
+const { setFeatureHealth } = require('../community/featurePlatformService');
 const { normalizeChatStyle } = require('./chatStyleService');
 
 const FEATURE_KEY = 'romance_mode';

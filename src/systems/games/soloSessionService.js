@@ -86,7 +86,7 @@ function defaultReadGuildEconomyEnabledWithApi(api, guildId) {
 // its own receipt through the ledger's transaction port. The require stays lazy for the
 // same reason as above.
 function readRewardReceiptDebtSplitWithApi(api, rewardKey) {
-  return require('../../services/featurePlatformService').getRewardReceiptDebtSplitByKeyWithApi(api, rewardKey);
+  return require('../rewards/rewardLedger').getRewardReceiptDebtSplitByKeyWithApi(api, rewardKey);
 }
 
 function createSoloSessionService({ withTransaction, withDatabase, grantRewardOnceV2WithApi,

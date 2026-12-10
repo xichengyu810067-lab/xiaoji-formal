@@ -23,7 +23,7 @@ const luxuryService = require('../src/systems/economy/luxuryService');
 const casinoService = require('../src/systems/casino/casinoService');
 const casinoFacility = require('../src/systems/casino/casinoFacilityService');
 const workService = require('../src/systems/work/workService');
-const featurePlatform = require('../src/services/featurePlatformService');
+const rewardLedger = require('../src/systems/rewards/rewardLedger');
 const campaignService = require('../src/systems/economy/coinCampaignService');
 
 const GUILD = '810000000000000001';
@@ -215,7 +215,7 @@ const ENTRIES = [
   },
   {
     id: 'reward grant amount',
-    run: (value) => featurePlatform.grantRewardOnceV2({
+    run: (value) => rewardLedger.grantRewardOnceV2({
       kind: 'game',
       canonicalSourceId: `attack-source-${nextNumber()}`,
       rewardKind: 'win',
@@ -344,7 +344,7 @@ test('a wallet next to the safe-integer limit refuses a credit that would cross 
   }), { code: 'WALLET_VALUE_OUT_OF_RANGE' });
   await assert.rejects(coin.dailyCheckin(GUILD, USER, new Date('2026-03-02T01:00:00.000Z')),
     { code: 'WALLET_VALUE_OUT_OF_RANGE' });
-  await assert.rejects(featurePlatform.grantRewardOnceV2({
+  await assert.rejects(rewardLedger.grantRewardOnceV2({
     kind: 'game', canonicalSourceId: 'crossing', rewardKind: 'win', userId: USER, sourceGuildId: GUILD, amount: 10,
   }), (error) => typeof error.code === 'string');
   assert.deepEqual(harness.changedTables(before, await harness.snapshotAllTables()), [],

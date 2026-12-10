@@ -30,7 +30,7 @@ const {
 } = require('../src/systems/economy/storage/coinDatabase');
 const { setGuildEconomyEnabled } = require('../src/systems/economy/coinService');
 const { getWalletPlayerWithApi, setDebtWithApi } = require('../src/systems/economy/coinWalletService');
-const { grantRewardOnceV2WithApi } = require('../src/services/featurePlatformService');
+const { grantRewardOnceV2WithApi } = require('../src/systems/rewards/rewardLedger');
 const { installEgressGuard } = require('../src/platform/egressGuard');
 const { createEgressLimiter } = require('../src/platform/egressLimiter');
 const { createSyntheticRest } = require('./fixtures/syntheticRest');
