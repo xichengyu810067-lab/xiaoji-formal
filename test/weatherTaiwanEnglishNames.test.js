@@ -19,7 +19,7 @@ require('../src/platform/retainedDataSource').configureRetainedDataSourceRoot(ro
 const configFile = path.join(root, 'src', 'data', 'guildConfig.json');
 
 const weatherCommand = require('../src/commands/weather');
-const { getWeather } = require('../src/services/weatherService');
+const { getWeather } = require('../src/systems/weather/weatherService');
 const { resolveTaiwanEnglishName } = require('../src/utils/weatherNLP');
 const { getWeatherMentionReply } = require('../src/coordinators/conversationCoordinator');
 const { officialWeekLocation } = require('./fixtures/cwaForecastFixtures');

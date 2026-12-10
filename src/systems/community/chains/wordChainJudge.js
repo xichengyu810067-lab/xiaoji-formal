@@ -13,7 +13,7 @@
 // the move is refused as before ("not in the dictionary"). Only the word itself is sent; nothing about the player.
 
 const { getAnthropicClient, getAnthropicModel, recordClaudeOutcome } = require('../../conversation/provider');
-const { tryConsumeGuildQuota } = require('../../../services/quotaService');
+const { tryConsumeGuildQuota } = require('../../conversation/quotaService');
 const logger = require('../../../utils/logger');
 
 const JUDGE_TIMEOUT_MS = 10_000;

@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { publication } = require('../website/policyPublication');
-const { ARCHIVE_POLICY_VERSION } = require('../src/services/aiArchiveService');
+const { ARCHIVE_POLICY_VERSION } = require('../src/systems/conversation/aiArchiveService');
 
 const root = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');

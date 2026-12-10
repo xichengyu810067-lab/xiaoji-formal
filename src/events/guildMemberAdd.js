@@ -1,5 +1,5 @@
 const { Events } = require('discord.js');
-const { handleGuildMemberWelcome } = require('../services/welcomeService');
+const { handleGuildMemberWelcome } = require('../systems/community/welcomeService');
 const logger = require('../utils/logger');
 const { getClientExtensionHost } = require('../extensions/extensionHost');
 const { authorizeEvent } = require('../platform/testControlIngress');

@@ -349,7 +349,7 @@ node --test test/commandDocs.test.js test/statusData.test.js test/policyPublicat
 **資料**
 
 - 只用公開概況 API（`/api/public/overview`）的 `guilds`：`adoptedCount`（目前的伺服器數）與 `joinedByDay`（`[{ date: 'YYYY-MM-DD', count }]`，日期是台北日曆日，由小到大、不重複；只有日期與數量，沒有名稱、ID、成員數）。
-- 來源是小吉讀到的各伺服器加入時間（`guild.joinedTimestamp`），由 `src/services/publicStatusService.js` 依台北日期分組；任何一個伺服器沒有加入時間，整份 `joinedByDay` 送 `null`，不猜。沒有另外建每日歷史資料表。
+- 來源是小吉讀到的各伺服器加入時間（`guild.joinedTimestamp`），由 `src/systems/status/publicStatusService.js` 依台北日期分組；任何一個伺服器沒有加入時間，整份 `joinedByDay` 送 `null`，不猜。沒有另外建每日歷史資料表。
 - 狀態 Worker（`cloudflare/status-worker/src/index.mjs`）驗證：每天一筆、日期是真的日曆日且不晚於快照那天、數量是正整數、最多 1000 天、**各日數量加總必須等於 `adoptedCount`**；不合就把 `joinedByDay` 當 `null`（快照本身照常收下，狀態不會因為圖的欄位出問題而過期）。沒有這個欄位的舊版小吉照樣被接受（`joinedByDay` 為 `null`）。快照過期時 `adoptedCount` 與 `joinedByDay` 一起變 `null`。
 - **部署順序：先 Worker、再小吉**。舊的 Worker 不認得 `joinedByDay`，會整份拒收新小吉送的快照。
 - 官網自己再驗證一次同樣的規則；對不上就不畫圖。

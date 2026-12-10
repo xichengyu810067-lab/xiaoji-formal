@@ -1,6 +1,6 @@
-const logger = require('../utils/logger');
-const { configureArchivePathResolver, getArchivePath, openArchive } = require('../systems/conversation/aiArchive');
-const { SAFETY_EVENT_CODES, emitSafetyEvent } = require('../platform/safetyEventCatalog');
+const logger = require('../../utils/logger');
+const { configureArchivePathResolver, getArchivePath, openArchive } = require('./aiArchive');
+const { SAFETY_EVENT_CODES, emitSafetyEvent } = require('../../platform/safetyEventCatalog');
 const {
   getConversationDecisionPayload,
   getMessageDecisionContext,
@@ -8,7 +8,7 @@ const {
   sanitizeUntrustedText,
   verifyConversationDecisionContext,
   verifyPublicProjectionDecisionContext,
-} = require('../systems/conversation/disclosurePolicy');
+} = require('./disclosurePolicy');
 
 const ARCHIVE_UNAVAILABLE_REPLY = '小吉目前無法安全保存這次對話，請稍後再試。';
 // Must equal `version` in website/policyPublication.js; the host .env must carry the same

@@ -50,7 +50,7 @@ const {
   reminderOperationId,
   validateCreatedDm,
 } = require('../src/systems/safety/workReminderSource');
-const { AuditStatus } = require('../src/services/auditService');
+const { AuditStatus } = require('../src/systems/admission/auditService');
 
 const BOT_ID = '10000000000000001';
 const GUILD_ID = '10000000000000002';

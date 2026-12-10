@@ -35,8 +35,8 @@ const { handleMentionMessage } = require('../src/systems/conversation/chatFlow')
 const { providerCallGuard } = require('../src/systems/conversation/providerGuard');
 const { clearMemoryForTests } = require('../src/systems/conversation/projection');
 const { clearConversationStateForTests } = require('../src/systems/conversation/conversationMode');
-const { resetConversationHistoryForTests } = require('../src/services/conversationHistoryService');
-const { closeArchiveForTests } = require('../src/services/aiArchiveService');
+const { resetConversationHistoryForTests } = require('../src/systems/conversation/conversationHistoryService');
+const { closeArchiveForTests } = require('../src/systems/conversation/aiArchiveService');
 
 const MINUTE = 60_000;
 const GUILD = '900000000000000001';

@@ -14,7 +14,7 @@ async function withMessageCreateFakes(state, callback) {
     }],
     ['../src/systems/community/messageFeatureRouter', { routeMessageFeatures: async () => ({ handled: false }) }],
     ['../src/systems/conversation/projection', { recordPublicMessage() {} }],
-    ['../src/services/publicStatusService', { recordPublicInteraction: async () => {} }],
+    ['../src/systems/status/publicStatusService', { recordPublicInteraction: async () => {} }],
     ['../src/utils/logger', { error() {} }],
     ['../src/extensions/extensionHost', { getClientExtensionHost: () => ({ runHook: async () => [] }) }],
     ['../src/systems/conversation/publicVisibility', { captureIngressVisibility() {} }],

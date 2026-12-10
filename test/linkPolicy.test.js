@@ -12,7 +12,7 @@ const { domainToASCII, domainToUnicode } = require('node:url');
 const linkPolicy = require('../src/platform/linkPolicy');
 const { approvedUrl, sanitizeUserFacingOutput } = require('../src/systems/conversation/userFacingOutputPolicy');
 const { getApprovedPublicRelease } = require('../src/systems/conversation/publicFacts');
-const { buildReleaseMessage } = require('../src/services/releaseAnnouncementService');
+const { buildReleaseMessage } = require('../src/systems/community/releaseAnnouncementService');
 const { LINK_CASES } = require('./fixtures/linkApprovalCorpus');
 const {
   ADDRESSES: PARSER_ADDRESSES,

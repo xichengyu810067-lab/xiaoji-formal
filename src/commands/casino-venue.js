@@ -14,7 +14,7 @@ const {
   reassignVenueWaiter,
   serveVenueOrder,
   splitSteps,
-} = require('../services/venueService');
+} = require('../systems/casino/venueService');
 const { CoinServiceError } = require('../systems/economy/coinService');
 const { formatChips, replyCoinError } = require('../systems/economy/coinPresentation');
 const { ensureModerationAccess } = require('../utils/moderation');

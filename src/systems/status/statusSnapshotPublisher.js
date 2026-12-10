@@ -1,8 +1,8 @@
 const { createHmac } = require('node:crypto');
 const { buildPublicStatusSnapshot } = require('./publicStatusService');
-const { runWithBackgroundContext } = require('../platform/hostOperationContext');
-const { getEnv } = require('../utils/env');
-const logger = require('../utils/logger');
+const { runWithBackgroundContext } = require('../../platform/hostOperationContext');
+const { getEnv } = require('../../utils/env');
+const logger = require('../../utils/logger');
 
 const PUBLISH_INTERVAL_MS = 60_000;
 const PUBLISH_TIMEOUT_MS = 5_000;

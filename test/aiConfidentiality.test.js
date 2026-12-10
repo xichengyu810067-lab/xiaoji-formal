@@ -53,7 +53,7 @@ const {
   getRecentConversationTurns,
   rememberConversationTurn,
   resetConversationHistoryForTests,
-} = require('../src/services/conversationHistoryService');
+} = require('../src/systems/conversation/conversationHistoryService');
 const { createJudgeProvider } = require('../src/systems/games/board/turtleSoup/providerAdapter');
 const { resolveMemberFacts } = require('../src/systems/conversation/memberFacts');
 const { captureIngressVisibility } = require('../src/systems/conversation/publicVisibility');
@@ -67,7 +67,7 @@ const {
   configureArchivePathResolver,
   confirmArchiveInteraction,
   getArchive,
-} = require('../src/services/aiArchiveService');
+} = require('../src/systems/conversation/aiArchiveService');
 
 const TOKEN_CANARY = 'sk-synthetic_fixture_value_1234567890';
 const WEATHER_KEY_FIXTURE = 'synthetic_weather_key_value_12345';

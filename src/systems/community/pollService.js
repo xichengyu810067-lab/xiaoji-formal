@@ -7,10 +7,10 @@ const {
   ButtonStyle,
   EmbedBuilder,
 } = require('discord.js');
-const logger = require('../utils/logger');
+const logger = require('../../utils/logger');
 
-const { runWithBackgroundContext } = require('../platform/hostOperationContext');
-const { retainedDataFile } = require('../platform/retainedDataSource');
+const { runWithBackgroundContext } = require('../../platform/hostOperationContext');
+const { retainedDataFile } = require('../../platform/retainedDataSource');
 const pollsPath = retainedDataFile('polls.json');
 const pollTimers = new Map();
 

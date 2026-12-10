@@ -55,8 +55,8 @@ const {
   recordPublicMessage,
 } = require('../src/systems/conversation/projection');
 const { captureIngressVisibility } = require('../src/systems/conversation/publicVisibility');
-const { CHAT_STYLES, CHAT_STYLE_NAMES, renderChatStyleFallback } = require('../src/services/chatStyleService');
-const { renderRomanceFallback } = require('../src/services/romanceModeService');
+const { CHAT_STYLES, CHAT_STYLE_NAMES, renderChatStyleFallback } = require('../src/systems/conversation/chatStyleService');
+const { renderRomanceFallback } = require('../src/systems/conversation/romanceModeService');
 const {
   DEFAULT_MAX_MESSAGE_LENGTH,
   clearConversationStateForTests,
@@ -66,14 +66,14 @@ const {
 const {
   getRecentConversationTurns,
   resetConversationHistoryForTests,
-} = require('../src/services/conversationHistoryService');
+} = require('../src/systems/conversation/conversationHistoryService');
 const {
   ARCHIVE_POLICY_VERSION,
   ARCHIVE_UNAVAILABLE_REPLY,
   closeArchiveForTests,
   configureArchivePathResolver,
   getArchive,
-} = require('../src/services/aiArchiveService');
+} = require('../src/systems/conversation/aiArchiveService');
 
 const BOT_ID = '999999999999999999';
 const PRIVATE_PROMPT_CANARY = 'SYNTHETIC_PRIVATE_PROMPT_LINE_FOR_LEAK_TEST_ONLY';

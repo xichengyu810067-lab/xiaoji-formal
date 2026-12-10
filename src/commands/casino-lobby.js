@@ -5,7 +5,7 @@ const {
   bookLodging,
   getCasinoLobby,
   listLodging,
-} = require('../services/casinoFacilityService');
+} = require('../systems/casino/casinoFacilityService');
 const { formatChips, replyCoinError } = require('../systems/economy/coinPresentation');
 
 const roomChoices = Object.values(RoomTypes).map((room) => ({

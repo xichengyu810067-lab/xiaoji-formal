@@ -22,7 +22,7 @@ const { WelcomeSideEffectRuntime } = require('../src/systems/safety/welcomeSideE
 const { initializePublicPurposeLedger, openPublicPurposeLedger } = require('../src/systems/safety/sideEffectLedger');
 const { claimExtensionContextRunner } = require('../src/platform/extensionContext');
 const { captureDiscordEventContext, runWithHostOperationContext } = require('../src/platform/hostOperationContext');
-const { createWelcomeChannelLookup, handleGuildMemberWelcome } = require('../src/services/welcomeService');
+const { createWelcomeChannelLookup, handleGuildMemberWelcome } = require('../src/systems/community/welcomeService');
 const { createWelcomedMembers, setWelcomedMembersForTests } = require('../src/systems/community/welcomedMembers');
 
 const BOT_ID = '10000000000000001';
@@ -298,7 +298,7 @@ async function withMessageCreateFakes(state, callback) {
     }],
     ['../src/systems/community/messageFeatureRouter', { routeMessageFeatures: async () => ({ handled: false }) }],
     ['../src/systems/conversation/projection', { recordPublicMessage: () => {} }],
-    ['../src/services/publicStatusService', { recordPublicInteraction: async () => {} }],
+    ['../src/systems/status/publicStatusService', { recordPublicInteraction: async () => {} }],
     ['../src/extensions/extensionHost', { getClientExtensionHost: () => ({ runHook: async () => [] }) }],
     ['../src/systems/conversation/publicVisibility', { captureIngressVisibility: () => {} }],
   ];
@@ -364,7 +364,7 @@ test('300 different members joining through the event are welcomed once each wit
   const answers = [];
   const channelLookup = createWelcomeChannelLookup({ now: () => 0 });
   const stubs = [
-    ['../src/services/welcomeService', {
+    ['../src/systems/community/welcomeService', {
       handleGuildMemberWelcome: async (member) => {
         const accepted = await handleGuildMemberWelcome(member,
           { config: { welcomeChannelId: CHANNEL_ID }, runtime: welcome.runtime, channelLookup });

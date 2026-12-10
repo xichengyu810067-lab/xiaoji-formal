@@ -19,7 +19,7 @@ const {
   resetCommandHealthForTests,
 } = require('../src/platform/commandHealth');
 const { COMMAND_DEPENDENCIES, listPublicCommands } = require('../src/platform/publicCommandStatus');
-const { PUBLIC_FEATURES, buildPublicStatusSnapshot } = require('../src/services/publicStatusService');
+const { PUBLIC_FEATURES, buildPublicStatusSnapshot } = require('../src/systems/status/publicStatusService');
 const { createMarketData } = require('../src/systems/stocks/marketData');
 const { describeHealthCheck, describeReason, indexStatusPayload, matchesStatusFilter } = require('../src/platform/catalogs/statusData');
 const { TARGET, render } = require('../scripts/build-status-worker-commands');

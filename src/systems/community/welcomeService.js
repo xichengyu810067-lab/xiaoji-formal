@@ -1,9 +1,9 @@
 const { ChannelType, PermissionFlagsBits, Routes } = require('discord.js');
-const { getHostOperationContext } = require('../platform/hostOperationContext');
-const { getGuildConfig, setGuildWelcomeChannel, setGuildWelcomeSettings } = require('../utils/guildConfig');
-const { isAllowedWelcomeContent, renderWelcomeContent } = require('../platform/welcomeMessage');
-const { resolveBotMember } = require('../utils/botMember');
-const logger = require('../utils/logger');
+const { getHostOperationContext } = require('../../platform/hostOperationContext');
+const { getGuildConfig, setGuildWelcomeChannel, setGuildWelcomeSettings } = require('../../utils/guildConfig');
+const { isAllowedWelcomeContent, renderWelcomeContent } = require('../../platform/welcomeMessage');
+const { resolveBotMember } = require('../../utils/botMember');
+const logger = require('../../utils/logger');
 
 // Members can join in a burst. The channels of a welcome come from the channel cache that the
 // Guilds intent keeps in sync; Discord is asked only when that cache lacks what a welcome needs,

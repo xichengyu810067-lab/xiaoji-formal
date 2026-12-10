@@ -1,21 +1,21 @@
-const { readCoinSchemaVersionWithApi, withCoinDatabase, withCoinTransaction } = require('../systems/economy/storage/coinDatabase');
+const { readCoinSchemaVersionWithApi, withCoinDatabase, withCoinTransaction } = require('../economy/storage/coinDatabase');
 const {
   CoinServiceError,
   ensureGuildSettings,
   ensurePlayer,
   getLocalDate,
   insertAdminLog,
-} = require('../systems/economy/coinService');
+} = require('../economy/coinService');
 const {
   ChipLedgerType,
   creditChipsWithApi,
   debitChipsForCasinoWithApi,
-} = require('../systems/economy/chipService');
+} = require('../economy/chipService');
 const {
   WAITER_JOB_NAMES,
   createWorkPenaltyWithApi,
-} = require('../systems/work/workService');
-const { getActiveCycleForUser, verifySavedSnapshot } = require('../systems/work/jobCycle');
+} = require('../work/workService');
+const { getActiveCycleForUser, verifySavedSnapshot } = require('../work/jobCycle');
 // Work-table SQL lives in the work system; these ports run inside this
 // file's own coin transactions.
 const {
@@ -40,10 +40,10 @@ const {
   markVenueWorkTaskCanceledWithApi,
   markVenueWorkTaskCompletedWithApi,
   recordLegacyVenueTaskCompletionWithApi,
-} = require('../systems/work/venueTasks');
+} = require('../work/venueTasks');
 // Venue item counts for the least-busy maker ranking of venueTasks, and the orders the 24-hour
 // sweep closes.
-const { countMakerItemsInWindowWithApi, listVenueSweepDueOrdersWithApi } = require('../systems/casino/venueOrders');
+const { countMakerItemsInWindowWithApi, listVenueSweepDueOrdersWithApi } = require('./venueOrders');
 
 function isGlobalWorkSchema(api) {
   return readCoinSchemaVersionWithApi(api) >= 22;

@@ -45,8 +45,8 @@ const { resolveMemberFacts } = require('../src/systems/conversation/memberFacts'
 const { providerCallGuard } = require('../src/systems/conversation/providerGuard');
 const { clearMemoryForTests } = require('../src/systems/conversation/projection');
 const { clearConversationStateForTests } = require('../src/systems/conversation/conversationMode');
-const { resetConversationHistoryForTests } = require('../src/services/conversationHistoryService');
-const { closeArchiveForTests } = require('../src/services/aiArchiveService');
+const { resetConversationHistoryForTests } = require('../src/systems/conversation/conversationHistoryService');
+const { closeArchiveForTests } = require('../src/systems/conversation/aiArchiveService');
 const { installEgressGuard } = require('../src/platform/egressGuard');
 const { createSyntheticRest } = require('./fixtures/syntheticRest');
 const {

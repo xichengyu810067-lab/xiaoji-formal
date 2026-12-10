@@ -1,5 +1,5 @@
 const { SlashCommandBuilder } = require('discord.js');
-const { createPoll } = require('../services/pollService');
+const { createPoll } = require('../systems/community/pollService');
 
 module.exports = {
   data: new SlashCommandBuilder()

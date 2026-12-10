@@ -40,7 +40,7 @@ const {
   getWeather,
   WeatherError,
   weekendDayKeys,
-} = require('../src/services/weatherService');
+} = require('../src/systems/weather/weatherService');
 const {
   createConversationPorts,
   getWeatherMentionReply,

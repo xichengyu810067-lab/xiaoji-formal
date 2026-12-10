@@ -1,7 +1,7 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
-const { getRetainedDataSourceRoot } = require('../platform/retainedDataSource');
+const { getRetainedDataSourceRoot } = require('../../platform/retainedDataSource');
 
 const AUDIT_ENV_NAME = 'XIAOJI_AUDIT_DATA_PATH';
 const WHITELIST_ENV_NAME = 'XIAOJI_INVITER_WHITELIST_PATH';

@@ -1,5 +1,5 @@
 const { EmbedBuilder, SlashCommandBuilder } = require('discord.js');
-const { getBotStatus } = require('../services/statusService');
+const { getBotStatus } = require('../systems/status/statusService');
 
 module.exports = {
   data: new SlashCommandBuilder().setName('status').setDescription('顯示小吉目前狀態'),

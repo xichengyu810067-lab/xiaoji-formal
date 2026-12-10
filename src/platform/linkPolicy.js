@@ -5,7 +5,7 @@
 //   - the egress guard (src/platform/egressGuard.js), for every text a request carries, and the sources
 //     of protected text that are cleaned the same way before they reach it (the work reminder, the work
 //     penalty notice and the Owner safety notice);
-//   - the release notice (src/services/releaseAnnouncementService.js), for its release page URL.
+//   - the release notice (src/systems/community/releaseAnnouncementService.js), for its release page URL.
 //
 // A link approval has one of two scopes:
 //   'approved'  the fixed public pages and the one release the chat may name (approvedReleaseTag);

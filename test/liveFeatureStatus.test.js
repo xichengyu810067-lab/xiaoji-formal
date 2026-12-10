@@ -14,7 +14,7 @@ const {
   resetServiceHealthForTests,
   serviceStatus,
 } = require('../src/platform/serviceHealth');
-const { buildPublicStatusSnapshot, createFeatureStatusWatcher } = require('../src/services/publicStatusService');
+const { buildPublicStatusSnapshot, createFeatureStatusWatcher } = require('../src/systems/status/publicStatusService');
 const { PUBLIC_FEATURE_CATALOG } = require('../src/platform/catalogs/statusData');
 
 const NOW = Date.parse('2026-11-12T12:00:00Z');

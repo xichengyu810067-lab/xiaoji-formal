@@ -1,7 +1,7 @@
 // Starts a duel tower challenge for /board start and answers the interaction with the settlement.
 // These functions moved here from src/commands/duel-tower.js, which still exports executeDuelTowerGame
 // under the same name, so the systems layer no longer has to load a command file.
-const { enterDuelTower } = require('../../../services/casinoFacilityService');
+const { enterDuelTower } = require('../casinoFacilityService');
 const { formatChips } = require('../../economy/coinPresentation');
 
 function formatSignedChips(amount) {

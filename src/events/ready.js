@@ -1,23 +1,23 @@
 const { Events } = require('discord.js');
-const { restoreActivePolls } = require('../services/pollService');
+const { restoreActivePolls } = require('../systems/community/pollService');
 const { restoreActiveReminders } = require('../systems/schedule/reminders/reminderService');
 const { processDueJobs, processExpiredWorkTasks, processWorkPenaltyAnnouncements, processWorkReminders } = require('../systems/work/workService');
 const { processBankInterest } = require('../systems/economy/bankService');
-const { processCasinoLoanInterest, processExpiredBlackjackSessions } = require('../services/casinoService');
-const { processExpiredVenueOrderItems } = require('../services/venueService');
+const { processCasinoLoanInterest, processExpiredBlackjackSessions } = require('../systems/casino/casinoService');
+const { processExpiredVenueOrderItems } = require('../systems/casino/venueService');
 const { processWordChainReactionOutbox } = require('../systems/community/chains/wordChainService');
 const { processNumberChainReactionOutbox } = require('../systems/community/chains/numberChainService');
 const { processSparkRelayClock } = require('../systems/community/sparkRelay/discord');
 const { startDailyRiddleScheduler } = require('../systems/community/daily/dailyRiddleService');
 const { startDailyDiscussionScheduler } = require('../systems/community/daily/dailyDiscussionService');
-const { startPublicStatusServer } = require('../services/publicStatusServer');
-const { startStatusSnapshotPublisher } = require('../services/statusSnapshotPublisher');
-const { createFeatureStatusWatcher } = require('../services/publicStatusService');
-const { startReleaseAnnouncementScheduler } = require('../services/releaseAnnouncementService');
+const { startPublicStatusServer } = require('../systems/status/publicStatusServer');
+const { startStatusSnapshotPublisher } = require('../systems/status/statusSnapshotPublisher');
+const { createFeatureStatusWatcher } = require('../systems/status/publicStatusService');
+const { startReleaseAnnouncementScheduler } = require('../systems/community/releaseAnnouncementService');
 const {
   clearExpiredConversationHistory,
   startConversationHistoryCleanupScheduler,
-} = require('../services/conversationHistoryService');
+} = require('../systems/conversation/conversationHistoryService');
 const logger = require('../utils/logger');
 const { getClientExtensionHost } = require('../extensions/extensionHost');
 const { setBlockedReplyHandler } = require('../systems/conversation/blockedReplyReports');

@@ -420,7 +420,7 @@ test('/board starts a board game and a personal game for a member who is not an 
 
 test('the settings of /daily-riddle, /daily-discussion and /release-announcements are saved for an administrator, whatever the guild was recorded as', async () => {
   const { getGuildFeatureSetting } = require('../src/services/featurePlatformService');
-  const { FEATURE_KEY: RELEASE_FEATURE_KEY } = require('../src/services/releaseAnnouncementService');
+  const { FEATURE_KEY: RELEASE_FEATURE_KEY } = require('../src/systems/community/releaseAnnouncementService');
   const commands = [
     ['daily-riddle', 'enable', 'daily_riddle', '每日猜謎已啟用'],
     ['daily-discussion', 'enable', 'daily_discussion', '每日議題已啟用'],

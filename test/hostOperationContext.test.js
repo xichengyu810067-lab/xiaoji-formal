@@ -428,12 +428,12 @@ function createReadyHarness() {
     },
   });
   harness.stubs = {
-    'services/conversationHistoryService.js': {
+    'systems/conversation/conversationHistoryService.js': {
       clearExpiredConversationHistory: job('conversation.clear'),
       startConversationHistoryCleanupScheduler: job('conversation.scheduler'),
     },
     'systems/games/board/core/boardRuntimeRegistry.js': { getBoardRuntime: () => ({ startLifecycle: job('board.start') }) },
-    'services/publicStatusServer.js': {
+    'systems/status/publicStatusServer.js': {
       async startPublicStatusServer() {
         record('status.server');
         const server = http.createServer((request, response) => {
@@ -444,11 +444,11 @@ function createReadyHarness() {
         await listen(server);
       },
     },
-    'services/statusSnapshotPublisher.js': { startStatusSnapshotPublisher: job('status.publisher') },
-    'services/publicStatusService.js': { createFeatureStatusWatcher: () => job('status.watch') },
+    'systems/status/statusSnapshotPublisher.js': { startStatusSnapshotPublisher: job('status.publisher') },
+    'systems/status/publicStatusService.js': { createFeatureStatusWatcher: () => job('status.watch') },
     'systems/community/daily/dailyRiddleService.js': { startDailyRiddleScheduler: job('riddle.scheduler') },
     'systems/community/daily/dailyDiscussionService.js': { startDailyDiscussionScheduler: job('discussion.scheduler') },
-    'services/pollService.js': {
+    'systems/community/pollService.js': {
       async restoreActivePolls() {
         record('polls.restore');
         harness.lateTimer = new Promise((resolve) => setTimeout(async () => {
@@ -458,7 +458,7 @@ function createReadyHarness() {
       },
     },
     'systems/schedule/reminders/reminderService.js': { restoreActiveReminders: job('reminders.restore') },
-    'services/releaseAnnouncementService.js': { startReleaseAnnouncementScheduler: job('release.scheduler') },
+    'systems/community/releaseAnnouncementService.js': { startReleaseAnnouncementScheduler: job('release.scheduler') },
     'systems/work/workService.js': {
       processDueJobs: job('work.payroll'),
       processWorkReminders: job('work.reminder'),
@@ -466,11 +466,11 @@ function createReadyHarness() {
       processWorkPenaltyAnnouncements: job('work.penalty-announcement'),
     },
     'systems/economy/bankService.js': { processBankInterest: job('bank.interest') },
-    'services/casinoService.js': {
+    'systems/casino/casinoService.js': {
       processCasinoLoanInterest: job('casino.loan-interest'),
       processExpiredBlackjackSessions: job('casino.blackjack-refund'),
     },
-    'services/venueService.js': { processExpiredVenueOrderItems: job('venue.expired-orders') },
+    'systems/casino/venueService.js': { processExpiredVenueOrderItems: job('venue.expired-orders') },
     'systems/community/chains/wordChainService.js': { processWordChainReactionOutbox: job('word-chain.reaction-outbox') },
     'systems/community/chains/numberChainService.js': { processNumberChainReactionOutbox: job('number-chain.reaction-outbox') },
     'systems/community/sparkRelay/discord.js': { processSparkRelayClock: job('spark-relay.clock') },
@@ -670,7 +670,7 @@ test('every release announcement poll runs as its own background job', async () 
     readReleaseAnnouncementConfig,
     startReleaseAnnouncementScheduler,
     stopReleaseAnnouncementScheduler,
-  } = require('../src/services/releaseAnnouncementService');
+  } = require('../src/systems/community/releaseAnnouncementService');
   const contexts = [];
   const intervals = [];
   const state = runWithHostOperationContext(EVENT_CONTEXT_WITH_GRANT, () => startReleaseAnnouncementScheduler(
@@ -698,7 +698,7 @@ test('every release announcement poll runs as its own background job', async () 
 });
 
 test('every scheduled status snapshot publish runs as its own background job', async () => {
-  const { createStatusSnapshotPublisher } = require('../src/services/statusSnapshotPublisher');
+  const { createStatusSnapshotPublisher } = require('../src/systems/status/statusSnapshotPublisher');
   const contexts = [];
   const intervals = [];
   let uploads = 0;
@@ -732,7 +732,7 @@ test('every scheduled status snapshot publish runs as its own background job', a
 });
 
 test('every conversation history cleanup runs as its own background job', async (t) => {
-  const history = require('../src/services/conversationHistoryService');
+  const history = require('../src/systems/conversation/conversationHistoryService');
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'xiaoji-history-context-'));
   const historyPath = path.join(directory, 'aiConversationHistory.json');
   const previousPath = process.env.AI_CONVERSATION_PATH;

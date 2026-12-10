@@ -91,17 +91,11 @@ const PLATFORM_EXCEPTIONS = new Set(['src/platform/runtimeDataPreflight.js']);
 const SYSTEMS = Object.freeze({
   economy: {
     directories: ['src/systems/economy'],
-    files: [
-      'src/services/coinAdminAddService.js',
-    ],
+    files: [],
   },
   casino: {
     directories: ['src/systems/casino'],
-    files: [
-      'src/services/casinoService.js',
-      'src/services/casinoFacilityService.js',
-      'src/services/venueService.js',
-    ],
+    files: [],
   },
   work: {
     directories: ['src/systems/work'],
@@ -115,20 +109,11 @@ const SYSTEMS = Object.freeze({
   // calls, so it is listed as rewardLedger until the ledger moves into a module of its own.
   community: {
     directories: ['src/systems/community'],
-    files: [
-      'src/services/pollService.js',
-      'src/services/releaseAnnouncementService.js',
-      'src/services/welcomeService.js',
-    ],
+    files: [],
   },
   conversation: {
     directories: ['src/systems/conversation'],
-    files: [
-      'src/services/aiArchiveService.js',
-      'src/services/chatStyleService.js',
-      'src/services/conversationHistoryService.js',
-      'src/services/romanceModeService.js',
-    ],
+    files: [],
   },
   safety: {
     directories: ['src/systems/safety'],
@@ -230,7 +215,7 @@ const TABLE_FAMILIES = Object.freeze([
   {
     name: 'release announcements',
     tables: /^(?:github_releases|release_announcement_.+)$/u,
-    owners: ['src/services/releaseAnnouncementService.js'],
+    owners: ['src/systems/community/releaseAnnouncementService.js'],
   },
   {
     name: 'games',

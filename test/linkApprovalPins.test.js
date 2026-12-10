@@ -16,7 +16,7 @@ const {
   CONVERSATION_SAFETY_EVENT_CODES,
   setConversationSafetyEventHandler,
 } = require('../src/systems/conversation/safetyEvents');
-const release = require('../src/services/releaseAnnouncementService');
+const release = require('../src/systems/community/releaseAnnouncementService');
 const {
   LINK_CASES,
   OTHER_REPOSITORY,

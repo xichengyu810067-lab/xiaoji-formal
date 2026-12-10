@@ -14,7 +14,7 @@ process.env.COIN_DB_PATH = path.join(root, 'synthetic.sqlite');
 
 const { initializeNewCoinDatabase, resetCoinDatabaseForTests } = require('../src/systems/economy/storage/coinDatabase');
 const { listFeatureUsageSince, recordFeatureUsage } = require('../src/services/featurePlatformService');
-const { recordPublicInteraction } = require('../src/services/publicStatusService');
+const { recordPublicInteraction } = require('../src/systems/status/publicStatusService');
 const {
   buildFeatureStats,
   commandFeatureKey,

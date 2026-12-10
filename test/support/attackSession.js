@@ -165,7 +165,7 @@ function createAttackSession({
     const { configureWorkRewardCoordinator } = require('../../src/systems/work/workRewardPort');
     const { workRoleCoordinator } = require('../../src/coordinators/workRoleCoordinator');
     const { configureWorkRoleCoordinator } = require('../../src/systems/work/workRolePort');
-    const { configureArchivePathResolver } = require('../../src/services/aiArchiveService');
+    const { configureArchivePathResolver } = require('../../src/systems/conversation/aiArchiveService');
     const { resolveDataPath } = require('../../src/platform/dataPaths');
     const logger = require('../../src/utils/logger');
     publicSideEffects = armPublicSideEffects();

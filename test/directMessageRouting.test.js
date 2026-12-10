@@ -33,7 +33,7 @@ function loadMessageCreate(t) {
   replace('systems/conversation/channelMemory.js', ['recordMemberMessage']);
   replace('systems/conversation/projection.js', ['recordPublicMessage']);
   replace('systems/community/messageFeatureRouter.js', ['routeMessageFeatures']);
-  replace('services/publicStatusService.js', ['recordPublicInteraction']);
+  replace('systems/status/publicStatusService.js', ['recordPublicInteraction']);
   const eventFile = require.resolve(path.join(SRC, 'events/messageCreate.js'));
   delete require.cache[eventFile];
   t.after(() => { delete require.cache[eventFile]; });

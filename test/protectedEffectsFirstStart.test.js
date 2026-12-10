@@ -27,7 +27,7 @@ const {
   processWorkReminders,
   resetWorkReminderRetryStateForTests,
 } = require('../src/systems/work/workService');
-const { buildPublicStatusSnapshot } = require('../src/services/publicStatusService');
+const { buildPublicStatusSnapshot } = require('../src/systems/status/publicStatusService');
 const { COMMAND_CATALOG } = require('../src/platform/catalogs/commandCatalog');
 const { LEGACY_LEDGER_VARIABLES } = require('../src/systems/safety/ledgerBootstrap');
 const { PURPOSE_IDS } = require('../src/systems/safety/ledgerLayout');

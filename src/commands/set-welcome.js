@@ -1,5 +1,5 @@
 const { ChannelType, PermissionFlagsBits, SlashCommandBuilder } = require('discord.js');
-const { getWelcomeSettings, setWelcomeSettings } = require('../services/welcomeService');
+const { getWelcomeSettings, setWelcomeSettings } = require('../systems/community/welcomeService');
 const {
   WELCOME_PLACEHOLDERS,
   WELCOME_PROBLEMS,

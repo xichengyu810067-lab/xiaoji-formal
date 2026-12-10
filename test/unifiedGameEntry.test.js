@@ -57,8 +57,8 @@ const {
   playRoulette,
   playSlots,
   startBlackjack,
-} = require('../src/services/casinoService');
-const { enterDuelTower } = require('../src/services/casinoFacilityService');
+} = require('../src/systems/casino/casinoService');
+const { enterDuelTower } = require('../src/systems/casino/casinoFacilityService');
 const { DEFAULT_SEED } = require('../src/systems/community/chains/wordChainService');
 const { DEFAULT_TARGET } = require('../src/systems/community/chains/numberChainService');
 const { adjustPlayerBalance } = require('../src/systems/economy/coinService');

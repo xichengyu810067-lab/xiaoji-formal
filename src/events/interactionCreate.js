@@ -1,11 +1,11 @@
 const { Events } = require('discord.js');
-const { handleBlackjackButton } = require('../services/casinoService');
-const { handlePollButton } = require('../services/pollService');
+const { handleBlackjackButton } = require('../systems/casino/casinoService');
+const { handlePollButton } = require('../systems/community/pollService');
 const { CUSTOM_ID_PREFIX: CHAT_POLL_PREFIX, handleChatPollButton } = require('../systems/conversation/chatPoll');
 const { CUSTOM_ID_PREFIX: MEMORY_CONSENT_PREFIX, handleMemoryConsentButton } = require('../systems/conversation/memoryConsent');
 const { CUSTOM_ID_PREFIX: SPARK_RELAY_PREFIX, handleSparkRelayInteraction } = require('../systems/community/sparkRelay/discord');
 const { replyEphemeral } = require('../utils/moderation');
-const { recordPublicInteraction } = require('../services/publicStatusService');
+const { recordPublicInteraction } = require('../systems/status/publicStatusService');
 const { recordCommandUsage } = require('../systems/community/featureStats');
 const { interactionSubcommand, recordCommandOutcome } = require('../platform/commandHealth');
 const logger = require('../utils/logger');

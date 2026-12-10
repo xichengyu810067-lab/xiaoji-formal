@@ -47,8 +47,8 @@ const {
   clearConversationStateForTests,
   validateChatInput,
 } = require('../src/systems/conversation/conversationMode');
-const { resetConversationHistoryForTests } = require('../src/services/conversationHistoryService');
-const { closeArchiveForTests } = require('../src/services/aiArchiveService');
+const { resetConversationHistoryForTests } = require('../src/systems/conversation/conversationHistoryService');
+const { closeArchiveForTests } = require('../src/systems/conversation/aiArchiveService');
 
 const BOT_ID = '900000000000000099';
 const MEMBER_ID = '900000000000000211';

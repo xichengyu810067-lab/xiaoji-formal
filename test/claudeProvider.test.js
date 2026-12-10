@@ -26,7 +26,7 @@ const {
   getProtectedPromptTexts,
 } = require('../src/systems/conversation/provider');
 const { providerCallGuard } = require('../src/systems/conversation/providerGuard');
-const { getGuildQuota, setGuildQuota } = require('../src/services/quotaService');
+const { getGuildQuota, setGuildQuota } = require('../src/systems/conversation/quotaService');
 
 const GUILD = '111111111111111111';
 

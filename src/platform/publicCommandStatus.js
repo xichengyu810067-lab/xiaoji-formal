@@ -9,7 +9,7 @@
 // - offline (maintenance): the bot is not connected to Discord;
 // - not_loaded (broken): the command is not loaded;
 // - errors (broken): its last runs kept throwing (commandHealth.js);
-// - feature: a public feature it belongs to is broken or under maintenance (src/services/publicStatusService.js);
+// - feature: a public feature it belongs to is broken or under maintenance (src/systems/status/publicStatusService.js);
 // - service: an outside service it needs keeps failing, or is not configured (serviceHealth.js);
 // - database (maintenance): the bot cannot read its database.
 // A command is as bad as its worst subcommand. Only the status and this one word are published: never when a command
@@ -24,7 +24,7 @@ const SEVERITY = Object.freeze({ normal: 0, maintenance: 1, broken: 2 });
 
 // What each public command needs besides being loaded. Every command of the catalog has an entry, even an empty one
 // (test/publicCommandStatus.test.js checks it), so a new command makes someone decide what it depends on.
-// features: public feature keys (src/services/publicStatusService.js PUBLIC_FEATURES); services: serviceHealth.js names;
+// features: public feature keys (src/systems/status/publicStatusService.js PUBLIC_FEATURES); services: serviceHealth.js names;
 // serviceBrokenOnly: the command still answers without the service (another AI provider), so only a failing service
 // lowers it; database: it reads or writes the bot's database. subcommands adds needs for single subcommands.
 const ECONOMY = Object.freeze({ database: true });

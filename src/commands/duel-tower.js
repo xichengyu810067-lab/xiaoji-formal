@@ -3,7 +3,7 @@ const {
   getDuelTowerHistory,
   getDuelTowerProfile,
   listOwnedBattleWeapons,
-} = require('../services/casinoFacilityService');
+} = require('../systems/casino/casinoFacilityService');
 const { executeDuelTowerGame, formatSignedChips } = require('../systems/casino/discord/duelTowerLaunch');
 const { replyCoinError } = require('../systems/economy/coinPresentation');
 const { clipText, fitListText, omittedLine } = require('../utils/replyLengthGuard');

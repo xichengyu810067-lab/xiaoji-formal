@@ -27,7 +27,7 @@ const economyCommand = require('../src/commands/economy');
 const workCommand = require('../src/commands/work');
 const coin = require('../src/systems/economy/coinService');
 const bankService = require('../src/systems/economy/bankService');
-const casinoService = require('../src/services/casinoService');
+const casinoService = require('../src/systems/casino/casinoService');
 const workService = require('../src/systems/work/workService');
 const { createRuntimeRewardCoordinator } = require('../src/coordinators/rewardRuntime');
 const { configureWorkRewardCoordinator } = require('../src/systems/work/workRewardPort');
@@ -284,7 +284,7 @@ test('a fixed deposit is its owner\'s in every guild and nobody else\'s in any g
 });
 
 test('guild quotas are separate per guild, refuse bad numbers, and a missing guild is not limited', async () => {
-  const quotas = require('../src/services/quotaService');
+  const quotas = require('../src/systems/conversation/quotaService');
   quotas.resetGuildQuota(GUILD_A, { clearLimit: true });
   quotas.resetGuildQuota(GUILD_B, { clearLimit: true });
   quotas.setGuildQuota(GUILD_A, 2);
