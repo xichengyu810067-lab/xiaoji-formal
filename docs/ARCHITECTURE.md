@@ -141,7 +141,7 @@
 
 #### work（工作與發薪）
 
-- **位置**：`src/systems/work/`。
+- **位置**：`src/systems/work/`。`workService.js` 是工作系統的入口，1.3.7 把它拆成幾個同目錄的檔案，對外的匯出與載入路徑都不變：`workModel.js`（職業、各種狀態與上限、台灣時間工具、輸入檢查，以及把資料列轉成回傳物件的函式）、`legacyPayroll.js`（舊制各伺服器工作的扣薪建立、薪資計算與扣薪申訴的退款金額；新制的全域工作週期在 `jobCycle.js` 與 `payroll.js`）、`workReminders.js`（每小時的提醒私訊批次：來源證明、記帳、失敗後的重試延遲，以及同時只跑一批的鎖）、`workPenaltyAnnouncements.js`（扣薪公告：在申訴期限前把有效的扣薪發到伺服器頻道，並記下公告訊息）、`workSweeps.js`（排程：逾期任務的結算與扣薪、到期的發薪、全域工作週期的結算與啟用）。`workService.js` 自己留下指令用的查詢與操作（職業、回報、提交與審核、發薪預覽、扣薪與申訴）。
 - **資料表**：`coin_jobs`、`coin_payroll_history`、`coin_primary_*`、`coin_work_*`。
 - **對外介面**：`src/systems/work/workService.js`（指令與排程用，例如 `processDueJobs`、`processWorkReminders`、`processExpiredWorkTasks`、`processWorkPenaltyAnnouncements`）、`src/systems/work/jobCycle.js`、`src/systems/work/payroll.js`、`src/systems/work/venueTasks.js`（`*WithApi`，供場館服務讀寫工作表）、`src/systems/work/workReminderAccounting.js`。
 - **port**：`src/systems/work/workRewardPort.js`（`configureWorkRewardCoordinator`）與 `src/systems/work/workRolePort.js`（`configureWorkRoleCoordinator`），由 `src/index.js` 交入一次。獎勵協調器沒有交入時，發薪暫停（該筆交易回滾，下一輪再試）；職務身分組協調器沒有交入時，改問 client 帶的擴充主機，沒有擴充就什麼都不發生。工作系統不載入協調器（R3），所以用 port。
@@ -552,8 +552,8 @@ node scripts/check-boundaries.js --rule R6    # 只跑一條規則（可重複�
 | --- | --- | --- | --- | --- |
 | 新人歡迎 | `welcome` | `WelcomeSideEffectRuntime`（`welcomeSideEffectRuntime.js`） | `src/systems/community/welcomeService.js`，經由 `client.welcomeSideEffectRuntime` | 帳本建立的時間；之前加入的成員不補歡迎 |
 | 接龍答對反應 | `word-chain.reaction`、`number-chain.reaction` | `PublicSideEffectRuntime`；反應圍欄 `chainReactionFence.js` | `src/systems/community/chains/chainReactionDelivery.js`，經由 `publicEffectAdapter.js` | 帳本建立的時間 |
-| 扣薪通知 | `work.penalty.announce` | `PublicSideEffectRuntime`；來源證明 `workPenaltySource.js` | `src/systems/work/workService.js` | 帳本建立的時間 |
-| 提醒私訊 | `work.reminder.dm.prepare`、`work.reminder.dm.send` | `PublicSideEffectRuntime`；來源證明 `workReminderSource.js` | `src/systems/work/workService.js`（記帳在 `workReminderAccounting.js`） | 帳本建立的時間 |
+| 扣薪通知 | `work.penalty.announce` | `PublicSideEffectRuntime`；來源證明 `workPenaltySource.js` | `src/systems/work/workPenaltyAnnouncements.js` | 帳本建立的時間 |
+| 提醒私訊 | `work.reminder.dm.prepare`、`work.reminder.dm.send` | `PublicSideEffectRuntime`；來源證明 `workReminderSource.js` | `src/systems/work/workReminders.js`（記帳在 `workReminderAccounting.js`） | 帳本建立的時間 |
 | 自動離群（休眠） | `audit.guild.leave` | `PublicSideEffectRuntime` | 沒有：小吉不再審核伺服器，沒有任何程式為這個用途簽發授權；用途與帳本保留 | 沒有起算點；執行環境裡的上限（每小時最多 3 個、每 24 小時最多 10 個）休眠中不會被用到 |
 | 擁有者私訊 | `owner-safety` | `OwnerSafetyNotifier`（`ownerSafetyNotifier.js`）；訊息只能來自固定目錄 `src/platform/safetyEventCatalog.js` | 對話的安全事件（`src/systems/conversation/safetyEvents.js`）、帳本警示（`ledgerAlerts.js`），以及四個擁有者事件代碼 `OWNER_EVENT_SECURITY_ALERT`（安全警示：`reportSecurityAlert`，由對話流程、輸出清理、防洗頻、管理與擁有者指令的權限檢查、管理員查詢非成員、出口防護層擋下請求等地方發出，見 docs/OPERATIONS.md「安全警示」）、`OWNER_EVENT_MEMBER_LEFT`（`src/events/guildMemberRemove.js`，只限擁有者伺服器）、`OWNER_EVENT_GUILD_JOINED`（`src/events/guildCreate.js`，小吉加入任何新伺服器時只通知、不審核）、`OWNER_EVENT_RECOVERED`（經 `safetyEventCatalog.js` 送入；生產者是 `src/systems/safety/outageNotice.js`，見本節末的「突發停運恢復後的通知」） | 沒有起算點 |
 
