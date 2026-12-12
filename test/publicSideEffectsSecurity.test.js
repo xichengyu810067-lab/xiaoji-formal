@@ -17,7 +17,7 @@ const {
 } = require('../src/systems/economy/storage/coinDatabase');
 const { buildReactionEffect } = require('../src/systems/community/chains/chainReactionDelivery');
 const { startWordChain, acceptWordChainMessage } = require('../src/systems/community/chains/wordChainService');
-const { createPublicEffectAuthority } = require('../src/platform/publicEffectGrant');
+const { createPublicEffectAuthority } = require('../src/systems/safety/publicEffectAuthority');
 const { configurePublicEffectAdapter } = require('../src/platform/publicEffectAdapter');
 const {
   configureChainReactionFence,

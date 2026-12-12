@@ -1,9 +1,6 @@
 {
   "version": 1,
   "entries": [
-    { "id": "R5-002", "rule": "R5", "file": "src/platform/publicEffectGrant.js", "target": "src/systems/safety/chainReactionFence.js", "count": 2, "disposition": "unscheduled", "note": "Lazy loads of safety modules on the public-effect grant path; left alone for now." },
-    { "id": "R5-003", "rule": "R5", "file": "src/platform/publicEffectGrant.js", "target": "src/systems/safety/workPenaltySource.js", "count": 1, "disposition": "unscheduled", "note": "Lazy loads of safety modules on the public-effect grant path; left alone for now." },
-    { "id": "R5-004", "rule": "R5", "file": "src/platform/publicEffectGrant.js", "target": "src/systems/safety/workReminderSource.js", "count": 1, "disposition": "unscheduled", "note": "Lazy loads of safety modules on the public-effect grant path; left alone for now." },
     { "id": "R6-001", "rule": "R6", "file": "src/systems/casino/casinoFacilityService.js", "target": "coin_global_inventory", "count": 2, "disposition": "unscheduled", "note": "Reads the shop and inventory tables of the economy." },
     { "id": "R6-002", "rule": "R6", "file": "src/systems/casino/casinoFacilityService.js", "target": "coin_global_shop_items", "count": 2, "disposition": "unscheduled", "note": "Reads the shop and inventory tables of the economy." },
     { "id": "R6-003", "rule": "R6", "file": "src/systems/casino/casinoService.js", "target": "casino_ledger", "count": 1, "disposition": "unscheduled", "note": "Reads the casino ledger table of the economy." },

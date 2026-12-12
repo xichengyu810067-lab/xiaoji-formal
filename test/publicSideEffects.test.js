@@ -10,7 +10,7 @@ const root = makeRealTempDir('xiaoji-public-effects-');
 process.env.COIN_DB_PATH = path.join(root, 'synthetic.sqlite');
 
 const { initializeNewCoinDatabase, resetCoinDatabaseForTests, withCoinDatabase, withCoinTransaction } = require('../src/systems/economy/storage/coinDatabase');
-const { createPublicEffectAuthority } = require('../src/platform/publicEffectGrant');
+const { createPublicEffectAuthority } = require('../src/systems/safety/publicEffectAuthority');
 const { configurePublicEffectAdapter } = require('../src/platform/publicEffectAdapter');
 const { runWithHostOperationContext } = require('../src/platform/hostOperationContext');
 const { configureChainReactionFence } = require('../src/systems/safety/chainReactionFence');

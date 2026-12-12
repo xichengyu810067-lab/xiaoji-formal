@@ -1,8 +1,9 @@
 'use strict';
 
 // The text of a welcome message, in one place for the command that sets it (/set-welcome), the service that sends it
-// and the gate that lets a welcome through to Discord (publicEffectGrant.js). All three use the same rules, so a text
-// the command accepts is a text the gate accepts, and a text the gate would refuse never gets stored.
+// and the gate that lets a welcome through to Discord (src/systems/safety/publicEffectAuthority.js). All three use the
+// same rules, so a text the command accepts is a text the gate accepts, and a text the gate would refuse never gets
+// stored.
 //
 // A server may set its own text with two placeholders: {member} (a mention of the new member) and {server} (the
 // server's name). What the text may contain is deliberately narrow, because the welcome is sent by the bot on its own

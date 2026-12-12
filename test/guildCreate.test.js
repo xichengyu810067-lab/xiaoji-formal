@@ -28,7 +28,7 @@ const {
   getHostOperationContext,
   runWithHostOperationContext,
 } = require('../src/platform/hostOperationContext');
-const { createPublicEffectAuthority } = require('../src/platform/publicEffectGrant');
+const { createPublicEffectAuthority } = require('../src/systems/safety/publicEffectAuthority');
 const { OWNER_EVENT_ACTION, buildOperation } = require('../src/systems/safety/ownerSafetyNotifier');
 
 const GUILD_JOINED = SAFETY_EVENT_CODES.OWNER_EVENT_GUILD_JOINED;

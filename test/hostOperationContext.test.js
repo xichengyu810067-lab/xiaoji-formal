@@ -19,7 +19,8 @@ const {
   runWithBackgroundContext,
   runWithHostOperationContext,
 } = require('../src/platform/hostOperationContext');
-const { createPublicEffectAuthority, snowflakeTimestamp } = require('../src/platform/publicEffectGrant');
+const { createPublicEffectAuthority } = require('../src/systems/safety/publicEffectAuthority');
+const { snowflakeTimestamp } = require('../src/platform/publicEffectGrant');
 const { registerEvents } = require('../src/handlers/registerEvents');
 const { loadTestControlPolicy } = require('../src/platform/testControlPolicy');
 const { IDS, createFixture } = require('./testControlSupport');

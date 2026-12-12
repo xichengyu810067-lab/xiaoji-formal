@@ -22,7 +22,7 @@ const {
   withCoinDatabase,
   withCoinTransaction,
 } = require('../src/systems/economy/storage/coinDatabase');
-const { createPublicEffectAuthority } = require('../src/platform/publicEffectGrant');
+const { createPublicEffectAuthority } = require('../src/systems/safety/publicEffectAuthority');
 const { configurePublicEffectAdapter } = require('../src/platform/publicEffectAdapter');
 const { configureChainReactionFence } = require('../src/systems/safety/chainReactionFence');
 const {
