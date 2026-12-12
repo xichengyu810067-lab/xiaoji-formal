@@ -1409,12 +1409,21 @@ test('an answer is final: what a late step replaces cannot make an early step re
 // of three at the size (after one run on a short text, for the compiler). Code that takes time in step with its
 // input gives about 4, a loop over the text inside a loop over the text gives 16. A run shorter than
 // GROWTH_FLOOR_MS is too short for a ratio to mean anything, and counts as that long.
+//
+// A ratio of MAX_GROWTH_RATIO or more is measured again: three more runs at each size, and each size keeps its
+// fastest run of all, up to GROWTH_ROUNDS rounds. A busy machine only ever adds time to a run, so more runs bring
+// each size closer to its time without noise, and the ratio closer to the real growth. A ratio that a slow moment
+// pushed over the limit comes back down (the macOS runner once timed a linear shape at 2.3 ms and 21.4 ms, 9.2
+// times). A loop inside a loop stays near 16: to fall under 8, the fastest of all its runs at the size would have
+// to be twice as slow as it can be while its runs at four times the size were not. The ratios of separate rounds
+// are not compared with each other: the lowest of them would let one lucky round pass a loop inside a loop.
 const GROWTH_FLOOR_MS = 2;
 const MAX_GROWTH_RATIO = 8;
+const GROWTH_ROUNDS = 5;
 
 function growth(run, make, size) {
-  const best = (input) => {
-    let fastest = Infinity;
+  const best = (input, fastestSoFar) => {
+    let fastest = fastestSoFar;
     for (let attempt = 0; attempt < 3; attempt += 1) {
       const started = process.hrtime.bigint();
       run(input);
@@ -1423,12 +1432,22 @@ function growth(run, make, size) {
     return fastest;
   };
   run(make(Math.ceil(size / 10)));
-  const small = best(make(size));
-  const big = best(make(size * 4));
-  return { small, big, ratio: big / Math.max(small, GROWTH_FLOOR_MS) };
+  const smallInput = make(size);
+  const bigInput = make(size * 4);
+  let small = Infinity;
+  let big = Infinity;
+  let ratio = Infinity;
+  for (let round = 0; round < GROWTH_ROUNDS && ratio >= MAX_GROWTH_RATIO; round += 1) {
+    small = best(smallInput, small);
+    big = best(bigInput, big);
+    ratio = big / Math.max(small, GROWTH_FLOOR_MS);
+  }
+  return { small, big, ratio };
 }
 
 test('the growth check tells a loop inside a loop from a loop', () => {
+  // The loop inside a loop is over the limit in every round, so it is measured again GROWTH_ROUNDS times: this
+  // also shows that measuring again does not let it through.
   const quadratic = (text) => {
     let sum = 0;
     for (let i = 0; i < text.length; i += 1) for (let j = 0; j < text.length; j += 1) sum += i ^ j;
