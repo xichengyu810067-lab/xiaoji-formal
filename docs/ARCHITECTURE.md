@@ -202,8 +202,9 @@
 #### safety（受保護的安全副作用與帳本）
 
 - **位置**：`src/systems/safety/`。
-- **資料表**：`identity`、`operations`、`reaction_fences`、`watermarks`，在各帳本自己的 SQLite 檔案裡，由 `ledgerStore.js` 建立。
+- **資料表**：`identity`、`operations`、`reaction_fences`、`watermarks`，在各帳本自己的 SQLite 檔案裡，定義在 `ledgerFormat.js`，由 `ledgerStore.js` 建立。
 - **內容**：帳本儲存（`ledgerStore.js`、`sideEffectLedger.js`、`ledgerLayout.js`、`ledgerBootstrap.js`）、執行器（`welcomeSideEffectRuntime.js`、`publicSideEffectRuntime.js`、`ownerSafetyNotifier.js`）、事件來源證明（`workPenaltySource.js`、`workReminderSource.js`、`chainReactionFence.js`）、生命週期與警示（`protectedEffects.js`、`ledgerAlerts.js`、`ledgerEscalation.js`、`ownerDmStartGuard.js`），以及突發停運恢復後的通知（`outageMonitor.js`、`outageNotice.js`，不是帳本用途，第 7 節末）。細節見第 7 節。
+- **帳本儲存的檔案**：`ledgerStore.js` 是帳本儲存的入口，1.3.7 把 `LedgerStore` 類別以外的部分拆成幾個同目錄的檔案，對外的匯出與載入路徑都不變：`ledgerFormat.js`（格式 2 固定的部分：格式與結構版本、帳本種類、狀態、保留期限與大小上限、見證檔的版面、讀取的 SQLite 結果碼、ID 與雜湊的樣式、各部分共用的錯誤型別 `LedgerStoreError`、SHA-256 與鏈的計算，以及 SQLite 的資料表結構）、`ledgerInputChecks.js`（檢查呼叫端給的東西：代號、文字、時間、數量與 Discord ID，不在遠端的絕對路徑（UNC、裝置路徑、網路或 FUSE 檔案系統），時鐘，只在 Node 測試執行器裡才接受的測試選項，以及記錄器）、`ledgerFiles.js`（帳本在磁碟上的檔案：這個行程開著的資料庫（`OPEN_DATABASES`）、路徑上沒有符號連結、目錄連結或硬連結的真實目錄與一般檔案、檔案識別、目錄的 fsync、會重試的改名、資料庫與見證檔的位置，以及 SQLite 開檔前對 100 位元組標頭的檢查）、`ledgerWitness.js`（見證檔：每個檔案兩個 256 位元組的槽，就地改寫並 fsync，記下最後一步的計數與鏈頭；槽的編碼與解碼、讀取與檢查見證檔、和資料庫的連續性檢查，以及建立、開啟、寫入與關閉見證檔）、`ledgerDatabase.js`（SQLite 連線：把 SQLite 的失敗轉成帳本錯誤、開啟資料庫（獨占鎖、WAL、完整同步）、結構檢查、身分列、呼叫端預期的身分與最後記下的狀態的檢查、資料列的轉換、預先準備的 SQL，以及操作輸入與結果的檢查）、`ledgerInspection.js`（給維運用的唯讀檢查 `inspectLedgerStore`，`scripts/safety-ledger.js status` 用它；不開機、不復原、不修剪，也不寫見證檔）。`ledgerStore.js` 自己留下`LedgerStore` 類別（每一個耐久步驟）、`snapshotOpenLedger`，以及 `createLedgerStore` 與 `openLedgerStore`。
 - **誰可以載入**：`src/index.js`（組裝）、`src/platform/publicEffectGrant.js`（延遲載入來源證明，是 R5 的例外）、接龍服務與社群的 `featurePlatformService.js`（讀寫反應圍欄）、工作系統（來源證明）。
 
 #### schedule（提醒與個人行事曆）
@@ -254,7 +255,7 @@ R1 列管的儲存引擎有下列幾個；入口程式不可以直接載入它�
 | 引擎 | 檔案 | 技術與用途 |
 | --- | --- | --- |
 | 吉幣資料庫 | `src/systems/economy/storage/coinDatabase.js` | `node:sqlite`；一條獨占連線直接寫 `COIN_DB_PATH` 指定的單一檔案（WAL、`synchronous=FULL`，`COMMIT` 就是耐久寫入）。建立經濟、賭場、工作、遊戲、功能平台、社群、對話偏好與獎勵帳本的資料表，所以 R6 對 `src/systems/economy/storage/` 底下每個檔案的 SQL 都不設限。這個檔案是對外的模組，握有開啟中的資料庫、操作佇列與交易；同目錄的 `errors.js`、`sqlHelpers.js`、`connection.js`（檔案連線、新庫與唯讀的記憶體副本）、`durableFile.js`（新庫建立與遷移備份的整檔耐久寫入）、`safetyRegistrations.js`（安全帳本登記與安全提示戳記）、`schema/`（每個資料表家族一個檔案，`schema/index.js` 依原本的順序組回完整的 `schemaSql`）與 `migrations/`（v2 到 v24 的遷移、開啟時的升級順序，以及先備份再原地升級的流程）是它的內部模組。 |
-| 安全帳本 | `src/systems/safety/ledgerStore.js`、`src/systems/safety/sideEffectLedger.js` | `node:sqlite`；每個用途一份獨立的 SQLite 檔案（第 7 節）。 |
+| 安全帳本 | `src/systems/safety/ledgerStore.js`、`src/systems/safety/sideEffectLedger.js` | `node:sqlite`；每個用途一份獨立的 SQLite 檔案（第 7 節）。同目錄的 `ledgerDatabase.js`（開啟連線）與 `ledgerInspection.js`（唯讀檢查）也用 `node:sqlite`，是 `ledgerStore.js` 的內部模組。 |
 | 棋盤儲存 | `src/systems/games/board/storage/boardSchema.js`、`src/systems/games/board/storage/sqliteBoardStore.js` | 透過吉幣資料庫的交易，把 `board_*` 表裝進同一個資料庫。 |
 | 設定檔 | `src/utils/guildConfig.js` | 各伺服器設定的 JSON 檔案（`guildConfig.json`）。 |
 
@@ -509,7 +510,7 @@ node scripts/check-boundaries.js --rule R6    # 只跑一條規則（可重複�
 ### 6.3 新增一張資料表
 
 1. 決定擁有者。表名要符合該系統在 `TABLE_FAMILIES` 的樣式；沒有符合的樣式，就新增一個家族（`name`、`tables` 的正規式、`owners`）。沒登記時 `npm run check` 會報 `creates table <名稱>, which has no declared owner`。
-2. 把 `CREATE TABLE IF NOT EXISTS` 寫進建立那個資料庫的地方：吉幣資料庫的表寫進 `src/systems/economy/storage/schema/` 裡該家族的檔案，並在 `schema/index.js` 組成 `schemaSql` 的清單裡排進去；安全帳本的表在 `src/systems/safety/ledgerStore.js`；對話封存的表在 `src/systems/conversation/aiArchive.js`；棋盤的表在 `src/systems/games/board/storage/boardSchema.js`。
+2. 把 `CREATE TABLE IF NOT EXISTS` 寫進建立那個資料庫的地方：吉幣資料庫的表寫進 `src/systems/economy/storage/schema/` 裡該家族的檔案，並在 `schema/index.js` 組成 `schemaSql` 的清單裡排進去；安全帳本的表在 `src/systems/safety/ledgerFormat.js`；對話封存的表在 `src/systems/conversation/aiArchive.js`；棋盤的表在 `src/systems/games/board/storage/boardSchema.js`。
 3. 只讓擁有者的檔案寫這張表的 SQL。別的系統要資料，請擁有者匯出函式；需要在同一筆交易裡讀寫的，匯出 `*WithApi(api, ...)` 版本。
 4. 改既有資料表的欄位或 `CHECK` 條件，需要寫遷移並提高 `schemaVersion`（`src/systems/economy/storage/migrations/` 裡的遷移函式可以參考，例如 `migrateGameSessionsV18Bounds`；升級順序在 `migrations/index.js`）；`CREATE TABLE IF NOT EXISTS` 不會改動已經存在的表。`schemaVersion` 寫在 `src/systems/economy/storage/schema/index.js`，另外被 `scripts/check-project.js`、`test/coinAdminCampaign.test.js` 與 `test/coinSafetyRegistration.test.js` 釘住，要一起更新。
 5. 測試一律用暫存資料庫（第 10 節）。
