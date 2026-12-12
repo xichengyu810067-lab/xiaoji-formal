@@ -104,13 +104,13 @@
 | 檔案 | 做什麼 | 串起哪些部分 | 誰載入它 |
 | --- | --- | --- | --- |
 | `conversationCoordinator.js` | 組出對話流程用的 `weatherPort`（`getMentionReply(userText, { guildId })`、`isQuery`）與 `statusPort`（`recordInteraction`）。問天氣沒有指名地點時，用該伺服器的預設城市。 | 對話系統、天氣服務（`src/systems/weather/weatherService.js`）、公開狀態（`src/systems/status/publicStatusService.js`） | `src/events/messageCreate.js` |
-| `gameLaunchCoordinator.js` | `/board start`、`/board status` 與結束自己的單人遊戲的單一入口：確認在伺服器文字頻道內，再依遊戲目錄決定交給棋盤、單人遊戲、接龍、每日猜謎、賭場或決鬥塔。 | 遊戲系統（棋盤、單人）、社群（接龍、每日猜謎）、賭場 | `src/commands/board.js`；舊路徑轉接檔 `src/systems/games/unifiedGameRuntime.js` |
+| `gameLaunchCoordinator.js` | `/board start`、`/board status` 與結束自己的單人遊戲的單一入口：確認在伺服器文字頻道內，再依遊戲目錄決定交給棋盤、單人遊戲、接龍、每日猜謎、賭場或決鬥塔。 | 遊戲系統（棋盤、單人）、社群（接龍、每日猜謎）、賭場 | `src/commands/board.js` |
 | `rewardCoordinator.js` | 建立穩定的獎勵鍵、一次性發放獎勵並核對收據；真正入帳的函式由呼叫端注入。 | 獎勵帳本（`src/systems/rewards/`） | `rewardRuntime.js` |
 | `rewardRuntime.js` | 用 `src/systems/rewards/rewardLedger.js` 的函式組出這個行程唯一的獎勵協調器。 | 同上 | `src/index.js`，再交給單人遊戲與工作系統 |
 | `workRoleCoordinator.js` | 詢問擴充「這個成員要不要同步職務身分組」，並統一讀取答案。核心自己不改任何職務身分組。 | 工作系統與擴充掛鉤（`workRole.*`） | `src/commands/work.js`；工作系統經由 `src/systems/work/workRolePort.js` |
 | `operationCoordinator.js` | 通用的「先記意圖、再套用、再對外送出」流程，用 `intentPort`、`localPort`、`externalPort` 三種 port 注入實際儲存與送出。 | 無 | 目前沒有程式載入它 |
 
-規則：系統與 `src/services/` 不載入協調器（R3）。唯一的例外是登記過的一行轉接檔 `src/systems/games/unifiedGameRuntime.js`，它只把舊路徑轉到 `gameLaunchCoordinator.js`，正式程式也不得載入它（R8）。
+規則：系統與 `src/services/` 不載入協調器（R3）。唯一的例外是登記在 `scripts/check-boundaries.js` 的一行轉接檔：模組搬進 `src/coordinators/` 後，舊路徑可以留一個只轉到協調器的轉接檔，正式程式也不得載入它（R8）。目前沒有這種轉接檔。
 
 ### 2.3 系統
 
@@ -153,7 +153,7 @@
 - **內容**：
   - `board/`：多人棋盤與推理遊戲。`core/`（契約、會話、生命週期、引擎註冊、執行階段註冊表）、`engines/`（`chess`、`gomoku`、`go`、`checkers`、`xiangqi`、`turtleSoup`、`werewolf`）、`discord/`（控制項、面板、與 Discord 的橋接）、`renderer/`（棋盤轉成 PNG）、`storage/`（`boardSchema.js`、`sqliteBoardStore.js`）、`turtleSoup/`（題庫、判題、揭曉）、`werewolf/`（狼人殺的規則表、面板、只給本人看的選單、討論串主持與階段計時器）。
   - 單人遊戲：`soloGameRules.js`、`soloSessionService.js`、`soloDiscordRuntime.js`、`soloPresenter.js`、`soloCustomId.js`、`soloGameError.js`、`soloRuntimeRegistry.js`，獎勵政策在 `gameRewardPolicy.js`。
-  - `gameLaunchReceipt.js`：遊戲開局的一次性收據。`unifiedGameRuntime.js`：轉接檔，轉到 `gameLaunchCoordinator.js`。
+  - `gameLaunchReceipt.js`：遊戲開局的一次性收據。
 - **資料表**：`board_*`、`discord_game_*`、`game_*`。其中 `board_*` 由 `src/systems/games/board/storage/boardSchema.js` 建立，安裝在吉幣資料庫裡。`game_sessions`、`game_actions`、`game_rewards` 是舊網頁遊戲伺服器留下的表，已沒有程式寫入，但舊資料庫仍經 v18 遷移檢查，所以保留；v18 遷移用自己凍結的一份舊獎勵規則，不載入 `gameRewardPolicy.js`（R4）。`game_launch_receipts` 是現行 Discord 開局的防重收據。
 - **port 與單例**：`configureBoardRuntime` / `getBoardRuntime`（`src/systems/games/board/core/boardRuntimeRegistry.js`）與 `configureSoloRuntime` / `getSoloRuntime`（`src/systems/games/soloRuntimeRegistry.js`），由 `src/index.js` 組好交入。註冊表是單例，所以載入時一律用正式路徑。
 - **字型**：棋盤、單人遊戲與股票圖從 `assets/fonts/` 讀字型，位置與公開匯出由 `test/gamesRoot.test.js` 釘住；舊的 src/games 轉接層已刪除，R8 仍禁止正式程式載入這個舊路徑。

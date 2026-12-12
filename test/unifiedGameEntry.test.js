@@ -39,8 +39,7 @@ const {
   startNumberChainInChannel,
 } = require('../src/systems/community/discord/numberChainLaunch');
 const gameLaunchCoordinator = require('../src/coordinators/gameLaunchCoordinator');
-const { SUPPORTED_START_LAUNCHERS } = require('../src/systems/games/unifiedGameRuntime');
-const { catalogStatus, showUnifiedGameStatus } = require('../src/systems/games/unifiedGameRuntime');
+const { SUPPORTED_START_LAUNCHERS, catalogStatus, showUnifiedGameStatus } = gameLaunchCoordinator;
 const { configureBoardRuntime, resetBoardRuntimeForTests } = require('../src/systems/games/board/core/boardRuntimeRegistry');
 const { configureSoloRuntime } = require('../src/systems/games/soloRuntimeRegistry');
 const { createSoloDiscordRuntime } = require('../src/systems/games/soloDiscordRuntime');
@@ -644,17 +643,9 @@ test('從 /board start 進入決鬥塔台：以武器與下注籌碼開一場挑
   assert.equal(after.duels, before.duels + 1);
 });
 
-test('/board 的啟動分派是協調者：舊路徑 unifiedGameRuntime 只是一行轉接，載入的就是協調者本身', () => {
-  const oldPath = require('../src/systems/games/unifiedGameRuntime');
-  assert.ok(oldPath === gameLaunchCoordinator);
+test('/board 的啟動分派是協調者 gameLaunchCoordinator，它只匯出這六個名稱', () => {
   assert.deepEqual(Object.keys(gameLaunchCoordinator).sort(),
     ['SUPPORTED_START_LAUNCHERS', 'assertGuildChannel', 'catalogStatus', 'endOwnSoloGame', 'showUnifiedGameStatus', 'startUnifiedGame']);
-  // A regular expression, not the text itself: the export check reads every require('...') it finds in a test file,
-  // string or not, as a dependency of that file.
-  assert.match(
-    fs.readFileSync(path.join(__dirname, '..', 'src', 'systems', 'games', 'unifiedGameRuntime.js'), 'utf8'),
-    /^module\.exports = require\('\.\.\/\.\.\/coordinators\/gameLaunchCoordinator'\);\n$/u,
-  );
 });
 
 test('賭場與決鬥塔台的啟動函式實作在 systems 模組，指令檔的相容匯出與新模組是同一個函式', () => {
@@ -664,7 +655,7 @@ test('賭場與決鬥塔台的啟動函式實作在 systems 模組，指令檔�
   assert.ok(duelCommand.executeDuelTowerGame === duelTowerLaunch.executeDuelTowerGame);
 });
 
-// The two ways into a launch: /board start (through unifiedGameRuntime) and the launcher that the casino and duel-tower
+// The two ways into a launch: /board start (through gameLaunchCoordinator) and the launcher that the casino and duel-tower
 // command files export under their old names. A launch is recorded under its interaction id, so the same id sent
 // through both paths makes the second one a replay of the first: the random outcome is fixed and the replies can be
 // compared exactly. The two orders cover each path both as the real run and as the replay.

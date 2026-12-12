@@ -276,7 +276,6 @@ const ADAPTER_ROOTS = Object.freeze(['src/games']);
 // one-line forward; R8 then keeps production code from loading it, so nothing inside depends on the old path.
 const ADAPTER_FILES = Object.freeze([
   'src/systems/community/calendarSystem.js',
-  'src/systems/games/unifiedGameRuntime.js',
   'src/systems/reminders/reminderSystem.js',
 ]);
 // An adapter is one forwarding line, or the three-line form of a command-line script that also
