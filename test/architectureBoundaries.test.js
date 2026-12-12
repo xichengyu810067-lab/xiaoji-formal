@@ -192,52 +192,59 @@ test('R3 refuses systems and services that load a coordinator and coordinators t
   assertBlocks(root, 'R3', /R3 new violation: src\/systems\/work\/a\.js:1 loads the coordinator src\/coordinators\/reward\.js/u);
 });
 
-// A module that moved into src/coordinators leaves an adapter at its old path for outside callers. The
-// registered adapters (ADAPTER_FILES) stand in for it: src/systems/games/unifiedGameRuntime.js,
-// src/systems/community/calendarSystem.js and src/systems/reminders/reminderSystem.js are registered,
-// src/services/unregistered.js is not.
+// A module that moved into src/coordinators leaves an adapter at its old path for outside callers. No
+// registered adapter forwards to a coordinator today, so the registered adapters (ADAPTER_FILES) stand in
+// for one: src/systems/community/calendarSystem.js and src/systems/reminders/reminderSystem.js are
+// registered, src/services/unregistered.js is not.
 test('R3 lets a registered one-line adapter forward to a coordinator, and exempts nothing else', (t) => {
   const root = makeProject(t, {
     'src/coordinators/launch.js': STUB,
-    'src/coordinators/other.js': STUB,
     // Exempt: registered, and a one-line forward (in both forms R8 accepts).
-    'src/systems/games/unifiedGameRuntime.js': forward('../../coordinators/launch'),
-    'src/systems/community/calendarSystem.js': cliForward('../../coordinators/launch'),
+    'src/systems/community/calendarSystem.js': forward('../../coordinators/launch'),
+    'src/systems/reminders/reminderSystem.js': cliForward('../../coordinators/launch'),
     // Not exempt: the same file when it is not registered, and any other file that loads a coordinator.
     'src/services/unregistered.js': forward('../coordinators/launch'),
     'src/systems/work/w.js': loads('../../coordinators/launch'),
-    // Not exempt: a registered adapter that is more than a one-line forward loses the exemption for
-    // every load it has, the forward included. R8 reports its format.
-    'src/systems/reminders/reminderSystem.js': `${forward('../../coordinators/launch')}${loads('../../coordinators/other')}`,
   });
   assert.deepEqual(found(root, 'R3'), [
     'src/services/unregistered.js -> src/coordinators/launch.js',
-    'src/systems/reminders/reminderSystem.js -> src/coordinators/launch.js',
-    'src/systems/reminders/reminderSystem.js -> src/coordinators/other.js',
     'src/systems/work/w.js -> src/coordinators/launch.js',
   ]);
-  assert.deepEqual(found(root, 'R8'), ['src/systems/reminders/reminderSystem.js -> format']);
+  assert.deepEqual(found(root, 'R8'), []);
   assertBlocks(root, 'R3', /R3 new violation: src\/services\/unregistered\.js:1 loads the coordinator src\/coordinators\/launch\.js/u);
-  assertBlocks(root, 'R8', /R8 new violation: src\/systems\/reminders\/reminderSystem\.js:1 is a registered adapter but is not a one-line forward/u);
+
+  // Not exempt: a registered adapter that is more than a one-line forward loses the exemption for
+  // every load it has, the forward included. R8 reports its format.
+  const longer = makeProject(t, {
+    'src/coordinators/launch.js': STUB,
+    'src/coordinators/other.js': STUB,
+    'src/systems/reminders/reminderSystem.js': `${forward('../../coordinators/launch')}${loads('../../coordinators/other')}`,
+  });
+  assert.deepEqual(found(longer, 'R3'), [
+    'src/systems/reminders/reminderSystem.js -> src/coordinators/launch.js',
+    'src/systems/reminders/reminderSystem.js -> src/coordinators/other.js',
+  ]);
+  assert.deepEqual(found(longer, 'R8'), ['src/systems/reminders/reminderSystem.js -> format']);
+  assertBlocks(longer, 'R8', /R8 new violation: src\/systems\/reminders\/reminderSystem\.js:1 is a registered adapter but is not a one-line forward/u);
 });
 
 test('R8 keeps production code from loading an adapter that forwards to a coordinator', (t) => {
   const root = makeProject(t, {
     'src/coordinators/launch.js': STUB,
-    'src/systems/games/unifiedGameRuntime.js': forward('../../coordinators/launch'),
+    'src/systems/community/calendarSystem.js': forward('../../coordinators/launch'),
     'src/systems/economy/coinService.js': STUB,
     'src/systems/reminders/reminderSystem.js': forward('../economy/coinService'),
     // Entry code and a system alike must load the coordinator itself.
-    'src/commands/board.js': loads('../systems/games/unifiedGameRuntime', '../systems/reminders/reminderSystem'),
-    'src/systems/work/runtime.js': loads('../games/unifiedGameRuntime'),
+    'src/commands/board.js': loads('../systems/community/calendarSystem', '../systems/reminders/reminderSystem'),
+    'src/systems/work/runtime.js': loads('../community/calendarSystem'),
     // Tests may use the old path, and the adapter of a module that is not a coordinator may be loaded.
-    'test/uses.test.js': loads('../src/systems/games/unifiedGameRuntime'),
+    'test/uses.test.js': loads('../src/systems/community/calendarSystem'),
   });
   assert.deepEqual(found(root, 'R8'), [
-    'src/commands/board.js -> src/systems/games/unifiedGameRuntime.js',
-    'src/systems/work/runtime.js -> src/systems/games/unifiedGameRuntime.js',
+    'src/commands/board.js -> src/systems/community/calendarSystem.js',
+    'src/systems/work/runtime.js -> src/systems/community/calendarSystem.js',
   ]);
-  assertBlocks(root, 'R8', /R8 new violation: src\/commands\/board\.js:1 loads the adapter src\/systems\/games\/unifiedGameRuntime\.js, which only forwards to a coordinator/u);
+  assertBlocks(root, 'R8', /R8 new violation: src\/commands\/board\.js:1 loads the adapter src\/systems\/community\/calendarSystem\.js, which only forwards to a coordinator/u);
   // The adapter itself is not an R3 violation, and so loading it is not an R3 violation either.
   assert.deepEqual(found(root, 'R3'), []);
 });
