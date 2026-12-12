@@ -22,7 +22,7 @@ const {
   withCoinDatabase,
   withCoinTransaction,
 } = require('../src/systems/economy/storage/coinDatabase');
-const { createPublicEffectAuthority } = require('../src/platform/publicEffectGrant');
+const { createPublicEffectAuthority } = require('../src/systems/safety/publicEffectAuthority');
 const { createEgressLimiter } = require('../src/platform/egressLimiter');
 const {
   deadLetterFeatureOutbox,

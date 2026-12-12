@@ -19,7 +19,7 @@ process.env.XIAOJI_AUDIT_DATA_PATH = AUDIT_PATH;
 process.env.XIAOJI_INVITER_WHITELIST_PATH = WHITELIST_PATH;
 
 const auditService = require('../src/systems/admission/auditService');
-const { createPublicEffectAuthority } = require('../src/platform/publicEffectGrant');
+const { createPublicEffectAuthority } = require('../src/systems/safety/publicEffectAuthority');
 const adapter = require('../src/platform/publicEffectAdapter');
 
 const SRC = path.join(__dirname, '..', 'src');

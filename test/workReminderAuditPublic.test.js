@@ -22,7 +22,7 @@ const {
 } = require('../src/systems/economy/storage/coinDatabase');
 const logger = require('../src/utils/logger');
 const workCommand = require('../src/commands/work');
-const { createPublicEffectAuthority } = require('../src/platform/publicEffectGrant');
+const { createPublicEffectAuthority } = require('../src/systems/safety/publicEffectAuthority');
 const { configurePublicEffectAdapter } = require('../src/platform/publicEffectAdapter');
 const { STATEMENT_SQL } = require('../src/systems/safety/ledgerStore');
 const {

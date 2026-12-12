@@ -22,7 +22,7 @@
 
 ## 1. 全貌：五層與載入方向
 
-小吉的程式分成五層。載入方向只往下：上面的層可以載入下面的層，下面的層不載入上面的層。這是目標方向；目前還有少數既有的例外，記在第 4.3 節與基線檔裡，只會減少、不會增加。
+小吉的程式分成五層。載入方向只往下：上面的層可以載入下面的層，下面的層不載入上面的層。這是目標方向，由 `npm run check` 檢查。1.3.7 清掉了最後幾個載入方向的例外（第 4.3 節），基線檔裡剩下的是資料表的例外（第 4.2 節）；由規則本身放行的只有 `src/platform/runtimeDataPreflight.js`（第 2.5 節）。例外只會減少、不會增加。
 
 ```
 入口        src/index.js、src/loadCommands.js、deploy-commands.js
@@ -203,9 +203,9 @@
 
 - **位置**：`src/systems/safety/`。
 - **資料表**：`identity`、`operations`、`reaction_fences`、`watermarks`，在各帳本自己的 SQLite 檔案裡，定義在 `ledgerFormat.js`，由 `ledgerStore.js` 建立。
-- **內容**：帳本儲存（`ledgerStore.js`、`sideEffectLedger.js`、`ledgerLayout.js`、`ledgerBootstrap.js`）、執行器（`welcomeSideEffectRuntime.js`、`publicSideEffectRuntime.js`、`ownerSafetyNotifier.js`）、事件來源證明（`workPenaltySource.js`、`workReminderSource.js`、`chainReactionFence.js`）、生命週期與警示（`protectedEffects.js`、`ledgerAlerts.js`、`ledgerEscalation.js`、`ownerDmStartGuard.js`），以及突發停運恢復後的通知（`outageMonitor.js`、`outageNotice.js`，不是帳本用途，第 7 節末）。細節見第 7 節。
+- **內容**：帳本儲存（`ledgerStore.js`、`sideEffectLedger.js`、`ledgerLayout.js`、`ledgerBootstrap.js`）、執行器（`welcomeSideEffectRuntime.js`、`publicSideEffectRuntime.js`、`ownerSafetyNotifier.js`）、公開副作用的授權（`publicEffectAuthority.js`：把可信的 Discord 事件變成一次性的授權，執行器送出前逐一核對；來源證明在需要時才載入）、事件來源證明（`workPenaltySource.js`、`workReminderSource.js`、`chainReactionFence.js`）、生命週期與警示（`protectedEffects.js`、`ledgerAlerts.js`、`ledgerEscalation.js`、`ownerDmStartGuard.js`），以及突發停運恢復後的通知（`outageMonitor.js`、`outageNotice.js`，不是帳本用途，第 7 節末）。細節見第 7 節。
 - **帳本儲存的檔案**：`ledgerStore.js` 是帳本儲存的入口，1.3.7 把 `LedgerStore` 類別以外的部分拆成幾個同目錄的檔案，對外的匯出與載入路徑都不變：`ledgerFormat.js`（格式 2 固定的部分：格式與結構版本、帳本種類、狀態、保留期限與大小上限、見證檔的版面、讀取的 SQLite 結果碼、ID 與雜湊的樣式、各部分共用的錯誤型別 `LedgerStoreError`、SHA-256 與鏈的計算，以及 SQLite 的資料表結構）、`ledgerInputChecks.js`（檢查呼叫端給的東西：代號、文字、時間、數量與 Discord ID，不在遠端的絕對路徑（UNC、裝置路徑、網路或 FUSE 檔案系統），時鐘，只在 Node 測試執行器裡才接受的測試選項，以及記錄器）、`ledgerFiles.js`（帳本在磁碟上的檔案：這個行程開著的資料庫（`OPEN_DATABASES`）、路徑上沒有符號連結、目錄連結或硬連結的真實目錄與一般檔案、檔案識別、目錄的 fsync、會重試的改名、資料庫與見證檔的位置，以及 SQLite 開檔前對 100 位元組標頭的檢查）、`ledgerWitness.js`（見證檔：每個檔案兩個 256 位元組的槽，就地改寫並 fsync，記下最後一步的計數與鏈頭；槽的編碼與解碼、讀取與檢查見證檔、和資料庫的連續性檢查，以及建立、開啟、寫入與關閉見證檔）、`ledgerDatabase.js`（SQLite 連線：把 SQLite 的失敗轉成帳本錯誤、開啟資料庫（獨占鎖、WAL、完整同步）、結構檢查、身分列、呼叫端預期的身分與最後記下的狀態的檢查、資料列的轉換、預先準備的 SQL，以及操作輸入與結果的檢查）、`ledgerInspection.js`（給維運用的唯讀檢查 `inspectLedgerStore`，`scripts/safety-ledger.js status` 用它；不開機、不復原、不修剪，也不寫見證檔）。`ledgerStore.js` 自己留下`LedgerStore` 類別（每一個耐久步驟）、`snapshotOpenLedger`，以及 `createLedgerStore` 與 `openLedgerStore`。
-- **誰可以載入**：`src/index.js`（組裝）、`src/platform/publicEffectGrant.js`（延遲載入來源證明，是 R5 的例外）、接龍服務與社群的 `featurePlatformService.js`（讀寫反應圍欄）、工作系統（來源證明）。
+- **誰可以載入**：`src/index.js`（組裝，也建立公開副作用的授權）、接龍服務與社群的 `featurePlatformService.js`（讀寫反應圍欄）、工作系統（來源證明）。
 
 #### schedule（提醒與個人行事曆）
 
@@ -269,12 +269,12 @@ R1 列管的儲存引擎有下列幾個；入口程式不可以直接載入它�
 | 類別 | 檔案 |
 | --- | --- |
 | 出口防護與限流 | `egressGuard.js`、`egressLimiter.js`、`protectedRest.js`、`discordRoute.js`、`linkPolicy.js`（對外文字的連結規則，包含沒有 `https://` 的名稱）、`safetyEventCatalog.js` |
-| 執行情境與授權 | `hostOperationContext.js`、`extensionContext.js`、`identityContext.js`、`publicEffectGrant.js`、`publicEffectAdapter.js` |
+| 執行情境與授權 | `hostOperationContext.js`、`extensionContext.js`、`identityContext.js`、`publicEffectGrant.js`（授權共用的雜湊、穩定 JSON 與 snowflake 時間；授權本身在安全系統）、`publicEffectAdapter.js` |
 | 資料路徑與啟動檢查 | `dataPaths.js`、`personalDataPaths.js`、`retainedDataSource.js`、`retainedJsonFile.js`（`src/data/` 底下小型 JSON 記錄的合併寫入與損毀回退）、`runtimeDataPreflight.js`、`startupSequence.js`、`commandRegistryAudit.js` |
 | 本機隔離測試（test-control） | 全部 `testControl*.js` |
 | 工具（`src/utils/`） | `env.js`、`logger.js`、`botMember.js`（小吉自己的完整成員，見第 2.3 節 community）、`moderation.js`、`ownerOnly.js`、`taipeiClock.js`、`targetGuild.js`、`weatherNLP.js`、`guildConfig.js`、`dailyEventStatus.js`、`replyLengthGuard.js` |
 
-`src/platform/runtimeDataPreflight.js` 是唯一被 R5 整個放行的平台檔案：它負責組裝啟動前的資料檢查，所以會載入吉幣資料庫、審核資料契約、提醒、行事曆與對話封存的模組。其餘仍存在的例外見第 4.3 節。
+`src/platform/runtimeDataPreflight.js` 是唯一被 R5 整個放行的平台檔案：它負責組裝啟動前的資料檢查，所以會載入吉幣資料庫、審核資料契約、提醒、行事曆與對話封存的模組。其他平台與工具檔案沒有例外（第 4.3 節）。
 
 #### 回覆長度保護（顯示層）
 
@@ -383,11 +383,7 @@ R6 記在基線裡的例外，是檔案直接在 SQL 裡寫了不屬於它的資
 
 ### 4.3 其他仍存在的例外
 
-這些也記在基線裡；目前的條目用 `node scripts/architecture-facts.js baseline R5` 查。
-
-| 規則 | 內容 |
-| --- | --- |
-| R5 | `src/platform/publicEffectGrant.js` 在公開副作用授權路徑上，延遲載入安全系統的幾個模組。 |
+目前沒有：基線裡只剩第 4.2 節的 R6 條目，用 `node scripts/architecture-facts.js baseline` 確認。最後一批是 R5：公開副作用的授權原本在 `src/platform/publicEffectGrant.js`，延遲載入安全系統的來源證明；1.3.7 把授權搬進安全系統（`src/systems/safety/publicEffectAuthority.js`，延遲載入照舊），平台檔只留雜湊、穩定 JSON 與 snowflake 時間這些共用工具，三筆例外一起刪除。
 
 ## 5. 邊界規則 R1 到 R10 與棘輪
 
@@ -564,10 +560,10 @@ node scripts/check-boundaries.js --rule R6    # 只跑一條規則（可重複�
 - 副作用不直接呼叫 Discord：先經過帳本，帳本記下「開始送出」之後才送；結果不明的絕不重送。
 - 公開用途（扣薪通知、提醒私訊兩個、休眠的自動離群、兩個接龍反應）共用 `PublicSideEffectRuntime`，每個用途一份帳本、一個工作者；歡迎與擁有者通知各有自己的執行器。三個執行器都由 `src/index.js` 建立，經由 `protectedEffects.js` 管理啟動、身分核對與停止。兩個用途自己數次數：自動離群每小時最多 3 個、每 24 小時最多 10 個，私訊頻道準備每小時最多 30 次；都從各自帳本的列算起（重新啟動不歸零），超過就在排隊與寫入之前回 `deferred`；同一個上限在排隊時、呼叫端的 begin 與進入網路前各檢查一次（同時排隊的請求不會一起通過，呼叫端包起或吞掉 begin 的錯誤仍延後，讀不到上限時該用途停止，授權與網路入口之間上限被填滿則延後且不寫入），`test/publicSideEffectsRuntime.test.js` 把這幾個數字與「超過不寫、不送」鎖住。
 - 擁有者通知共用 `owner-safety` 這一份帳本與同一個執行器，但預算分成五組：安全事件與帳本警示共用 `owner-notice`（每分鐘 1 則、每小時 6 則、每天 24 則）；四個擁有者事件各有一組，成員退出 `owner-member-leave`（2／12／48）、新伺服器加入 `owner-guild-join`（1／6／24）、停運恢復 `owner-outage`（1／2／4）、安全警示 `owner-security`（3／20／60）。安全警示的合併時間窗是一小時（其他類別 10 分鐘）：記憶體用 `ownerSafetyNotifier.js` 的 `CATEGORY_MERGE_WINDOW_MS`，帳本用 `sideEffectLedger.js` 的 `OWNER_MERGE_WINDOWS_MS`，合併鍵 `owner-security-v1:{群組 ID 或 dm}:{類別}`，所以重新啟動後一小時內也不會重複私訊。數字只定義在 `sideEffectLedger.js` 的 `OWNER_BUDGET_POLICIES`，`ownerSafetyNotifier.js` 的記憶體額度（`CATEGORY_BUDGETS`）引用同一份。帳本資料列沒有類別欄位，持久的額度計數只看（用途、`target`、時間），所以新類別的 `target` 是擁有者 ID 加後綴（`:member-leave`、`:guild-join`、`:outage`、`:security`），帳本在綁定時檢查類別與後綴相符；舊資料列沒有後綴，自然不計入新類別，不需要遷移。這不是新的帳本用途：用途數量、資料表與格式版本都不變。四個事件的固定文字與動作名稱（`owner-event-notification`）與安全事件分開，狀態頁與測試對 `owner-safety-notification` 的過濾不會算到它們。
-- 需要送出的服務不載入執行器，而是經由 `src/platform/publicEffectAdapter.js` 取得這個行程的執行器與簽發者；授權由 `src/platform/publicEffectGrant.js` 管。這是為了讓服務不必載入安全系統。
+- 需要送出的服務不載入執行器，而是經由 `src/platform/publicEffectAdapter.js` 取得這個行程的執行器與簽發者；授權由 `src/systems/safety/publicEffectAuthority.js` 管，`src/index.js` 建立這個行程唯一的一份。這是為了讓服務不必載入安全系統。
 - 帳本放在資料根底下的 `safety/` 與 `safety-witness/`，位置的決定方式見第 10 節。
 
-動到帳本用途時會碰到的地方：用途 id 寫在 `src/systems/safety/ledgerLayout.js` 的 `SAFETY_LEDGER_PURPOSES` 與 `src/systems/safety/sideEffectLedger.js` 的 `PUBLIC_PURPOSES`；公開用途送出的請求內容寫在 `publicSideEffectRuntime.js` 的 `PURPOSES`；來源證明模組、`publicEffectGrant.js` 的授權、`docs/OPERATIONS.md` 的用途表與 `.env.example` 的說明都要同步。這會改變資料根裡的檔案配置與啟動時的三方核對，動手前先讀 docs/OPERATIONS.md 對應章節。
+動到帳本用途時會碰到的地方：用途 id 寫在 `src/systems/safety/ledgerLayout.js` 的 `SAFETY_LEDGER_PURPOSES` 與 `src/systems/safety/sideEffectLedger.js` 的 `PUBLIC_PURPOSES`；公開用途送出的請求內容寫在 `publicSideEffectRuntime.js` 的 `PURPOSES`；來源證明模組、`publicEffectAuthority.js` 的授權、`docs/OPERATIONS.md` 的用途表與 `.env.example` 的說明都要同步。這會改變資料根裡的檔案配置與啟動時的三方核對，動手前先讀 docs/OPERATIONS.md 對應章節。
 
 ### 突發停運恢復後的通知（不是帳本用途）
 

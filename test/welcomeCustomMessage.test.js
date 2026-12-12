@@ -5,7 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 
 // A server's own welcome text: the rules in platform/welcomeMessage.js, the gate that lets a welcome through
-// (publicEffectGrant.js), the service that fills the text in, and the /set-welcome command that stores it.
+// (publicEffectAuthority.js), the service that fills the text in, and the /set-welcome command that stores it.
 // The retained-data root has to be set before anything loads guildConfig, and it only decides the file outside
 // test-control mode.
 delete process.env.XIAOJI_RUNTIME_MODE;
@@ -22,7 +22,7 @@ const {
   safeServerName,
   validateWelcomeTemplate,
 } = require('../src/platform/welcomeMessage');
-const { createPublicEffectAuthority } = require('../src/platform/publicEffectGrant');
+const { createPublicEffectAuthority } = require('../src/systems/safety/publicEffectAuthority');
 const { formatWelcomeMessage, handleGuildMemberWelcome } = require('../src/systems/community/welcomeService');
 const setWelcomeCommand = require('../src/commands/set-welcome');
 const guildConfig = require('../src/utils/guildConfig');

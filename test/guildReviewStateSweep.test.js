@@ -44,7 +44,7 @@ const {
   withCoinTransaction,
 } = require('../src/systems/economy/storage/coinDatabase');
 const memoryService = require('../src/systems/conversation/projection');
-const { createPublicEffectAuthority } = require('../src/platform/publicEffectGrant');
+const { createPublicEffectAuthority } = require('../src/systems/safety/publicEffectAuthority');
 const { configurePublicEffectAdapter } = require('../src/platform/publicEffectAdapter');
 const { captureDiscordEventContext, runWithHostOperationContext } = require('../src/platform/hostOperationContext');
 const { createWelcomedMembers, setWelcomedMembersForTests } = require('../src/systems/community/welcomedMembers');

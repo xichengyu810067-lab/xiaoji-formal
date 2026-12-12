@@ -125,7 +125,7 @@ function createAttackSession({
   function armPublicSideEffects() {
     const { createSyntheticRest } = require('../fixtures/syntheticRest');
     const { initializePublicLedgers, openPublicLedgers } = require('../fixtures/publicLedgers');
-    const { createPublicEffectAuthority } = require('../../src/platform/publicEffectGrant');
+    const { createPublicEffectAuthority } = require('../../src/systems/safety/publicEffectAuthority');
     const { configurePublicEffectAdapter } = require('../../src/platform/publicEffectAdapter');
     const { configureChainReactionFence } = require('../../src/systems/safety/chainReactionFence');
     const { PublicSideEffectRuntime } = require('../../src/systems/safety/publicSideEffectRuntime');

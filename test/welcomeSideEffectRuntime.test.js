@@ -8,7 +8,7 @@ const { makeRealTempDir, removeRealTempDir } = require('./support/realTempDir');
 const { createTestControlEgress } = require('../src/platform/testControlEgress');
 const { createSyntheticRest } = require('./fixtures/syntheticRest');
 const { captureDiscordEventContext } = require('../src/platform/hostOperationContext');
-const { createPublicEffectAuthority } = require('../src/platform/publicEffectGrant');
+const { createPublicEffectAuthority } = require('../src/systems/safety/publicEffectAuthority');
 const { STATEMENT_SQL } = require('../src/systems/safety/ledgerStore');
 const {
   initializePublicPurposeLedger,

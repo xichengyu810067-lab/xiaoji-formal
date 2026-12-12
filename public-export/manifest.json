@@ -415,6 +415,7 @@
     "src/systems/safety/protectedEffects.js",
     "src/systems/safety/welcomeSideEffectRuntime.js",
     "src/systems/safety/publicSideEffectRuntime.js",
+    "src/systems/safety/publicEffectAuthority.js",
     "src/systems/safety/workPenaltySource.js",
     "src/systems/safety/workReminderSource.js",
     "src/systems/safety/chainReactionFence.js",
