@@ -537,6 +537,7 @@
     "src/systems/casino/casinoFacilityService.js",
     "src/systems/casino/casinoService.js",
     "src/systems/casino/venueService.js",
+    "src/systems/community/discord/chainChannelAccess.js",
     "src/systems/community/discord/numberChainLaunch.js",
     "src/systems/community/discord/wordChainLaunch.js",
     "src/systems/community/pollService.js",

@@ -259,35 +259,6 @@ function normalizeWorkDays(days) {
   return workDays;
 }
 
-function insertJobWithCycle(api, { guildId, userId, jobType, workDays, startAt, payAt }) {
-  const totalSalary = jobType.salary * workDays;
-
-  api.run(
-    `INSERT INTO coin_jobs (
-      guild_id, user_id, job_name, job_role_id, daily_salary, work_days, total_salary,
-      status, is_paid, start_at, pay_at, last_contribution_at, today_task_count,
-      today_completed_task_count, no_work_available_today, payroll_status, created_at, updated_at
-    ) VALUES (?, ?, ?, NULL, ?, ?, ?, ?, 0, ?, ?, NULL, 0, 0, 0, ?, ?, ?)`,
-    [
-      guildId,
-      userId,
-      jobType.name,
-      jobType.salary,
-      workDays,
-      totalSalary,
-      JOB_STATUS.ACTIVE,
-      startAt,
-      payAt,
-      PAYROLL_STATUS.PENDING,
-      startAt,
-      startAt,
-    ]
-  );
-
-  const id = Number(api.get('SELECT last_insert_rowid() AS id').id);
-  return mapJob(api.get('SELECT * FROM coin_jobs WHERE id = ?', [id]));
-}
-
 function mapJob(row) {
   return {
     id: Number(row.id),
@@ -489,10 +460,6 @@ function normalizeDescription(value, fallback = '未提供內容') {
   return String(value || '').trim().slice(0, MAX_DESCRIPTION_LENGTH) || fallback;
 }
 
-function normalizeTaskType(value) {
-  return String(value || 'work_report').trim().slice(0, 80) || 'work_report';
-}
-
 function parseJsonArray(value) {
   if (!value) {
     return [];
@@ -537,30 +504,6 @@ function normalizeExternalServerCount(value) {
   }
 
   return count;
-}
-
-function getExpectedChannelName(jobName) {
-  return getJobType(jobName)?.reportChannelName || null;
-}
-
-function normalizeChannelName(value) {
-  return String(value || '').trim().replace(/^#/, '').toLowerCase();
-}
-
-function assertCorrectReportChannel(jobName, channelName) {
-  const expectedChannelName = getExpectedChannelName(jobName);
-
-  if (!expectedChannelName || !channelName) {
-    return;
-  }
-
-  if (normalizeChannelName(channelName) !== normalizeChannelName(expectedChannelName)) {
-    throw new CoinServiceError(
-      'WRONG_WORK_CHANNEL',
-      `這份工作應該提交到 \`#${expectedChannelName}\`，請移至正確頻道後重新提交。`,
-      { expectedChannelName }
-    );
-  }
 }
 
 function isLockedSubmission(row) {
