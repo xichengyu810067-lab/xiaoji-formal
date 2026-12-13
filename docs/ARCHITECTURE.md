@@ -22,7 +22,7 @@
 
 ## 1. 全貌：五層與載入方向
 
-小吉的程式分成五層。載入方向只往下：上面的層可以載入下面的層，下面的層不載入上面的層。這是目標方向，由 `npm run check` 檢查。1.3.7 清掉了最後幾個載入方向的例外（第 4.3 節），基線檔裡剩下的是資料表的例外（第 4.2 節）；由規則本身放行的只有 `src/platform/runtimeDataPreflight.js`（第 2.5 節）。例外只會減少、不會增加。
+小吉的程式分成五層。載入方向只往下：上面的層可以載入下面的層，下面的層不載入上面的層。這是目標方向，由 `npm run check` 檢查。1.3.7 清掉了載入方向的例外（第 4.3 節）與資料表的例外（第 4.2 節），基線檔現在是空的；由規則本身放行的只有 `src/platform/runtimeDataPreflight.js`（第 2.5 節）。例外只會減少、不會增加。
 
 ```
 入口        src/index.js、src/loadCommands.js、deploy-commands.js
@@ -128,13 +128,13 @@
 
 - **位置**：`src/systems/economy/`。吉幣資料庫在 `src/systems/economy/storage/`（第 2.4 節）；吉幣相關回覆的格式與錯誤訊息在 `src/systems/economy/coinPresentation.js`；`/coin-admin add` 對使用者與身分組加幣的確認在 `src/systems/economy/coinAdminAddService.js`（1.3.7 從 `src/services/` 搬入）。
 - **資料表**：`coin_*`（工作家族的除外）、`chip_*`、`luxury_*`、`casino_loans`、`casino_ledger`。
-- **對外介面**：`src/systems/economy/coinService.js`（玩家、伺服器經濟設定、商店、交易類型）、`src/systems/economy/coinWalletService.js`（`mutateWalletWithApi`、`readWalletBalancesWithApi`）、`src/systems/economy/chipService.js`、`src/systems/economy/bankService.js`、`src/systems/economy/luxuryService.js`、`src/systems/economy/coinCampaignService.js`（擁有者發幣活動的預覽與發放）、`src/systems/economy/loans.js`（賭場借款）、`src/systems/economy/casinoLedger.js`（賭場帳的寫入）、`src/systems/economy/transactionReasons.js`（交易原因的名稱）。
+- **對外介面**：`src/systems/economy/coinService.js`（玩家、伺服器經濟設定、商店、交易類型；`listOwnedShopItemsWithApi`、`readOwnedShopItemWithApi` 在呼叫者交易裡讀玩家持有的某一類商品，決鬥塔用來讀武器）、`src/systems/economy/coinWalletService.js`（`mutateWalletWithApi`、`readWalletBalancesWithApi`）、`src/systems/economy/chipService.js`、`src/systems/economy/bankService.js`、`src/systems/economy/luxuryService.js`、`src/systems/economy/coinCampaignService.js`（擁有者發幣活動的預覽與發放）、`src/systems/economy/loans.js`（賭場借款）、`src/systems/economy/casinoLedger.js`（賭場帳的寫入；`listCasinoHistoryRowsWithApi` 讀玩家的賭場紀錄）、`src/systems/economy/transactionReasons.js`（交易原因的名稱）。
 - **付款閘門**：`/coin-admin add` 對身分組加幣時，確認鈕按下後會逐一替成員入帳。`applyOwnerCampaign`（`src/systems/economy/coinCampaignService.js`）接受選用的 `paymentGate`，它只有兩個同步函式：`open(api)` 在每一筆入帳的交易裡、入帳之前執行，丟出錯誤就停止整批發放（已入帳的不撤銷）；`paid(api)` 在新入帳之後、同一筆交易裡執行，讓「入帳」與「狀態改為進行中」一起提交或一起回滾。實際的閘門是 `src/systems/economy/coinAdminAddService.js` 的 `roleAddPaymentGate(operationId)`，由 `src/commands/coin-admin.js` 傳入。效果是：這筆加幣在第一個成員入帳之前一直是 `pending`，可以取消；第一筆入帳的同一個交易就把它改成 `partial`，之後只能繼續、不能取消；取消只在 `pending` 時才會提交。閘門的步驟如果回傳 Promise，整批以 `INVALID_ARGUMENT` 停止，那一筆入帳回滾。狀態存在 `coin_admin_add_confirmations`（`pending`、`partial`、`completed`、`cancelled`），指令端把 `ADD_CONFIRMATION_CLOSED` 回覆成固定說明並移除確認鈕。測試在 `test/coinAdminCampaign.test.js`。
 - **誰可以載入**：入口、協調器、其他系統都可以。呼叫者直接載入 `src/systems/economy/` 的模組。經濟自己不可以載入賭場、工作、遊戲、社群、對話（R4）。
 
 #### casino（賭場、場館、決鬥塔）
 
-- **位置**：`src/systems/casino/`：賭場遊戲 `casinoService.js`、住宿與決鬥塔 `casinoFacilityService.js`、場館的菜單與訂單 `venueService.js`（三者在 1.3.7 從 `src/services/` 搬入），以及 `venueOrders.js`、`venueMembership.js`、`discord/casinoLaunch.js`、`discord/duelTowerLaunch.js`。`casinoFacilityService.js` 直接讀經濟的商店與庫存表、`casinoService.js` 直接讀經濟的 `casino_ledger`，是 R6 的例外（第 4.2 節）。
+- **位置**：`src/systems/casino/`：賭場遊戲 `casinoService.js`、住宿與決鬥塔 `casinoFacilityService.js`、場館的菜單與訂單 `venueService.js`（三者在 1.3.7 從 `src/services/` 搬入），以及 `venueOrders.js`、`venueMembership.js`、`discord/casinoLaunch.js`、`discord/duelTowerLaunch.js`。`casinoFacilityService.js` 讀玩家的武器、`casinoService.js` 讀賭場紀錄，都經由經濟的 `*WithApi` 讀取函式（第 4.2 節）。
 - **資料表**：`casino_games`、`casino_blackjack_sessions`、`casino_duel_tower_runs*`、`casino_lodging_bookings`、`casino_venue_*`。`casino_ledger` 與 `casino_loans` 屬於經濟。
 - **對外介面**：`executeCasinoGame`（`src/systems/casino/discord/casinoLaunch.js`）、`executeDuelTowerGame`（`src/systems/casino/discord/duelTowerLaunch.js`）；`src/systems/casino/venueOrders.js` 全是 `*WithApi` 函式，讓工作系統處理場館任務時讀場館訂單；`src/systems/casino/venueMembership.js`（`verifyVenueMembers`）在指派場館工作人員前核實對方是這個伺服器的真人成員，失敗時丟出經濟的 `CoinServiceError`（`VENUE_MEMBERSHIP_UNVERIFIED`、`VENUE_STAFF_IS_BOT`）。
 - **誰可以載入**：`src/commands/casino.js`、`src/commands/casino-lobby.js`、`src/commands/casino-venue.js`、`src/commands/duel-tower.js`、`src/commands/board.js`（下注上限）、`src/events/interactionCreate.js`（二十一點按鈕）、`src/events/ready.js`（借款利息、逾時的二十一點與場館訂單）、`gameLaunchCoordinator.js` 與工作系統。
@@ -161,11 +161,11 @@
 
 #### community（社群活動）
 
-- **位置**：`src/systems/community/`。`chains/` 是數字接龍與文字接龍：`numberChainService.js`、`wordChainService.js`，兩者共用的開局、停止、狀態與答對反應 `chainRound.js`，算式解析 `numberExpressionService.js`、詞庫 `wordChainLexicon.js`、詞語判定 `wordChainJudge.js`、反應送出 `chainReactionDelivery.js`。`daily/` 是每日猜謎與每日議題：`dailyRiddleService.js`、`dailyDiscussionService.js`、各自的語料 `dailyRiddleCorpus.js`、`dailyDiscussionCorpus.js`，以及兩者共用的排程、認領、成員訊息判斷與 Discord 查找 `dailyEventKit.js`。另外有投票 `pollService.js`、新版本公告 `releaseAnnouncementService.js`、新人歡迎 `welcomeService.js`（三者在 1.3.7 從 `src/services/` 搬入）、功能平台 `featurePlatformService.js`（功能設定、健康、用量與待送佇列；1.3.7 拆出獎勵帳本後搬入）、訊息功能路由 `messageFeatureRouter.js`、`discord/wordChainLaunch.js`、`discord/numberChainLaunch.js`、`sparkRelay/`、轉接檔 `calendarSystem.js`、`welcomedMembers.js`、`memberLeaveNotices.js`。
-- **資料表**：`text_chain_*`、`number_chain_*`（`chains/`）、`daily_*`（`daily/`）、`github_releases`、`release_announcement_*`，以及功能平台的 `feature_*`（設定、健康、待送佇列、用量）。`feature_*` 的表名只有 `featurePlatformService.js` 寫出：接龍與每日活動經由它的 `*WithApi` 介面，在自己的交易裡讀寫自己的設定列。
+- **位置**：`src/systems/community/`。`chains/` 是數字接龍與文字接龍：`numberChainService.js`、`wordChainService.js`，兩者共用的開局、停止、狀態與答對反應 `chainRound.js`，算式解析 `numberExpressionService.js`、詞庫 `wordChainLexicon.js`、詞語判定 `wordChainJudge.js`、反應送出 `chainReactionDelivery.js`，以及接龍以外的程式讀接龍表用的 `chainRows.js`。`daily/` 是每日猜謎與每日議題：`dailyRiddleService.js`、`dailyDiscussionService.js`、各自的語料 `dailyRiddleCorpus.js`、`dailyDiscussionCorpus.js`，以及兩者共用的排程、認領、成員訊息判斷與 Discord 查找 `dailyEventKit.js`。另外有投票 `pollService.js`、新版本公告 `releaseAnnouncementService.js`、新人歡迎 `welcomeService.js`（三者在 1.3.7 從 `src/services/` 搬入）、功能平台 `featurePlatformService.js`（功能設定、健康、用量與待送佇列；1.3.7 拆出獎勵帳本後搬入）與它的設定列讀寫 `featureSettingRows.js`、訊息功能路由 `messageFeatureRouter.js`、`discord/wordChainLaunch.js`、`discord/numberChainLaunch.js`、`sparkRelay/`、轉接檔 `calendarSystem.js`、`welcomedMembers.js`、`memberLeaveNotices.js`。
+- **資料表**：`text_chain_*`、`number_chain_*`（`chains/`）、`daily_*`（`daily/`）、`github_releases`、`release_announcement_*`，以及功能平台的 `feature_*`（設定、健康、待送佇列、用量）。`feature_*` 的表名只有 `featurePlatformService.js` 與 `featureSettingRows.js` 寫出：設定列的 `*WithApi` 介面在 `featureSettingRows.js`，功能平台以同樣的名字匯出；接龍、每日活動與反應圍欄經由這些介面，在自己的交易裡讀寫設定列。接龍表的名字只有 `chains/` 寫出：反應圍欄與功能平台要讀接龍的紀錄與場次時，經由 `src/systems/community/chains/chainRows.js`。
 - **對外介面**：`launchWordChain`、`launchNumberChain`（給 `/word-chain`、`/number-chain` 與遊戲啟動協調器）；`routeMessageFeatures`（`src/systems/community/messageFeatureRouter.js`，訊息事件依各伺服器的功能設定轉給接龍與每日活動）；功能平台 `featurePlatformService.js` 的功能設定（`getGuildFeatureSetting`、`setGuildFeatureSetting`、`listGuildFeatureSettings`，以及在呼叫者交易裡執行的 `getGuildFeatureSettingRowWithApi`、`upsertGuildFeatureSettingWithApi`、`listEnabledFeatureChannelsWithApi`）、用量（`recordFeatureUsage`）、健康（`setFeatureHealth`）與待送佇列（`enqueueFeatureOutbox` 等）。
 - **歡迎一次與退群通知**：兩份記錄都是小 JSON 檔，放在 `src/data/`（`retainedDataSource.js`），由 `src/platform/retainedJsonFile.js` 讀寫（合併寫入、寫完整的暫存檔再 rename；內容損毀時回到空白，原檔改名 `.corrupt` 保留一份；暫時讀不到的檔案重試後仍不覆蓋，等讀得到時把新記錄併進去再寫）。`welcomedMembers.js`（`welcomedMembers.json`）記住每個伺服器已歡迎過的 Discord ID，`src/events/guildMemberAdd.js` 在私有掛鉤之後、歡迎之前同步保留，歡迎被接受才確認；每伺服器、全部與伺服器數（1,000，等於讀取時的上限，所以寫出的檔不會被自己讀成「不是這個程式寫的」）各有上限，滿了先淘汰最舊的（伺服器數超過時整個最舊的伺服器一起淘汰；「最舊」以記下的順序為準，用一份依序的佇列取得，不掃全部伺服器），被淘汰的人日後再加入可能再被歡迎一次。`memberLeaveNotices.js`（`leaveNotices.json`）記每個 ID 在擁有者伺服器（`XIAOJI_OWNER_GUILD_ID`）的退出窗口，由 `src/events/guildMemberRemove.js` 呼叫，在交給 `safetyEventCatalog.js` 的成員退出事件之前先記數。兩者的單例由 `src/index.js` 在停止時補寫（停止的一開始與最後的 finally 各一次，所以私有 shutdown hook 丟錯也不會跳過；兩個 flush 各包一層 try/catch，其中一個丟錯也不會跳過另一個、後面的帳本回報與結束，並各留一行固定代碼 `[SHUTDOWN] code=MEMBER_RECORDS_FLUSH_FAILED`，不含路徑與 ID，記錄器本身失敗也不會擋住停止）。退出窗口寫出時不含已過期的窗口（時鐘往回調而尚未開始的窗口照寫）。`.corrupt` 副本也含成員 ID，依請求移除記錄時要一併處理。client 的 `partials` 含 `GuildMember`，沒有它 discord.js 不會為快取裡沒有的成員送出退出事件；影響是 `guild.members.me` 在小吉自己的成員不在快取時不再是 null，而是一個沒有身分組、只有 @everyone 權限的 partial 成員。需要小吉在伺服器權限的程式一律用 `src/utils/botMember.js`（`resolveBotMember`：快取裡是完整成員就用，否則 `fetchMe()`，取不到回 null；同步處用 `cachedBotMember`，partial 視為沒有；`tools/live-test/census.js` 也一樣），不要直接用 `guild.members.me`。
-- **誰可以載入**：`src/events/messageCreate.js`、`src/events/ready.js`（排程、還原投票、公告排程）、`src/events/guildMemberAdd.js`、`src/events/guildMemberRemove.js`、`src/events/interactionCreate.js`（投票按鈕）、`src/index.js`（停止時補寫、停止公告排程）、對應的指令檔、`gameLaunchCoordinator.js`，以及對話的 `chatPoll.js`（對話裡開投票）。功能平台另外被對話的聊天風格與戀愛模式（回報健康）和 `src/systems/status/publicStatusService.js`（讀健康與用量）載入；它自己載入安全系統的 `src/systems/safety/chainReactionFence.js` 與 rewards 的 `featurePlatformError.js`。
+- **誰可以載入**：`src/events/messageCreate.js`、`src/events/ready.js`（排程、還原投票、公告排程）、`src/events/guildMemberAdd.js`、`src/events/guildMemberRemove.js`、`src/events/interactionCreate.js`（投票按鈕）、`src/index.js`（停止時補寫、停止公告排程）、對應的指令檔、`gameLaunchCoordinator.js`，以及對話的 `chatPoll.js`（對話裡開投票）。功能平台另外被對話的聊天風格與戀愛模式（回報健康）和 `src/systems/status/publicStatusService.js`（讀健康與用量）載入；它自己載入安全系統的 `src/systems/safety/chainReactionFence.js`、rewards 的 `featurePlatformError.js`、`featureSettingRows.js` 與 `chainRows.js`。反應圍欄只載入 `featureSettingRows.js` 與 `chainRows.js`，兩者都不載入任何模組，所以反應圍欄和功能平台不會互相載入。
 
 #### conversation（AI 對話）
 
@@ -203,7 +203,7 @@
 
 - **位置**：`src/systems/safety/`。
 - **資料表**：`identity`、`operations`、`reaction_fences`、`watermarks`，在各帳本自己的 SQLite 檔案裡，定義在 `ledgerFormat.js`，由 `ledgerStore.js` 建立。
-- **內容**：帳本儲存（`ledgerStore.js`、`sideEffectLedger.js`、`ledgerLayout.js`、`ledgerBootstrap.js`）、執行器（`welcomeSideEffectRuntime.js`、`publicSideEffectRuntime.js`、`ownerSafetyNotifier.js`）、公開副作用的授權（`publicEffectAuthority.js`：把可信的 Discord 事件變成一次性的授權，執行器送出前逐一核對；來源證明在需要時才載入）、事件來源證明（`workPenaltySource.js`、`workReminderSource.js`、`chainReactionFence.js`）、生命週期與警示（`protectedEffects.js`、`ledgerAlerts.js`、`ledgerEscalation.js`、`ownerDmStartGuard.js`），以及突發停運恢復後的通知（`outageMonitor.js`、`outageNotice.js`，不是帳本用途，第 7 節末）。細節見第 7 節。
+- **內容**：帳本儲存（`ledgerStore.js`、`sideEffectLedger.js`、`ledgerLayout.js`、`ledgerBootstrap.js`）、執行器（`welcomeSideEffectRuntime.js`、`publicSideEffectRuntime.js`、`ownerSafetyNotifier.js`）、公開副作用的授權（`publicEffectAuthority.js`：把可信的 Discord 事件變成一次性的授權，執行器送出前逐一核對；來源證明在需要時才載入）、事件來源證明（`workPenaltySource.js`、`workReminderSource.js`、`chainReactionFence.js`；反應圍欄讀接龍的設定列與紀錄，經由社群的 `featureSettingRows.js` 與 `chainRows.js`）、生命週期與警示（`protectedEffects.js`、`ledgerAlerts.js`、`ledgerEscalation.js`、`ownerDmStartGuard.js`），以及突發停運恢復後的通知（`outageMonitor.js`、`outageNotice.js`，不是帳本用途，第 7 節末）。細節見第 7 節。
 - **帳本儲存的檔案**：`ledgerStore.js` 是帳本儲存的入口，1.3.7 把 `LedgerStore` 類別以外的部分拆成幾個同目錄的檔案，對外的匯出與載入路徑都不變：`ledgerFormat.js`（格式 2 固定的部分：格式與結構版本、帳本種類、狀態、保留期限與大小上限、見證檔的版面、讀取的 SQLite 結果碼、ID 與雜湊的樣式、各部分共用的錯誤型別 `LedgerStoreError`、SHA-256 與鏈的計算，以及 SQLite 的資料表結構）、`ledgerInputChecks.js`（檢查呼叫端給的東西：代號、文字、時間、數量與 Discord ID，不在遠端的絕對路徑（UNC、裝置路徑、網路或 FUSE 檔案系統），時鐘，只在 Node 測試執行器裡才接受的測試選項，以及記錄器）、`ledgerFiles.js`（帳本在磁碟上的檔案：這個行程開著的資料庫（`OPEN_DATABASES`）、路徑上沒有符號連結、目錄連結或硬連結的真實目錄與一般檔案、檔案識別、目錄的 fsync、會重試的改名、資料庫與見證檔的位置，以及 SQLite 開檔前對 100 位元組標頭的檢查）、`ledgerWitness.js`（見證檔：每個檔案兩個 256 位元組的槽，就地改寫並 fsync，記下最後一步的計數與鏈頭；槽的編碼與解碼、讀取與檢查見證檔、和資料庫的連續性檢查，以及建立、開啟、寫入與關閉見證檔）、`ledgerDatabase.js`（SQLite 連線：把 SQLite 的失敗轉成帳本錯誤、開啟資料庫（獨占鎖、WAL、完整同步）、結構檢查、身分列、呼叫端預期的身分與最後記下的狀態的檢查、資料列的轉換、預先準備的 SQL，以及操作輸入與結果的檢查）、`ledgerInspection.js`（給維運用的唯讀檢查 `inspectLedgerStore`，`scripts/safety-ledger.js status` 用它；不開機、不復原、不修剪，也不寫見證檔）。`ledgerStore.js` 自己留下`LedgerStore` 類別（每一個耐久步驟）、`snapshotOpenLedger`，以及 `createLedgerStore` 與 `openLedgerStore`。
 - **誰可以載入**：`src/index.js`（組裝，也建立公開副作用的授權）、接龍服務與社群的 `featurePlatformService.js`（讀寫反應圍欄）、工作系統（來源證明）。
 
@@ -328,7 +328,7 @@ R1 列管的儲存引擎有下列幾個；入口程式不可以直接載入它�
 
 **順位 1：低相依的葉節點。** 幾乎不載入其他 services，搬走不會牽動別人。`schedule`、`status`、`weather` 三組已搬進各自的系統目錄（1.3.7）。
 
-**順位 2：功能服務。** 對話的五個服務（聊天風格、戀愛模式、對話歷史、AI 額度、封存）已搬進 conversation，社群的三個服務（投票、新版本公告、新人歡迎）已搬進 community，賭場的三個服務（遊戲、住宿與決鬥塔、場館）已搬進 casino，加幣確認（含付款閘門 `roleAddPaymentGate`）已搬進 economy（1.3.7）。賭場直接讀經濟表的三筆 R6 例外還在，之後改成走經濟提供的讀取介面。
+**順位 2：功能服務。** 對話的五個服務（聊天風格、戀愛模式、對話歷史、AI 額度、封存）已搬進 conversation，社群的三個服務（投票、新版本公告、新人歡迎）已搬進 community，賭場的三個服務（遊戲、住宿與決鬥塔、場館）已搬進 casino，加幣確認（含付款閘門 `roleAddPaymentGate`）已搬進 economy（1.3.7）。賭場原本直接讀經濟的資料表，1.3.7 改走經濟提供的 `*WithApi` 讀取函式，R6 的例外一起刪除（第 4.2 節）。
 
 **順位 3：高相依的中樞，最後處理。**
 
@@ -360,7 +360,7 @@ R1 列管的儲存引擎有下列幾個；入口程式不可以直接載入它�
 | 經濟 | `coin_*`（工作家族的除外）、`chip_*`、`luxury_*`、`casino_loans`、`casino_ledger` | `src/systems/economy/` |
 | 賭場 | `casino_games`、`casino_blackjack_sessions`、`casino_duel_tower_runs*`、`casino_lodging_bookings`、`casino_venue_*` | `src/systems/casino/` |
 | 獎勵帳本 | `reward_grants`、`reward_grants_v2` | `src/systems/rewards/` |
-| 功能平台 | `feature_*` | `src/systems/community/featurePlatformService.js` |
+| 功能平台 | `feature_*` | `src/systems/community/featurePlatformService.js`、`src/systems/community/featureSettingRows.js`（設定列的 `*WithApi` 介面，功能平台以同樣的名字匯出） |
 | 每日活動 | `daily_*` | `src/systems/community/daily/` |
 | 數字接龍 | `number_chain_*` | `src/systems/community/chains/` |
 | 文字接龍 | `text_chain_*` | `src/systems/community/chains/`（兩個接龍放在同一個目錄：一個接龍不能開在另一個接龍正在進行的頻道，所以 `chainRound.js` 要讀兩邊的場次表） |
@@ -374,16 +374,20 @@ R1 列管的儲存引擎有下列幾個；入口程式不可以直接載入它�
 
 ### 4.2 R6 的例外
 
-R6 記在基線裡的例外，是檔案直接在 SQL 裡寫了不屬於它的資料表。條目是「檔案加資料表」，每筆的 `note` 寫著原因。目前的條目與次數：`node scripts/architecture-facts.js baseline R6`。例外分成這幾類，處理方向都是等相關檔案搬進系統時一起改：
+目前沒有：基線裡沒有 R6 的條目，用 `node scripts/architecture-facts.js baseline R6` 確認。要讀別的系統的資料表時，請擁有者匯出一個在呼叫者交易裡執行的 `*WithApi` 讀取函式，不要直接寫表名。
 
-| 類別 | 原因與處理方向 |
+1.3.7 清掉的最後兩類（SQL 原樣搬到擁有者）：
+
+| 類別 | 改成 |
 | --- | --- |
-| 賭場讀經濟的資料表 | 賭場服務直接讀經濟的商店、背包與賭場帳表。建議改走經濟提供的讀取介面（`*WithApi`）。 |
-| 反應圍欄的設定資料 | 反應圍欄（`src/systems/safety/chainReactionFence.js`）把自己的資料存在接龍的 `feature_guild_settings` 列裡，直接讀這一列。接龍與每日活動已改走功能平台的 `*WithApi` 介面。 |
+| 賭場讀經濟的資料表 | 決鬥塔讀玩家的武器改用 `coinService.js` 的 `listOwnedShopItemsWithApi`、`readOwnedShopItemWithApi`；賭場紀錄改用 `casinoLedger.js` 的 `listCasinoHistoryRowsWithApi`。 |
+| 反應圍欄讀社群的資料 | 反應圍欄（`src/systems/safety/chainReactionFence.js`）讀接龍的設定列改用功能平台的 `getGuildFeatureSettingRowWithApi`（放在 `featureSettingRows.js`，反應圍欄載入它不會和功能平台互相載入），讀接龍的紀錄與場次改用 `chainRows.js`。 |
+
+表名在執行時才組出來的 SQL，檢查看不到（第 5.4 節）。反應圍欄與功能平台原本各有一處這樣讀接龍表，也一起搬進 `chainRows.js`；那裡每個接龍的 SQL 都逐字寫出，檢查看得到。
 
 ### 4.3 其他仍存在的例外
 
-目前沒有：基線裡只剩第 4.2 節的 R6 條目，用 `node scripts/architecture-facts.js baseline` 確認。最後一批是 R5：公開副作用的授權原本在 `src/platform/publicEffectGrant.js`，延遲載入安全系統的來源證明；1.3.7 把授權搬進安全系統（`src/systems/safety/publicEffectAuthority.js`，延遲載入照舊），平台檔只留雜湊、穩定 JSON 與 snowflake 時間這些共用工具，三筆例外一起刪除。
+目前沒有：基線檔是空的，用 `node scripts/architecture-facts.js baseline` 確認。最後一批是 R5：公開副作用的授權原本在 `src/platform/publicEffectGrant.js`，延遲載入安全系統的來源證明；1.3.7 把授權搬進安全系統（`src/systems/safety/publicEffectAuthority.js`，延遲載入照舊），平台檔只留雜湊、穩定 JSON 與 snowflake 時間這些共用工具，三筆例外一起刪除。
 
 ## 5. 邊界規則 R1 到 R10 與棘輪
 
@@ -690,7 +694,7 @@ node scripts/architecture-facts.js doc
 | 帳本用途的數量 | `node scripts/architecture-facts.js counts` | 第 7 節 |
 | 第 3.1 表的分級與順位（`--markdown` 直接印出表列，建議落點欄是「？」，由人填） | `node scripts/architecture-facts.js services` | 第 3.1 節 |
 | 分級門檻的寫法 | `node scripts/architecture-facts.js bands` | 第 3.1 節 |
-| 各規則目前的例外 | `node scripts/check-boundaries.js --report`；逐筆：`node scripts/architecture-facts.js baseline R6` | 第 4.2、4.3、5.1 節 |
+| 各規則目前的例外 | `node scripts/check-boundaries.js --report`；逐筆：`node scripts/architecture-facts.js baseline` | 第 4.2、4.3、5.1 節 |
 | 公開匯出清單 | `node scripts/create-public-export.js --dry-run` | 第 6 節 |
 
 要機器可讀的輸出，在任何區段後面加 `--json`。

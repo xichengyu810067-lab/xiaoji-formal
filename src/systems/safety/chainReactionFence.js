@@ -1,6 +1,8 @@
 'use strict';
 
 const crypto = require('node:crypto');
+const { readChainEntryByMessageWithApi, readChainSessionWithApi } = require('../community/chains/chainRows');
+const { getGuildFeatureSettingRowWithApi } = require('../community/featureSettingRows');
 const logger = require('../../utils/logger');
 
 const RESERVED_KEY = '_chainReaction';
@@ -255,18 +257,12 @@ function snowflakeTimestamp(messageId) {
 function proveReactionSourceWithApi(api, { featureKey, guildId, channelId, messageId, authorId, sourceFence }) {
   const runtime = getRuntime();
   const purposeId = purposeFor(featureKey);
-  const definition = featureKey === 'word_chain'
-    ? { entryTable: 'text_chain_entries', sessionTable: 'text_chain_sessions' }
-    : { entryTable: 'number_chain_entries', sessionTable: 'number_chain_sessions' };
-  const setting = api.get('SELECT enabled, channel_id, config_json FROM feature_guild_settings WHERE guild_id = ? AND feature_key = ?',
-    [guildId, featureKey]);
+  const setting = getGuildFeatureSettingRowWithApi(api, guildId, featureKey);
   const config = parseConfig(setting?.config_json || '{}');
   const metadata = config[RESERVED_KEY];
-  const entry = api.get(`SELECT id, session_id, guild_id, channel_id, message_id, user_id FROM ${definition.entryTable} WHERE message_id = ?`,
-    [messageId]);
+  const entry = readChainEntryByMessageWithApi(api, featureKey, messageId);
   if (!entry || entry.guild_id !== guildId || entry.channel_id !== channelId || entry.user_id !== authorId) return null;
-  const session = api.get(`SELECT id, guild_id, channel_id, status, revision, created_at FROM ${definition.sessionTable} WHERE id = ?`,
-    [entry.session_id]);
+  const session = readChainSessionWithApi(api, featureKey, entry.session_id);
   if (!session || session.guild_id !== guildId || session.channel_id !== channelId) return null;
   const fence = verifyMetadata({ featureKey, guildId, channelId, sessionId: Number(session.id),
     sessionCreatedAt: session.created_at, metadata, sourceFence });

@@ -14,7 +14,7 @@ const {
   debitChipsForCasinoWithApi,
   ensureChipAccount,
 } = require('../economy/chipService');
-const { CasinoLedgerType, insertCasinoLedger } = require('../economy/casinoLedger');
+const { CasinoLedgerType, insertCasinoLedger, listCasinoHistoryRowsWithApi } = require('../economy/casinoLedger');
 const { LOAN_INTEREST_RATE, LOAN_RELIEF_STEP_RATIO, MIN_LOAN_INTEREST_RATE,
   applyCasinoLoanRelief, applyLoanInterest, borrowCasinoLoan, collectCasinoDebt,
   getCasinoLoanStatus, processCasinoLoanInterest,
@@ -1040,17 +1040,7 @@ function standBlackjack(guildId, userId, sessionId, { date = new Date(), place =
 function listCasinoHistory(guildId, userId, { limit = 10 } = {}) {
   return withCoinDatabase((api) => {
     const normalizedLimit = Math.min(Math.max(Number(limit || 10), 1), 25);
-    return api
-      .all(
-        `SELECT *
-         FROM casino_ledger
-         WHERE user_id = ?
-           AND entry_type NOT IN (?, ?)
-         ORDER BY created_at DESC, id DESC
-         LIMIT ?`,
-        [userId, CasinoLedgerType.LOAN_RELIEF, CasinoLedgerType.LOAN_FORCED_COLLECTION, normalizedLimit]
-      )
-      .map(mapLedger);
+    return listCasinoHistoryRowsWithApi(api, userId, normalizedLimit).map(mapLedger);
   });
 }
 

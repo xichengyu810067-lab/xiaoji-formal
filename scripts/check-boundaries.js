@@ -193,7 +193,7 @@ const TABLE_FAMILIES = Object.freeze([
   {
     name: 'feature platform',
     tables: /^feature_.+$/u,
-    owners: ['src/systems/community/featurePlatformService.js'],
+    owners: ['src/systems/community/featurePlatformService.js', 'src/systems/community/featureSettingRows.js'],
   },
   {
     name: 'daily events',

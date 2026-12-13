@@ -2,6 +2,14 @@ const { withCoinDatabase, withCoinTransaction } = require('../economy/storage/co
 const { getTaipeiDateKey } = require('../../utils/taipeiClock');
 // The reward ledger was split out into src/systems/rewards (1.3.7); the error class and the input checks are shared.
 const { FeaturePlatformError, parseJson, requireText, serializeJson } = require('../rewards/featurePlatformError');
+const { readActiveChainSessionInChannelWithApi } = require('./chains/chainRows');
+// The settings row ports live in featureSettingRows.js, so the reaction fence can read the row without loading this
+// file; they are exported from here under the same names.
+const {
+  getGuildFeatureSettingRowWithApi,
+  listEnabledFeatureChannelsWithApi,
+  upsertGuildFeatureSettingWithApi,
+} = require('./featureSettingRows');
 
 const FEATURE_KEYS = Object.freeze([
   'word_chain',
@@ -106,41 +114,6 @@ function mapOutbox(row) {
   };
 }
 
-// Transaction-scoped ports for features that keep state of their own in their settings row (the chains keep the
-// reaction authority in config_json) or that schedule work from it (the daily events). They run on the caller's
-// api, so the read and the write commit or roll back together with the caller's own rows.
-
-// The stored row as it is, config_json not parsed (a chain reads it with its own parser), or nothing.
-function getGuildFeatureSettingRowWithApi(api, guildId, featureKey) {
-  return api.get('SELECT * FROM feature_guild_settings WHERE guild_id = ? AND feature_key = ?', [guildId, featureKey]);
-}
-
-// Inserts the row or, when it exists, replaces enabled, channel_id, config_json and updated_at; created_at is only
-// written by the insert, so an existing row keeps its own.
-function upsertGuildFeatureSettingWithApi(api, { guildId, featureKey, enabled, channelId, configJson, createdAt, updatedAt }) {
-  api.run(
-    `INSERT INTO feature_guild_settings
-      (guild_id, feature_key, enabled, channel_id, config_json, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?)
-     ON CONFLICT(guild_id, feature_key) DO UPDATE SET
-       enabled = excluded.enabled,
-       channel_id = excluded.channel_id,
-       config_json = excluded.config_json,
-       updated_at = excluded.updated_at`,
-    [guildId, featureKey, enabled ? 1 : 0, channelId, configJson, createdAt, updatedAt]
-  );
-}
-
-// The guilds where the feature is enabled with a channel, by guild id; guildId narrows it to one guild.
-function listEnabledFeatureChannelsWithApi(api, featureKey, { guildId = null } = {}) {
-  return api.all(
-    `SELECT guild_id, channel_id, updated_at FROM feature_guild_settings
-     WHERE feature_key = ? AND enabled = 1 AND channel_id IS NOT NULL${guildId ? ' AND guild_id = ?' : ''}
-     ORDER BY guild_id`,
-    guildId ? [featureKey, guildId] : [featureKey]
-  );
-}
-
 async function getGuildFeatureSetting(guildId, featureKey) {
   const normalizedGuildId = requireText(guildId, 'guildId', 80);
   const normalizedFeatureKey = requireFeatureKey(featureKey);
@@ -230,10 +203,7 @@ async function setGuildFeatureSetting(guildId, featureKey, changes = {}) {
         else if (metadata) nextConfig._chainReaction = revokeMetadata(metadata);
       }
       if (enabled && (explicitEnable || !previousEnabled || previousChannelId !== channelId)) {
-        const table = normalizedFeatureKey === 'word_chain' ? 'text_chain_sessions' : 'number_chain_sessions';
-        const session = api.get(`SELECT id, channel_id, created_at FROM ${table}
-          WHERE guild_id = ? AND channel_id = ? AND status = 'active' ORDER BY id DESC LIMIT 1`,
-          [normalizedGuildId, channelId]);
+        const session = readActiveChainSessionInChannelWithApi(api, normalizedFeatureKey, normalizedGuildId, channelId);
         if (session) {
           const opened = openFence({ featureKey: normalizedFeatureKey, guildId: normalizedGuildId,
             channelId, sessionId: Number(session.id), sessionCreatedAt: session.created_at });
