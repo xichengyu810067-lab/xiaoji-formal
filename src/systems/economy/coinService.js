@@ -1133,6 +1133,38 @@ async function readInventory(guildId, userId) {
   });
 }
 
+// The items of one shop type a player holds, with the shop's price and description, read inside the caller's
+// transaction. The casino reads the battle items for the duel tower this way (casinoFacilityService.js). The
+// inventory is global, so there is no guild.
+function listOwnedShopItemsWithApi(api, userId, type) {
+  return api.all(
+    `SELECT ci.item_id, ci.item_name, ci.quantity, si.price, si.description
+     FROM coin_global_inventory ci
+     JOIN coin_global_shop_items si ON si.id = ci.item_id
+     WHERE ci.user_id = ?
+       AND ci.quantity > 0
+       AND si.type = ?
+     ORDER BY si.price DESC, ci.item_id ASC`,
+    [userId, type]
+  );
+}
+
+// One item of that type the player holds, the same columns as listOwnedShopItemsWithApi; no row when the player
+// holds none of it or the item is of another type.
+function readOwnedShopItemWithApi(api, userId, itemId, type) {
+  return api.get(
+    `SELECT ci.item_id, ci.item_name, ci.quantity, si.price, si.description
+     FROM coin_global_inventory ci
+     JOIN coin_global_shop_items si ON si.id = ci.item_id
+     WHERE ci.user_id = ?
+       AND ci.item_id = ?
+       AND ci.quantity > 0
+       AND si.type = ?
+     LIMIT 1`,
+    [userId, itemId, type]
+  );
+}
+
 // The inventory table is global. Without a user the list is limited to the players of this guild, like the
 // purchase list (getAllPurchaseHistory) is limited to purchases made here, so a guild's audit does not list
 // people who never used the economy in it. With a user the rows are that user's; the command only asks for a
@@ -1294,10 +1326,12 @@ module.exports = {
   getPurchaseHistory,
   getShopItem,
   getTransactions,
+  listOwnedShopItemsWithApi,
   listShopItems,
   purchaseItem,
   readCoinDatabaseStats,
   readInventory,
+  readOwnedShopItemWithApi,
   readPlayerBalance,
   readWalletPage,
   resetPlayerData,

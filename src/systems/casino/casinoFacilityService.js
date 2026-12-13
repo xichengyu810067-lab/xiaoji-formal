@@ -5,6 +5,8 @@ const {
   ShopItemTypes,
   ensureGuildSettings,
   ensurePlayer,
+  listOwnedShopItemsWithApi,
+  readOwnedShopItemWithApi,
 } = require('../economy/coinService');
 const {
   ChipLedgerType,
@@ -146,17 +148,7 @@ function mapDuelRun(row) {
 }
 
 function getOwnedBattleWeaponRow(api, guildId, userId, itemId) {
-  return api.get(
-    `SELECT ci.item_id, ci.item_name, ci.quantity, si.price, si.description
-     FROM coin_global_inventory ci
-     JOIN coin_global_shop_items si ON si.id = ci.item_id
-     WHERE ci.user_id = ?
-       AND ci.item_id = ?
-       AND ci.quantity > 0
-       AND si.type = ?
-     LIMIT 1`,
-    [userId, itemId, ShopItemTypes.BATTLE_ITEM]
-  );
+  return readOwnedShopItemWithApi(api, userId, itemId, ShopItemTypes.BATTLE_ITEM);
 }
 
 function calculateWeaponPower(weapon) {
@@ -241,18 +233,7 @@ async function listLodging(guildId, userId, { limit = DEFAULT_HISTORY_LIMIT } = 
 
 async function listOwnedBattleWeapons(guildId, userId) {
   return withCoinDatabase((api) =>
-    api
-      .all(
-        `SELECT ci.item_id, ci.item_name, ci.quantity, si.price, si.description
-         FROM coin_global_inventory ci
-         JOIN coin_global_shop_items si ON si.id = ci.item_id
-         WHERE ci.user_id = ?
-           AND ci.quantity > 0
-           AND si.type = ?
-         ORDER BY si.price DESC, ci.item_id ASC`,
-        [userId, ShopItemTypes.BATTLE_ITEM]
-      )
-      .map(mapWeapon)
+    listOwnedShopItemsWithApi(api, userId, ShopItemTypes.BATTLE_ITEM).map(mapWeapon)
   );
 }
 
