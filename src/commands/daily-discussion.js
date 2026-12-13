@@ -8,33 +8,8 @@ const {
 const { getGuildFeatureSetting, setGuildFeatureSetting } = require('../systems/community/featurePlatformService');
 const { formatDailyEventStatus } = require('../utils/dailyEventStatus');
 const { getTaipeiDateKey } = require('../utils/taipeiClock');
-const { ensureModerationAccess, handleCommandError, replyEphemeral } = require('../utils/moderation');
-
-const REQUIRED_BOT_PERMISSIONS = [
-  PermissionFlagsBits.ViewChannel,
-  PermissionFlagsBits.SendMessages,
-  PermissionFlagsBits.CreatePublicThreads,
-  PermissionFlagsBits.SendMessagesInThreads,
-  PermissionFlagsBits.ReadMessageHistory,
-];
-
-const REQUIRED_BOT_PERMISSION_NAMES = [
-  'View Channel',
-  'Send Messages',
-  'Create Public Threads',
-  'Send Messages in Threads',
-  'Read Message History',
-];
-
-async function ensureGuildAccess(interaction, permissionChannel = null) {
-  return ensureModerationAccess(interaction, {
-    userPermission: PermissionFlagsBits.Administrator,
-    userPermissionName: 'Administrator',
-    botPermissions: permissionChannel ? REQUIRED_BOT_PERMISSIONS : [],
-    botPermissionNames: permissionChannel ? REQUIRED_BOT_PERMISSION_NAMES : [],
-    permissionChannel,
-  });
-}
+const { ensureDailyEventAccess } = require('../utils/dailyEventAccess');
+const { handleCommandError, replyEphemeral } = require('../utils/moderation');
 
 async function resolveConfiguredChannel(interaction, channelId) {
   return interaction.guild?.channels?.cache?.get(channelId) ||
@@ -94,7 +69,7 @@ module.exports = {
           await replyEphemeral(interaction, '請選擇伺服器文字頻道或公告頻道。');
           return;
         }
-        const access = await ensureGuildAccess(interaction, channel);
+        const access = await ensureDailyEventAccess(interaction, channel);
         if (!access.ok) return;
         await setGuildFeatureSetting(interaction.guildId, FEATURE_KEY, {
           enabled: true,
@@ -105,7 +80,7 @@ module.exports = {
         return;
       }
 
-      const access = await ensureGuildAccess(interaction);
+      const access = await ensureDailyEventAccess(interaction);
       if (!access.ok) return;
       const setting = await getGuildFeatureSetting(interaction.guildId, FEATURE_KEY);
       if (action === 'disable') {
@@ -124,7 +99,7 @@ module.exports = {
           await replyEphemeral(interaction, '目前設定的父頻道不存在或類型不支援，請重新設定。');
           return;
         }
-        const channelAccess = await ensureGuildAccess(interaction, channel);
+        const channelAccess = await ensureDailyEventAccess(interaction, channel);
         if (!channelAccess.ok) return;
         const result = await processDailyDiscussionTick(interaction.client, {
           now: new Date(),

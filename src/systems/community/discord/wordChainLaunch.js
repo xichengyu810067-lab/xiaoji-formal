@@ -1,10 +1,10 @@
 // Starts a word chain game for /board start and answers the interaction. The checks that come before any chain
 // action, the start itself and the failure replies moved here from src/commands/word-chain.js. The command runs
 // the same functions for its own stop and status, so a refusal reads the same whichever way in the person came.
-const { PermissionFlagsBits } = require('discord.js');
 const { startWordChain, validateWord } = require('../chains/wordChainService');
 const logger = require('../../../utils/logger');
-const { ensureModerationAccess, handleCommandError, replyEphemeral } = require('../../../utils/moderation');
+const { handleCommandError, replyEphemeral } = require('../../../utils/moderation');
+const { checkChainChannelAccess } = require('./chainChannelAccess');
 
 // Explanations for service failures that the generic "setting failed" text would hide from the administrator.
 // They name no internal path, version, or configuration value.
@@ -23,43 +23,19 @@ function describeFailure(error) {
   return null;
 }
 
-function getTargetChannel(interaction) {
-  return interaction.options.getChannel('channel') || interaction.channel;
-}
-
 // The access objects ensureWordChainAccess has handed out, each with the interaction it was granted for. The start
 // below runs only for one of them, so it cannot be reached without the checks having passed here for that
 // interaction: an object that merely says ok: true is refused.
 const accessGrants = new WeakMap();
 
-// The checks that come before any word chain action, in this order: inside a guild, a text channel
-// the bot can send to, Manage Server for the person, four channel permissions for the bot. A failed check has
-// already answered the interaction and gives { ok: false }; otherwise the channel the action applies to comes back
+// The checks that come before any word chain action (chainChannelAccess.js: inside a guild, a text
+// channel the bot can send to, Manage Server for the person, four channel permissions for the bot). A failed check
+// has already answered the interaction and gives { ok: false }; otherwise the channel the action applies to comes back
 // in an access object that startWordChainInChannel accepts.
 async function ensureWordChainAccess(interaction) {
-  if (!interaction.guildId || !interaction.guild || !interaction.inGuild()) {
-    await replyEphemeral(interaction, '文字接龍只能在伺服器內管理。');
-    return { ok: false };
-  }
-  const channel = getTargetChannel(interaction);
-  if (!channel?.isTextBased?.() || typeof channel.send !== 'function') {
-    await replyEphemeral(interaction, '請選擇小吉可以傳送訊息的伺服器文字頻道。');
-    return { ok: false };
-  }
-  const access = await ensureModerationAccess(interaction, {
-    userPermission: PermissionFlagsBits.ManageGuild,
-    userPermissionName: 'Manage Server',
-    botPermissions: [
-      PermissionFlagsBits.ViewChannel,
-      PermissionFlagsBits.SendMessages,
-      PermissionFlagsBits.AddReactions,
-      PermissionFlagsBits.ReadMessageHistory,
-    ],
-    botPermissionNames: ['View Channel', 'Send Messages', 'Add Reactions', 'Read Message History'],
-    permissionChannel: channel,
-  });
-  if (!access.ok) return { ok: false };
-  const granted = Object.freeze({ ok: true, channel });
+  const checked = await checkChainChannelAccess(interaction, '文字接龍');
+  if (!checked.ok) return { ok: false };
+  const granted = Object.freeze({ ok: true, channel: checked.channel });
   accessGrants.set(granted, interaction);
   return granted;
 }
