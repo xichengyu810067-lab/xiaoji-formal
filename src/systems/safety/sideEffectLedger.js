@@ -50,391 +50,91 @@
  *   (paths, receipt SHA-256, identity, and the last recorded counters), never from env.
  */
 
-const crypto = require('node:crypto');
-const fs = require('node:fs');
 const path = require('node:path');
 const defaultLogger = require('../../utils/logger');
 const {
   LedgerStoreError,
-  SOFT_LIMIT_BYTES,
-  assertTestOnlyOption,
-  createLedgerStore,
   fsyncDirectory,
-  isRemotePath,
   openLedgerStore,
-  renameWithRetry,
-  storeLocations,
 } = require('./ledgerStore');
-
-const FORMAT_VERSION = 2;
-const MAX_LEDGER_BYTES = SOFT_LIMIT_BYTES;
-const MAX_BINDING_BYTES = 4 * 1024;
-const MAX_SOURCE_KEY_LENGTH = 1_024;
-const MAX_RESULT_BYTES = 2_048;
-const MAX_REACTION_FENCES = 1_024;
-const MAX_REACTION_FENCE_BYTES = 512;
-const MAX_RECEIPT_BYTES = 65_536;
-// In-memory claims and pre-dispatch decisions kept per ledger handle.
-const MAX_VOLATILE_OPERATIONS = 4_096;
-const DEFAULT_LEASE_MS = 30_000;
-// A claim whose lease expired this long ago is treated as abandoned and may be evicted.
-const STALE_CLAIM_AFTER_MS = 10 * 60 * 1_000;
-// A released preparation may be claimed again after this wait; the second counted
-// preparation failure settles the operation as final.
-const PREPARE_RETRY_AFTER_MS = 30_000;
-const MAX_PREPARE_FAILURES = 2;
-const DEFAULT_QUARANTINE_REASON = 'retained-by-runtime';
-const QUARANTINE_STAMP_SUFFIX = '.quarantine.json';
-// The registration flag (third quarantine place) is asked for at most this many times per
-// handle: once by quarantine() or close(), and once more by close() if that failed.
-const MAX_QUARANTINE_FLAG_ATTEMPTS = 2;
-const STAGING_SUFFIX = '.creating';
-const MERGE_WINDOW_MS = 10 * 60 * 1_000;
-// A budget class may keep its own merge window; the others use MERGE_WINDOW_MS. A security alert is raised by
-// whoever attacks, as often as they like, so a repeat of the same guild and kind is held back for an hour (the
-// merge key of the notifier names the guild and the kind). The window is stored with the operation, so it holds
-// across a restart too.
-const OWNER_MERGE_WINDOWS_MS = Object.freeze({
-  'owner-security': 60 * 60 * 1_000,
-});
-function mergeWindowMsFor(binding) {
-  return Object.hasOwn(OWNER_MERGE_WINDOWS_MS, binding.budgetClass)
-    ? OWNER_MERGE_WINDOWS_MS[binding.budgetClass] : MERGE_WINDOW_MS;
-}
-const OWNER_PURPOSE_ID = 'owner-safety';
-// Receipts of ledgers created by the automatic bootstrap carry this marker.
-const CREATED_BY_BOOTSTRAP = 'bootstrap';
-const BUDGET_WINDOWS = Object.freeze([
-  Object.freeze({ windowMs: 60_000, maximum: 1 }),
-  Object.freeze({ windowMs: 60 * 60_000, maximum: 6 }),
-  Object.freeze({ windowMs: 24 * 60 * 60_000, maximum: 24 }),
-]);
-// The rolling windows of each budget class a binding may be charged to ('none' is never charged).
-// owner-notice is the budget every Owner notice shared before: the three windows above. The other
-// classes are separate budgets for separate events, so none of them spends another's. The ledger
-// keeps no class column: a durable charge is counted by (purpose, target, time), so every class
-// has a target of its own (OWNER_BUDGET_TARGET_SUFFIXES). Rows written before a class existed
-// carry no suffix and are never counted against it, so no migration is needed.
-const OWNER_BUDGET_POLICIES = Object.freeze({
-  'owner-notice': BUDGET_WINDOWS,
-  'owner-member-leave': Object.freeze([
-    Object.freeze({ windowMs: 60_000, maximum: 2 }),
-    Object.freeze({ windowMs: 60 * 60_000, maximum: 12 }),
-    Object.freeze({ windowMs: 24 * 60 * 60_000, maximum: 48 }),
-  ]),
-  'owner-guild-join': Object.freeze([
-    Object.freeze({ windowMs: 60_000, maximum: 1 }),
-    Object.freeze({ windowMs: 60 * 60_000, maximum: 6 }),
-    Object.freeze({ windowMs: 24 * 60 * 60_000, maximum: 24 }),
-  ]),
-  'owner-outage': Object.freeze([
-    Object.freeze({ windowMs: 60_000, maximum: 1 }),
-    Object.freeze({ windowMs: 60 * 60_000, maximum: 2 }),
-    Object.freeze({ windowMs: 24 * 60 * 60_000, maximum: 4 }),
-  ]),
-  'owner-security': Object.freeze([
-    Object.freeze({ windowMs: 60_000, maximum: 3 }),
-    Object.freeze({ windowMs: 60 * 60_000, maximum: 20 }),
-    Object.freeze({ windowMs: 24 * 60 * 60_000, maximum: 60 }),
-  ]),
-});
-// The ending a binding's target must carry for each class that is not owner-notice (whose target
-// is the plain Owner ID and may not carry any of these).
-const OWNER_BUDGET_TARGET_SUFFIXES = Object.freeze({
-  'owner-member-leave': ':member-leave',
-  'owner-guild-join': ':guild-join',
-  'owner-outage': ':outage',
-  'owner-security': ':security',
-});
-const SAFE_TOKEN = /^[A-Za-z0-9:._/-]+$/u;
-const SNOWFLAKE = /^\d{17,20}$/u;
-const RUNTIME_MODES = Object.freeze(['production', 'test-control']);
-const PUBLIC_PURPOSES = Object.freeze({
-  welcome: Object.freeze({ sourceNamespace: 'discord.guildMemberAdd', cutoverField: 'cutoverJoinedTimestampMs' }),
-  'work.penalty.announce': Object.freeze({ sourceNamespace: 'db.coin_work_penalties', cutoverField: 'cutoverSourceTimestampMs' }),
-  'work.reminder.dm.prepare': Object.freeze({ sourceNamespace: 'discord.work-reminder-recipient', cutoverField: 'cutoverSourceTimestampMs' }),
-  'work.reminder.dm.send': Object.freeze({ sourceNamespace: 'db.coin_work_tasks.reminder', cutoverField: 'cutoverSourceTimestampMs' }),
-  'audit.guild.leave': Object.freeze({ sourceNamespace: 'discord.guild-audit.join', cutoverField: 'cutoverSourceTimestampMs' }),
-  'word-chain.reaction': Object.freeze({ sourceNamespace: 'discord.messageCreate', cutoverField: 'cutoverSourceTimestampMs' }),
-  'number-chain.reaction': Object.freeze({ sourceNamespace: 'discord.messageCreate', cutoverField: 'cutoverSourceTimestampMs' }),
-});
-// Outcomes accepted by finish() for an attempted operation. A "never sent" decision is
-// recordNotSent's alone: an attempt may already have reached the network.
-const OUTCOME_STATES = Object.freeze({
-  confirmed: 'confirmed',
-  unknown: 'unknown',
-  rejected: 'rejected',
-});
-// Durable states reported through the legacy status vocabulary.
-const LEGACY_STATUS = Object.freeze({
-  attempted: 'attempted',
-  confirmed: 'confirmed',
-  unknown: 'unknown',
-  not_sent: 'final',
-  rejected: 'rejected',
-});
-const STORE_CODE_MAP = Object.freeze({
-  LEDGER_IN_USE: 'SIDE_EFFECT_LEDGER_IN_USE',
-  LEDGER_PURPOSE_IN_USE: 'SIDE_EFFECT_LEDGER_IN_USE',
-  LEDGER_ROLLBACK: 'SIDE_EFFECT_ROLLBACK_DETECTED',
-  LEDGER_CAPACITY_EXCEEDED: 'SIDE_EFFECT_CAPACITY_EXCEEDED',
-  LEDGER_PATH_LINKED: 'SIDE_EFFECT_FILE_INVALID',
-  LEDGER_PATH_INVALID: 'SIDE_EFFECT_PATH_INVALID',
-  LEDGER_PATH_REMOTE: 'SIDE_EFFECT_PATH_REMOTE',
-  LEDGER_MISSING: 'SIDE_EFFECT_FILE_INVALID',
-  LEDGER_EXISTS: 'SIDE_EFFECT_INITIALIZATION_CONFLICT',
-  LEDGER_TEMP_PRESENT: 'SIDE_EFFECT_TEMP_PRESENT',
-  LEDGER_CORRUPT: 'SIDE_EFFECT_FILE_CORRUPT',
-  LEDGER_FORMAT_UNKNOWN: 'SIDE_EFFECT_FORMAT_UNKNOWN',
-  LEDGER_FORMAT_OUTDATED: 'SIDE_EFFECT_FORMAT_OUTDATED',
-  LEDGER_IDENTITY_MISMATCH: 'SIDE_EFFECT_CONTINUITY_INVALID',
-  LEDGER_WITNESS_INVALID: 'SIDE_EFFECT_CONTINUITY_INVALID',
-  LEDGER_BINDING_CONFLICT: 'SIDE_EFFECT_BINDING_CONFLICT',
-  LEDGER_TRANSITION_REJECTED: 'SIDE_EFFECT_FENCE_REJECTED',
-  LEDGER_SOURCE_TERMINAL: 'SIDE_EFFECT_SOURCE_TERMINAL',
-  LEDGER_WRITE_FORBIDDEN: 'SIDE_EFFECT_WRITE_FORBIDDEN',
-  LEDGER_CLOSED: 'SIDE_EFFECT_LEDGER_CLOSED',
-  LEDGER_FAILED: 'SIDE_EFFECT_LEDGER_FAILED',
-  LEDGER_CLOCK_INVALID: 'SIDE_EFFECT_CLOCK_INVALID',
-  LEDGER_INPUT_INVALID: 'SIDE_EFFECT_BINDING_INVALID',
-  LEDGER_PERSIST_FAILED: 'SIDE_EFFECT_PERSIST_FAILED',
-});
-// Store rejections that leave the ledger usable; anything else fails the handle closed.
-const STORE_REJECTIONS = new Set([
-  'LEDGER_BINDING_CONFLICT', 'LEDGER_TRANSITION_REJECTED', 'LEDGER_SOURCE_TERMINAL',
-  'LEDGER_CAPACITY_EXCEEDED', 'LEDGER_INPUT_INVALID', 'LEDGER_WRITE_FORBIDDEN',
-]);
-const STORE_FAULT_LABELS = Object.freeze({
-  begin: 'begin-dispatch',
-  boot: 'recover-attempted',
-  'put-reaction-fence': 'open-reaction-fence',
-  decide: 'record-not-sent',
-  create: 'create-ledger',
-});
-
-class SideEffectLedgerError extends Error {
-  constructor(code, message, options = {}) {
-    super(message, options);
-    this.name = 'SideEffectLedgerError';
-    this.code = code;
-  }
-}
-
-function fail(code, message, options) {
-  throw new SideEffectLedgerError(code, message, options);
-}
-
-function mapLedgerError(error) {
-  if (!(error instanceof LedgerStoreError)) return error;
-  const role = String(error.detail?.role || '');
-  const code = (error.code === 'LEDGER_PATH_LINKED' || error.code === 'LEDGER_PATH_INVALID') && role.endsWith('-directory')
-    ? 'SIDE_EFFECT_PARENT_INVALID'
-    : error.code === 'LEDGER_INPUT_INVALID' && error.detail?.reason === 'test-only-option'
-      ? 'SIDE_EFFECT_CONFIGURATION_INVALID'
-      : STORE_CODE_MAP[error.code] || 'SIDE_EFFECT_PERSIST_FAILED';
-  const mapped = new SideEffectLedgerError(code, error.message, { cause: error });
-  mapped.storeCode = error.code;
-  mapped.retryable = error.retryable === true;
-  // Fixed tokens and counters only (reason, role, step counts); never a path or an ID.
-  if (error.detail !== undefined) mapped.storeDetail = error.detail;
-  return mapped;
-}
-
-// An error carrying a fixed reason token, for mismatches found before the store opens.
-function failWithReason(code, message, reason) {
-  const error = new SideEffectLedgerError(code, message);
-  error.detail = Object.freeze({ reason });
-  throw error;
-}
-
-// A short, path-free reason for logs: the system error code when there is one (file system
-// messages embed paths), otherwise the message reduced to safe characters.
-function describeErrorCause(error) {
-  const code = typeof error?.code === 'string' ? error.code : '';
-  if (/^[A-Z][A-Z0-9_]{1,63}$/u.test(code)) return code;
-  const message = String(error?.message || error?.name || '').replace(/[^A-Za-z0-9 ._-]/gu, '').trim();
-  return message ? message.replace(/\s+/gu, '_').slice(0, 80) : 'unknown';
-}
-
-function withStoreErrors(work) {
-  try {
-    return work();
-  } catch (error) {
-    throw mapLedgerError(error);
-  }
-}
-
-function digest(value) {
-  return crypto.createHash('sha256').update(value).digest('hex');
-}
-
-function stableValue(value) {
-  if (Array.isArray(value)) return value.map(stableValue);
-  if (!value || typeof value !== 'object') return value;
-  return Object.fromEntries(Object.keys(value).sort().map((key) => [key, stableValue(value[key])]));
-}
-
-function stableJson(value) {
-  return JSON.stringify(stableValue(value));
-}
-
-function identity(filePath) {
-  const resolved = path.resolve(filePath);
-  return process.platform === 'win32' ? resolved.toLowerCase() : resolved;
-}
-
-function requiredToken(value, name, maximum = 256) {
-  const normalized = String(value || '').trim();
-  if (!normalized || normalized.length > maximum || !SAFE_TOKEN.test(normalized)) {
-    fail('SIDE_EFFECT_BINDING_INVALID', `${name} is invalid.`);
-  }
-  return normalized;
-}
-
-function requiredText(value, name, maximum) {
-  const normalized = String(value || '').trim();
-  if (!normalized || normalized.length > maximum || /[\u0000-\u001f\u007f]/u.test(normalized)) {
-    fail('SIDE_EFFECT_BINDING_INVALID', `${name} is invalid.`);
-  }
-  return normalized;
-}
-
-function normalizeRuntimeMode(value) {
-  if (!RUNTIME_MODES.includes(value)) fail('SIDE_EFFECT_CONFIGURATION_INVALID', 'Ledger runtime mode is invalid.');
-  return value;
-}
-
-function normalizeNotificationIdentity(value) {
-  const botId = String(value?.botId || '').trim();
-  const ownerId = String(value?.ownerId || '').trim();
-  if (!SNOWFLAKE.test(botId) || !SNOWFLAKE.test(ownerId) || botId === ownerId) {
-    fail('SIDE_EFFECT_IDENTITY_INVALID', 'A distinct fixed bot and Owner identity is required.');
-  }
-  return Object.freeze({ botId, ownerId });
-}
-
-function normalizePublicPurposeIdentity(value) {
-  const purposeId = requiredToken(value?.purposeId, 'purposeId', 64);
-  const botId = String(value?.botId || '').trim();
-  const sourceNamespace = requiredToken(value?.sourceNamespace, 'sourceNamespace', 128);
-  const contract = PUBLIC_PURPOSES[purposeId];
-  const cutoverValue = Number(contract ? value?.[contract.cutoverField] : NaN);
-  const freshSourceProofDigest = String(value?.freshSourceProofDigest || '').trim();
-  if (!contract || !SNOWFLAKE.test(botId) ||
-      sourceNamespace !== contract.sourceNamespace ||
-      !Number.isSafeInteger(cutoverValue) || cutoverValue < 0 ||
-      !/^[a-f0-9]{64}$/u.test(freshSourceProofDigest)) {
-    fail('SIDE_EFFECT_PURPOSE_IDENTITY_INVALID', 'A fixed public purpose identity is required.');
-  }
-  return Object.freeze({
-    purposeId,
-    botId,
-    sourceNamespace,
-    [contract.cutoverField]: cutoverValue,
-    freshSourceProofDigest,
-  });
-}
-
-function normalizePublicPurposeExpectation(value) {
-  const purposeId = requiredToken(value?.purposeId, 'purposeId', 64);
-  const botId = String(value?.botId || '').trim();
-  const sourceNamespace = requiredToken(value?.sourceNamespace, 'sourceNamespace', 128);
-  const contract = PUBLIC_PURPOSES[purposeId];
-  if (!contract || !SNOWFLAKE.test(botId) || sourceNamespace !== contract.sourceNamespace) {
-    fail('SIDE_EFFECT_PURPOSE_IDENTITY_INVALID', 'A fixed public purpose expectation is required.');
-  }
-  return Object.freeze({ purposeId, botId, sourceNamespace });
-}
-
-function safeNow(now) {
-  const value = Number(now());
-  if (!Number.isSafeInteger(value) || value < 0) fail('SIDE_EFFECT_CLOCK_INVALID', 'Ledger clock is invalid.');
-  return value;
-}
-
-// Legacy-compatible file layout. The ledger path itself is now the SQLite database;
-// "anchorPath" names the internal two-slot witness kept beside it.
-function pathsFor(filePath) {
-  const resolved = path.resolve(filePath);
-  const store = storeLocations(resolved);
-  const retainedLockPath = `${resolved}.retained.lock`;
-  return Object.freeze({
-    ledgerPath: resolved,
-    walPath: store.walPath,
-    shmPath: store.shmPath,
-    journalPath: store.journalPath,
-    anchorPath: `${resolved}.witness`,
-    receiptPath: `${resolved}.provenance.json`,
-    retainedLockPath,
-    // Legacy name: only an explicit close({ retainLock: true }) ever creates this file.
-    lockPath: retainedLockPath,
-  });
-}
-
-function lstat(filePath) {
-  try {
-    return fs.lstatSync(filePath);
-  } catch (error) {
-    if (error?.code === 'ENOENT') return null;
-    fail('SIDE_EFFECT_PATH_UNREADABLE', 'A ledger path cannot be inspected.', { cause: error });
-  }
-}
-
-function readBoundedRegularFile(filePath, maximum) {
-  const stat = lstat(filePath);
-  if (!stat || !stat.isFile() || stat.isSymbolicLink() || stat.nlink !== 1 || stat.size <= 0 || stat.size > maximum ||
-      identity(fs.realpathSync(filePath)) !== identity(filePath)) {
-    fail('SIDE_EFFECT_FILE_INVALID', 'A ledger control file is missing, linked, or outside its size limit.');
-  }
-  let bytes;
-  try {
-    bytes = fs.readFileSync(filePath);
-  } catch (error) {
-    fail('SIDE_EFFECT_FILE_UNREADABLE', 'A ledger control file cannot be read.', { cause: error });
-  }
-  if (bytes.length !== stat.size) fail('SIDE_EFFECT_FILE_DRIFT', 'A ledger control file changed while being read.');
-  return { bytes, stat };
-}
-
-function parseJson(bytes, code = 'SIDE_EFFECT_FILE_CORRUPT') {
-  try {
-    return JSON.parse(bytes.toString('utf8'));
-  } catch (error) {
-    fail(code, 'A ledger control file is not valid JSON.', { cause: error });
-  }
-}
-
-function writeNewDurableFile(filePath, bytes) {
-  let descriptor;
-  try {
-    descriptor = fs.openSync(filePath, 'wx', 0o600);
-    fs.writeFileSync(descriptor, bytes);
-    fs.fsyncSync(descriptor);
-  } finally {
-    if (descriptor !== undefined) fs.closeSync(descriptor);
-  }
-  fsyncDirectory(path.dirname(filePath));
-}
-
-function requiredFenceText(value) {
-  return typeof value === 'string' && value.length > 0 && value.length <= 300 &&
-    !/[\u0000-\u001f\u007f]/u.test(value);
-}
-
-function normalizeReactionFence(input, ledgerId, generation) {
-  const guildId = String(input?.guildId || '').trim();
-  const channelId = String(input?.channelId || '').trim();
-  const sessionKey = String(input?.sessionKey || '').trim();
-  if (!SNOWFLAKE.test(guildId) || !SNOWFLAKE.test(channelId) || !requiredFenceText(sessionKey)) {
-    fail('SIDE_EFFECT_FENCE_INVALID', 'Reaction fence binding is invalid.');
-  }
-  const sourceFence = digest(stableJson({ ledgerId, guildId, generation, channelId, sessionKey }));
-  const fence = { generation, open: true, channelId, sessionKey, sourceFence };
-  if (Buffer.byteLength(stableJson(fence)) > MAX_REACTION_FENCE_BYTES) {
-    fail('SIDE_EFFECT_BINDING_TOO_LARGE', 'Reaction fence exceeds its fixed limit.');
-  }
-  return Object.freeze({ guildId, fence });
-}
+const {
+  BUDGET_WINDOWS,
+  CREATED_BY_BOOTSTRAP,
+  DEFAULT_LEASE_MS,
+  DEFAULT_QUARANTINE_REASON,
+  FORMAT_VERSION,
+  LEGACY_STATUS,
+  MAX_BINDING_BYTES,
+  MAX_LEDGER_BYTES,
+  MAX_PREPARE_FAILURES,
+  MAX_QUARANTINE_FLAG_ATTEMPTS,
+  MAX_REACTION_FENCES,
+  MAX_REACTION_FENCE_BYTES,
+  MAX_RECEIPT_BYTES,
+  MAX_RESULT_BYTES,
+  MAX_SOURCE_KEY_LENGTH,
+  MAX_VOLATILE_OPERATIONS,
+  MERGE_WINDOW_MS,
+  OUTCOME_STATES,
+  OWNER_BUDGET_POLICIES,
+  OWNER_BUDGET_TARGET_SUFFIXES,
+  OWNER_MERGE_WINDOWS_MS,
+  OWNER_PURPOSE_ID,
+  PREPARE_RETRY_AFTER_MS,
+  PUBLIC_PURPOSES,
+  QUARANTINE_STAMP_SUFFIX,
+  SAFE_TOKEN,
+  SNOWFLAKE,
+  STAGING_SUFFIX,
+  STALE_CLAIM_AFTER_MS,
+  mergeWindowMsFor,
+} = require('./sideEffectRules');
+const {
+  STORE_REJECTIONS,
+  SideEffectLedgerError,
+  describeErrorCause,
+  fail,
+  mapLedgerError,
+  normalizeFacadeFaultInjector,
+  storeFaultBridge,
+  withStoreErrors,
+} = require('./sideEffectErrors');
+const {
+  bindingParts,
+  digest,
+  normalizeBinding,
+  normalizeNotificationIdentity,
+  normalizePublicPurposeExpectation,
+  normalizePublicPurposeIdentity,
+  normalizeReactionFence,
+  requiredText,
+  requiredToken,
+  stableJson,
+} = require('./sideEffectInputChecks');
+const {
+  assertLocalPaths,
+  identity,
+  lstat,
+  parseJson,
+  pathsFor,
+  quarantineStampPathFor,
+  readBoundedRegularFile,
+  writeNewDurableFile,
+} = require('./sideEffectFiles');
+const {
+  commitStagedLedger,
+  initializePublicPurposeLedger,
+  initializeSideEffectLedger,
+  stagedPathOf,
+} = require('./sideEffectCreation');
+const {
+  normalizeRegisteredExpectation,
+  normalizeRegisteredPaths,
+  readProvenance,
+  receiptContinuityWitness,
+  validateCommonReceipt,
+  validateRegisteredReceipt,
+} = require('./sideEffectReceipts');
 
 function fenceView(fence) {
   return {
@@ -444,64 +144,6 @@ function fenceView(fence) {
     sessionKey: fence.sessionKey,
     sourceFence: fence.sourceFence,
   };
-}
-
-// A durable charge is counted by (purpose, target), so the target is what keeps one budget class
-// from being counted into another: each class other than owner-notice must end with its own
-// suffix, and an owner-notice target may not end with any of them.
-function budgetTargetFits(budgetClass, target) {
-  if (Object.hasOwn(OWNER_BUDGET_TARGET_SUFFIXES, budgetClass)) {
-    const suffix = OWNER_BUDGET_TARGET_SUFFIXES[budgetClass];
-    return target.length > suffix.length && target.endsWith(suffix);
-  }
-  if (!Object.hasOwn(OWNER_BUDGET_POLICIES, budgetClass)) return true;
-  return !Object.values(OWNER_BUDGET_TARGET_SUFFIXES).some((reserved) => target.endsWith(reserved));
-}
-
-// Returns the normalized binding plus the exact JSON whose SHA-256 is its digest. An
-// optional sourceTimeMs (event time, not wall time) enables cutover and watermark checks.
-function bindingParts(input) {
-  const payloadJson = stableJson(input?.payload);
-  const payloadBytes = Buffer.byteLength(payloadJson || '');
-  if (!payloadJson || payloadBytes <= 0 || payloadBytes > MAX_BINDING_BYTES) {
-    fail('SIDE_EFFECT_BINDING_TOO_LARGE', 'Normalized payload exceeds the binding limit.');
-  }
-  const binding = {
-    operationId: requiredToken(input.operationId, 'operationId'),
-    sourceKey: requiredText(input.sourceKey, 'sourceKey', MAX_SOURCE_KEY_LENGTH),
-    sourceEventId: requiredToken(input.sourceEventId, 'sourceEventId'),
-    hostPurpose: requiredToken(input.hostPurpose, 'hostPurpose'),
-    scope: requiredText(input.scope, 'scope', 1_024),
-    action: requiredToken(input.action, 'action'),
-    target: requiredToken(input.target, 'target'),
-    budgetClass: requiredToken(input.budgetClass, 'budgetClass', 64),
-    mergeKey: requiredText(input.mergeKey, 'mergeKey', 2_048),
-    payloadDigest: digest(payloadJson),
-  };
-  if (input.sourceTimeMs !== undefined && input.sourceTimeMs !== null) {
-    if (!Number.isSafeInteger(input.sourceTimeMs) || input.sourceTimeMs < 0) {
-      fail('SIDE_EFFECT_BINDING_INVALID', 'sourceTimeMs is invalid.');
-    }
-    binding.sourceTimeMs = input.sourceTimeMs;
-  }
-  if (binding.budgetClass !== 'none' && !Object.hasOwn(OWNER_BUDGET_POLICIES, binding.budgetClass)) {
-    fail('SIDE_EFFECT_BINDING_INVALID', 'budgetClass is invalid.');
-  }
-  if (!budgetTargetFits(binding.budgetClass, binding.target)) {
-    fail('SIDE_EFFECT_BINDING_INVALID', 'target does not fit its budgetClass.');
-  }
-  const bindingJson = stableJson(binding);
-  if (Buffer.byteLength(bindingJson) > MAX_BINDING_BYTES) {
-    fail('SIDE_EFFECT_BINDING_TOO_LARGE', 'Complete operation binding exceeds the limit.');
-  }
-  return Object.freeze({
-    binding: Object.freeze({ ...binding, bindingDigest: digest(bindingJson), bindingBytes: Buffer.byteLength(bindingJson) }),
-    bindingJson,
-  });
-}
-
-function normalizeBinding(input) {
-  return bindingParts(input).binding;
 }
 
 function isWithin(now, timestamp, windowMs) {
@@ -1470,362 +1112,6 @@ class SideEffectLedger {
   }
 }
 
-// Fault injection exists for tests only; outside the Node test runner it is refused
-// before any ledger file is touched (store code LEDGER_INPUT_INVALID).
-function normalizeFacadeFaultInjector(faultInjector) {
-  if (faultInjector === null || faultInjector === undefined) return null;
-  if (typeof faultInjector !== 'function') fail('SIDE_EFFECT_CONFIGURATION_INVALID', 'faultInjector is invalid.');
-  withStoreErrors(() => assertTestOnlyOption('faultInjector'));
-  return faultInjector;
-}
-
-function storeFaultBridge(faultInjector) {
-  if (!faultInjector) return null;
-  return ({ label, phase }) => faultInjector({
-    label: STORE_FAULT_LABELS[label] || label,
-    phase: phase === 'before-witness-write' ? 'before-continuity-witness-write' : phase,
-  });
-}
-
-function ledgerTargets(locations) {
-  return [locations.ledgerPath, locations.walPath, locations.shmPath, locations.journalPath,
-    locations.anchorPath, locations.receiptPath, locations.retainedLockPath];
-}
-
-function assertTargetsAbsent(candidates) {
-  for (const candidate of candidates) {
-    if (lstat(candidate)) fail('SIDE_EFFECT_INITIALIZATION_CONFLICT', 'Ledger initialization requires every target to be absent.');
-  }
-}
-
-function writeReceiptFile(receiptPath, receipt) {
-  const receiptBytes = Buffer.from(`${JSON.stringify(receipt, null, 2)}\n`, 'utf8');
-  writeNewDurableFile(receiptPath, receiptBytes);
-  return digest(receiptBytes);
-}
-
-function stagedPathOf(finalPath) {
-  return `${finalPath}${STAGING_SUFFIX}`;
-}
-
-// UNC and device paths, including mixed-separator forms that only become one after
-// resolution, are refused before any file is touched: their locks and fsync cannot be
-// trusted.
-function assertLocalPaths(...values) {
-  for (const value of values) {
-    if (typeof value === 'string' && isRemotePath(value)) fail('SIDE_EFFECT_PATH_REMOTE', 'Ledger paths must be local.');
-  }
-}
-
-// The quarantine stamp kept beside a ledger's external continuity witness.
-function quarantineStampPathFor(witnessPath) {
-  return `${path.resolve(witnessPath)}${QUARANTINE_STAMP_SUFFIX}`;
-}
-
-// The real path a file has, or will have once created: its directory resolved, plus its
-// name. Ledger directories are checked to contain no link, so this is exact.
-function realPathOfTarget(filePath) {
-  return path.join(fs.realpathSync(path.dirname(filePath)), path.basename(filePath));
-}
-
-// Where a new ledger's files are first written: the final paths, or with staging the same
-// names plus ".creating". The staged database's WAL, SHM, and journal follow its name.
-function creationTargets(locations, witnessPath, staging) {
-  if (!staging) {
-    return Object.freeze({ databasePath: locations.ledgerPath, anchorPath: locations.anchorPath,
-      witnessPath, receiptPath: locations.receiptPath });
-  }
-  return Object.freeze({ databasePath: stagedPathOf(locations.ledgerPath), anchorPath: stagedPathOf(locations.anchorPath),
-    witnessPath: witnessPath ? stagedPathOf(witnessPath) : null, receiptPath: stagedPathOf(locations.receiptPath) });
-}
-
-function stagedLocations(targets) {
-  const store = storeLocations(targets.databasePath);
-  return Object.freeze({
-    ledgerPath: targets.databasePath,
-    walPath: store.walPath,
-    shmPath: store.shmPath,
-    journalPath: store.journalPath,
-    anchorPath: targets.anchorPath,
-    receiptPath: targets.receiptPath,
-    witnessPath: targets.witnessPath,
-  });
-}
-
-function normalizeGenesis(genesisMs, now) {
-  if (genesisMs === undefined || genesisMs === null) return safeNow(now);
-  if (!Number.isSafeInteger(genesisMs) || genesisMs < 0) fail('SIDE_EFFECT_CONFIGURATION_INVALID', 'genesisMs is invalid.');
-  return genesisMs;
-}
-
-function normalizeCreatedBy(value) {
-  if (value === undefined || value === null) return null;
-  if (value !== CREATED_BY_BOOTSTRAP) fail('SIDE_EFFECT_CONFIGURATION_INVALID', 'createdBy is invalid.');
-  return value;
-}
-
-// Every target of a new ledger (final, and staged when staging) must be absent.
-function creationConflicts(locations, witnessPath, staging) {
-  const finals = [...ledgerTargets(locations)];
-  if (witnessPath) finals.push(witnessPath, quarantineStampPathFor(witnessPath));
-  if (!staging) return finals;
-  const staged = stagedLocations(creationTargets(locations, witnessPath, true));
-  return [...finals, staged.ledgerPath, staged.walPath, staged.shmPath, staged.journalPath, staged.anchorPath,
-    staged.receiptPath, ...(staged.witnessPath ? [staged.witnessPath] : [])];
-}
-
-// Creates the database and its witnesses (at the creation targets), then the receipt. The
-// receipt always names the final paths; buildReceipt receives their descriptions.
-function createLedgerFiles({ kind, locations, witnessPath, staging, identityFields, faultInjector, buildReceipt }) {
-  const targets = creationTargets(locations, witnessPath, staging);
-  withStoreErrors(() => createLedgerStore({
-    filePath: targets.databasePath,
-    witnessPaths: targets.witnessPath ? [targets.anchorPath, targets.witnessPath] : [targets.anchorPath],
-    kind,
-    ...identityFields,
-    faultInjector: storeFaultBridge(faultInjector),
-  }));
-  const files = {
-    ledger: { filePath: locations.ledgerPath, realPath: realPathOfTarget(locations.ledgerPath) },
-    anchor: {
-      filePath: locations.anchorPath,
-      realPath: realPathOfTarget(locations.anchorPath),
-      initialSha256: digest(fs.readFileSync(targets.anchorPath)),
-    },
-  };
-  if (witnessPath) {
-    files.continuityWitness = {
-      filePath: witnessPath,
-      realPath: realPathOfTarget(witnessPath),
-      initialSha256: digest(fs.readFileSync(targets.witnessPath)),
-    };
-  }
-  if (faultInjector) faultInjector({ label: 'create-ledger', phase: 'before-receipt-write' });
-  const receiptSha256 = writeReceiptFile(targets.receiptPath, buildReceipt(files));
-  return Object.freeze({ targets, receiptSha256 });
-}
-
-// Creates an Owner ledger. continuityWitnessPath adds an external witness in a separate
-// directory (the bootstrap always passes one). staging writes every file under its
-// ".creating" name for commitStagedLedger; genesisMs pins the genesis (a resumed creation
-// must reuse the registered one); createdBy 'bootstrap' marks the receipt.
-function initializeSideEffectLedger({ filePath, ledgerId, initializationId, notificationIdentity,
-  now = () => Date.now(), runtimeMode = 'production', continuityWitnessPath = null, staging = false,
-  genesisMs = undefined, createdBy = undefined, faultInjector = null } = {}) {
-  assertLocalPaths(filePath, continuityWitnessPath);
-  if (!path.isAbsolute(String(filePath || ''))) fail('SIDE_EFFECT_PATH_INVALID', 'Ledger path must be absolute.');
-  if (continuityWitnessPath !== null && continuityWitnessPath !== undefined &&
-      !path.isAbsolute(String(continuityWitnessPath))) {
-    fail('SIDE_EFFECT_PATH_INVALID', 'The external continuity witness path must be absolute.');
-  }
-  const injector = normalizeFacadeFaultInjector(faultInjector);
-  const locations = pathsFor(filePath);
-  const witnessPath = continuityWitnessPath ? path.resolve(continuityWitnessPath) : null;
-  if (witnessPath && identity(path.dirname(witnessPath)) === identity(path.dirname(locations.ledgerPath))) {
-    fail('SIDE_EFFECT_PATH_INVALID', 'The continuity witness must use a separate protected directory.');
-  }
-  assertTargetsAbsent(witnessPath || staging ? creationConflicts(locations, witnessPath, staging)
-    : ledgerTargets(locations));
-  const normalizedLedgerId = requiredToken(ledgerId, 'ledgerId', 128);
-  const proof = requiredText(initializationId, 'initializationId', 1_024);
-  const fixedIdentity = normalizeNotificationIdentity(notificationIdentity);
-  const mode = normalizeRuntimeMode(runtimeMode);
-  const initializedAtMs = normalizeGenesis(genesisMs, now);
-  const marker = normalizeCreatedBy(createdBy);
-  const created = createLedgerFiles({
-    kind: 'owner',
-    locations,
-    witnessPath,
-    staging: staging === true,
-    identityFields: { ledgerId: normalizedLedgerId, botId: fixedIdentity.botId, ownerId: fixedIdentity.ownerId,
-      runtimeMode: mode, genesisMs: initializedAtMs, cutoverMs: 0 },
-    faultInjector: injector,
-    buildReceipt: (files) => ({
-      formatVersion: FORMAT_VERSION,
-      ledgerKind: 'owner-safety',
-      storeKind: 'owner',
-      state: 'fresh',
-      ledgerId: normalizedLedgerId,
-      runtimeMode: mode,
-      initializationProofDigest: digest(proof),
-      notificationIdentity: fixedIdentity,
-      initializedAtMs,
-      ...files,
-      ...(marker ? { createdBy: marker } : {}),
-    }),
-  });
-  const result = { ...locations, ledgerId: normalizedLedgerId, receiptSha256: created.receiptSha256 };
-  if (witnessPath) result.witnessPath = witnessPath;
-  if (staging === true) {
-    result.staging = true;
-    result.staged = stagedLocations(created.targets);
-  }
-  return Object.freeze(result);
-}
-
-function initializePublicPurposeLedger({ filePath, continuityWitnessPath, ledgerId, initializationId, purposeIdentity,
-  now = () => Date.now(), runtimeMode = 'production', staging = false, genesisMs = undefined, createdBy = undefined,
-  faultInjector = null } = {}) {
-  assertLocalPaths(filePath, continuityWitnessPath);
-  if (!path.isAbsolute(String(filePath || '')) || !path.isAbsolute(String(continuityWitnessPath || ''))) {
-    fail('SIDE_EFFECT_PATH_INVALID', 'Ledger and external continuity witness paths must be absolute.');
-  }
-  const injector = normalizeFacadeFaultInjector(faultInjector);
-  const locations = pathsFor(filePath);
-  const witnessPath = path.resolve(continuityWitnessPath);
-  if (identity(path.dirname(witnessPath)) === identity(path.dirname(locations.ledgerPath))) {
-    fail('SIDE_EFFECT_PATH_INVALID', 'The continuity witness must use a separate protected directory.');
-  }
-  assertTargetsAbsent(staging ? creationConflicts(locations, witnessPath, true) : [...ledgerTargets(locations), witnessPath]);
-  const normalizedLedgerId = requiredToken(ledgerId, 'ledgerId', 128);
-  const proof = requiredText(initializationId, 'initializationId', 1_024);
-  const fixedPurpose = normalizePublicPurposeIdentity(purposeIdentity);
-  const cutoverMs = fixedPurpose[PUBLIC_PURPOSES[fixedPurpose.purposeId].cutoverField];
-  const mode = normalizeRuntimeMode(runtimeMode);
-  const initializedAtMs = normalizeGenesis(genesisMs, now);
-  const marker = normalizeCreatedBy(createdBy);
-  const created = createLedgerFiles({
-    kind: 'public',
-    locations,
-    witnessPath,
-    staging: staging === true,
-    identityFields: { ledgerId: normalizedLedgerId, botId: fixedPurpose.botId, ownerId: null, runtimeMode: mode,
-      genesisMs: initializedAtMs, cutoverMs },
-    faultInjector: injector,
-    buildReceipt: (files) => ({
-      formatVersion: FORMAT_VERSION,
-      ledgerKind: 'public-purpose',
-      storeKind: 'public',
-      state: 'fresh',
-      ledgerId: normalizedLedgerId,
-      runtimeMode: mode,
-      initializationProofDigest: digest(proof),
-      purposeIdentity: fixedPurpose,
-      initializedAtMs,
-      ...files,
-      ...(marker ? { createdBy: marker } : {}),
-    }),
-  });
-  const result = {
-    ...locations,
-    ledgerKind: 'public-purpose',
-    ledgerId: normalizedLedgerId,
-    purposeIdentity: fixedPurpose,
-    witnessPath,
-    receiptSha256: created.receiptSha256,
-  };
-  if (staging === true) {
-    result.staging = true;
-    result.staged = stagedLocations(created.targets);
-  }
-  return Object.freeze(result);
-}
-
-// Best effort on Windows, where a directory cannot be flushed: flushing the renamed file
-// itself asks NTFS to persist its metadata. Errors are ignored. Only ever used on a ledger
-// database before anything in this process opened it with SQLite.
-function flushFileBestEffort(filePath) {
-  let descriptor;
-  try {
-    descriptor = fs.openSync(filePath, 'r+');
-    fs.fsyncSync(descriptor);
-  } catch {
-    // Best effort only.
-  } finally {
-    if (descriptor !== undefined) { try { fs.closeSync(descriptor); } catch {} }
-  }
-}
-
-// Publishes a staged ledger. The staged database must have closed cleanly (no WAL, SHM, or
-// journal beside it). The anchor, the external witness, and the receipt are renamed
-// first, and their renames are made durable (both directories flushed on POSIX; on
-// Windows, where a directory cannot be flushed, each renamed file is flushed as a best
-// effort) before the database is renamed last. The database rename is the commit point:
-// a crash or power loss before it leaves no final database, and after it the companions
-// are already in place, even when the witness directory is on another volume. The
-// ledger directory (POSIX) or the new database file (Windows) is flushed afterwards. The
-// test-only faultInjector is called with label 'commit-staged-ledger' and phases
-// before-rename-<file>, after-flush-companions, and after-rename-database.
-async function commitStagedLedger(initialized, { faultInjector = null } = {}) {
-  const injector = normalizeFacadeFaultInjector(faultInjector);
-  const staged = initialized?.staged;
-  if (initialized?.staging !== true || !staged) {
-    fail('SIDE_EFFECT_CONFIGURATION_INVALID', 'Only a staged ledger can be committed.');
-  }
-  const final = pathsFor(initialized.ledgerPath);
-  const witnessFinal = initialized.witnessPath ? path.resolve(initialized.witnessPath) : null;
-  const inject = (phase) => { if (injector) injector({ label: 'commit-staged-ledger', phase }); };
-  for (const leftover of [staged.walPath, staged.shmPath, staged.journalPath]) {
-    if (lstat(leftover)) fail('SIDE_EFFECT_STAGING_INCOMPLETE', 'The staged ledger database was not closed cleanly.');
-  }
-  const companions = [['anchor', staged.anchorPath, final.anchorPath]];
-  if (witnessFinal) companions.push(['witness', staged.witnessPath, witnessFinal]);
-  companions.push(['receipt', staged.receiptPath, final.receiptPath]);
-  const database = ['database', staged.ledgerPath, final.ledgerPath];
-  for (const [, from] of [...companions, database]) {
-    if (!lstat(from)) fail('SIDE_EFFECT_STAGING_INCOMPLETE', 'A staged ledger file is missing.');
-  }
-  assertTargetsAbsent([...ledgerTargets(final), ...(witnessFinal ? [witnessFinal] : [])]);
-  const renameStaged = async ([role, from, to]) => {
-    inject(`before-rename-${role}`);
-    if (lstat(to)) fail('SIDE_EFFECT_INITIALIZATION_CONFLICT', 'A ledger target appeared during commit.');
-    try {
-      await renameWithRetry(from, to);
-    } catch (error) {
-      fail('SIDE_EFFECT_PERSIST_FAILED', 'A staged ledger file could not be renamed.', { cause: error });
-    }
-  };
-  const flushDirectories = (directories) => {
-    try {
-      for (const directory of directories) fsyncDirectory(directory);
-    } catch (error) {
-      fail('SIDE_EFFECT_PERSIST_FAILED', 'A ledger directory could not be flushed.', { cause: error });
-    }
-  };
-  for (const step of companions) await renameStaged(step);
-  flushDirectories([...(witnessFinal ? [path.dirname(witnessFinal)] : []), path.dirname(final.ledgerPath)]);
-  if (process.platform === 'win32') for (const [, , to] of companions) flushFileBestEffort(to);
-  inject('after-flush-companions');
-  await renameStaged(database);
-  inject('after-rename-database');
-  flushDirectories([path.dirname(final.ledgerPath)]);
-  if (process.platform === 'win32') flushFileBestEffort(final.ledgerPath);
-  for (const leftover of [final.walPath, final.shmPath, final.journalPath]) {
-    if (lstat(leftover)) fail('SIDE_EFFECT_STAGING_INCOMPLETE', 'A database companion file appeared during commit.');
-  }
-  return Object.freeze({ ...final, ledgerId: initialized.ledgerId, receiptSha256: initialized.receiptSha256,
-    witnessPath: witnessFinal });
-}
-
-function readProvenance({ filePath, expectedReceiptSha256 }) {
-  assertLocalPaths(filePath);
-  if (!path.isAbsolute(String(filePath || '')) || !/^[a-f0-9]{64}$/u.test(expectedReceiptSha256 || '')) {
-    fail('SIDE_EFFECT_CONFIGURATION_INVALID', 'Ledger path and independently saved provenance SHA-256 are required.');
-  }
-  const locations = pathsFor(filePath);
-  if (lstat(locations.retainedLockPath)) {
-    fail('SIDE_EFFECT_LEDGER_QUARANTINED', 'Ledger was retained after a fault and requires manual review.');
-  }
-  const receiptRead = readBoundedRegularFile(locations.receiptPath, MAX_RECEIPT_BYTES);
-  if (digest(receiptRead.bytes) !== expectedReceiptSha256) {
-    fail('SIDE_EFFECT_PROVENANCE_MISMATCH', 'Ledger provenance differs from the trusted digest.');
-  }
-  return Object.freeze({
-    locations,
-    receipt: parseJson(receiptRead.bytes, 'SIDE_EFFECT_PROVENANCE_INVALID'),
-  });
-}
-
-function validateCommonReceipt(receipt, locations, storeKind) {
-  if (receipt?.formatVersion !== FORMAT_VERSION || receipt.state !== 'fresh' || receipt.storeKind !== storeKind ||
-      !RUNTIME_MODES.includes(receipt.runtimeMode) || !SAFE_TOKEN.test(receipt.ledgerId || '') ||
-      identity(receipt.ledger?.filePath || '') !== identity(locations.ledgerPath) ||
-      identity(receipt.anchor?.filePath || '') !== identity(locations.anchorPath) ||
-      !/^[a-f0-9]{64}$/u.test(receipt.anchor?.initialSha256 || '')) {
-    fail('SIDE_EFFECT_PROVENANCE_INVALID', 'Ledger provenance does not bind this format and path.');
-  }
-}
-
 function openFacade({ locations, kind, purposeId, witnessPaths, expected, provenance, continuityWitness,
   now, faultInjector, logger, onQuarantine = null }) {
   const store = withStoreErrors(() => openLedgerStore({
@@ -1844,25 +1130,6 @@ function openFacade({ locations, kind, purposeId, witnessPaths, expected, proven
     store.close();
     throw error;
   }
-}
-
-// The external continuity witness named by a receipt: an absolute path in a directory of
-// its own, with its real path and initial digest recorded. Its quarantine stamp blocks the
-// open just like the marker beside the ledger.
-function receiptContinuityWitness(receipt, locations, message) {
-  const witnessPath = String(receipt.continuityWitness?.filePath || '');
-  assertLocalPaths(witnessPath);
-  if (!path.isAbsolute(witnessPath)) fail('SIDE_EFFECT_PROVENANCE_INVALID', message);
-  const continuityWitness = Object.freeze({ filePath: path.resolve(witnessPath) });
-  if (identity(receipt.continuityWitness?.realPath || '') !== identity(continuityWitness.filePath) ||
-      !/^[a-f0-9]{64}$/u.test(receipt.continuityWitness?.initialSha256 || '') ||
-      identity(path.dirname(continuityWitness.filePath)) === identity(path.dirname(locations.ledgerPath))) {
-    fail('SIDE_EFFECT_PROVENANCE_INVALID', message);
-  }
-  if (lstat(quarantineStampPathFor(continuityWitness.filePath))) {
-    fail('SIDE_EFFECT_LEDGER_QUARANTINED', 'Ledger was quarantined after a fault and requires manual review.');
-  }
-  return continuityWitness;
 }
 
 function openSideEffectLedger({ filePath, expectedReceiptSha256, expectedIdentity,
@@ -1933,78 +1200,6 @@ function openPublicPurposeLedger({ filePath, expectedReceiptSha256, expectedPurp
     faultInjector: injector,
     logger,
   });
-}
-
-function normalizeRegisteredPaths(paths) {
-  const resolved = {};
-  for (const role of ['database', 'anchor', 'witness', 'receipt']) {
-    const value = String(paths?.[role] || '');
-    assertLocalPaths(value);
-    if (!path.isAbsolute(value)) fail('SIDE_EFFECT_PATH_INVALID', `The registered ${role} path must be absolute.`);
-    resolved[role] = path.resolve(value);
-  }
-  return Object.freeze(resolved);
-}
-
-function normalizeRegisteredExpectation(kind, expected) {
-  const botId = String(expected?.botId || '');
-  const ownerId = expected?.ownerId === undefined || expected?.ownerId === null ? null : String(expected.ownerId);
-  const notBefore = expected?.notBefore === undefined || expected?.notBefore === null ? null : expected.notBefore;
-  if (!SAFE_TOKEN.test(String(expected?.ledgerId || '')) || !SNOWFLAKE.test(botId) ||
-      (kind === 'owner' ? !SNOWFLAKE.test(ownerId || '') || ownerId === botId : ownerId !== null) ||
-      !RUNTIME_MODES.includes(expected?.runtimeMode) ||
-      !Number.isSafeInteger(expected?.genesisMs) || expected.genesisMs < 0 ||
-      !Number.isSafeInteger(expected?.cutoverMs) || expected.cutoverMs < 0) {
-    fail('SIDE_EFFECT_CONFIGURATION_INVALID', 'The registered ledger identity is incomplete.');
-  }
-  return Object.freeze({ ledgerId: expected.ledgerId, botId, ownerId, runtimeMode: expected.runtimeMode,
-    genesisMs: expected.genesisMs, cutoverMs: expected.cutoverMs, notBefore });
-}
-
-// Compares a receipt with the registration that names it. Each identity field that
-// differs is SIDE_EFFECT_IDENTITY_MISMATCH with a fixed reason (kind, ledger-id, purpose,
-// bot, owner, runtime-mode, genesis, cutover); a receipt that does not have the expected
-// shape or does not name the registered paths is SIDE_EFFECT_PROVENANCE_INVALID.
-function validateRegisteredReceipt(receipt, { kind, purposeId, locations, witnessPath, expected }) {
-  if (!receipt || typeof receipt !== 'object' || Array.isArray(receipt) || receipt.formatVersion !== FORMAT_VERSION ||
-      receipt.state !== 'fresh') {
-    fail('SIDE_EFFECT_PROVENANCE_INVALID', 'Ledger provenance has an unexpected format.');
-  }
-  const mismatch = (reason) => failWithReason('SIDE_EFFECT_IDENTITY_MISMATCH',
-    'Ledger provenance does not match its registration.', reason);
-  if (receipt.storeKind !== kind || receipt.ledgerKind !== (kind === 'owner' ? 'owner-safety' : 'public-purpose')) {
-    mismatch('kind');
-  }
-  if (receipt.ledgerId !== expected.ledgerId) mismatch('ledger-id');
-  let cutoverMs;
-  if (kind === 'owner') {
-    if (receipt.purposeIdentity !== undefined || purposeId !== OWNER_PURPOSE_ID) mismatch('purpose');
-    if (receipt.notificationIdentity?.botId !== expected.botId) mismatch('bot');
-    if (receipt.notificationIdentity?.ownerId !== expected.ownerId) mismatch('owner');
-    cutoverMs = 0;
-  } else {
-    if (receipt.notificationIdentity !== undefined) mismatch('owner');
-    let fixedPurpose;
-    try {
-      fixedPurpose = normalizePublicPurposeIdentity(receipt.purposeIdentity);
-    } catch {
-      fail('SIDE_EFFECT_PROVENANCE_INVALID', 'Ledger provenance has no valid purpose identity.');
-    }
-    if (fixedPurpose.purposeId !== purposeId) mismatch('purpose');
-    if (fixedPurpose.botId !== expected.botId) mismatch('bot');
-    cutoverMs = fixedPurpose[PUBLIC_PURPOSES[purposeId].cutoverField];
-  }
-  if (receipt.runtimeMode !== expected.runtimeMode) mismatch('runtime-mode');
-  if (receipt.initializedAtMs !== expected.genesisMs) mismatch('genesis');
-  if (cutoverMs !== expected.cutoverMs) mismatch('cutover');
-  validateCommonReceipt(receipt, locations, kind);
-  if (identity(receipt.continuityWitness?.filePath || '') !== identity(witnessPath)) {
-    fail('SIDE_EFFECT_PROVENANCE_INVALID', 'Ledger provenance does not name the registered witness.');
-  }
-  return kind === 'owner'
-    ? Object.freeze({ ledgerKind: 'owner-safety',
-      notificationIdentity: Object.freeze({ botId: expected.botId, ownerId: expected.ownerId }) })
-    : Object.freeze({ ledgerKind: 'public-purpose', purposeIdentity: normalizePublicPurposeIdentity(receipt.purposeIdentity) });
 }
 
 // Opens a ledger from its coin database registration instead of environment variables:

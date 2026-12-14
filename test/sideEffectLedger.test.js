@@ -493,9 +493,13 @@ test('beginDispatch of an Owner event notice is fenced like any other and record
 // The budget part of the begin fence cannot be made to refuse through the API of one ledger (the comment in
 // beginDispatch says why), so no behavioural test can tell a fence that skips a class from one that does
 // not. This keeps the mistake that would make it skip one: a budget decision that names a class. Classes
-// are looked up in OWNER_BUDGET_POLICIES, and the only class a comparison may name is 'none'.
+// are looked up in OWNER_BUDGET_POLICIES, and the only class a comparison may name is 'none'. The ledger
+// is sideEffectLedger.js and the files split out of it, so all of them are read.
 test('the ledger decides about budgets for every class but none, and never names a class in a comparison', () => {
-  const source = fs.readFileSync(require.resolve('../src/systems/safety/sideEffectLedger'), 'utf8');
+  const source = [
+    'sideEffectLedger', 'sideEffectRules', 'sideEffectErrors', 'sideEffectInputChecks', 'sideEffectFiles',
+    'sideEffectCreation', 'sideEffectReceipts',
+  ].map((name) => fs.readFileSync(require.resolve(`../src/systems/safety/${name}`), 'utf8')).join('\n');
   const named = [...source.matchAll(/budgetClass\s*[!=]==\s*'([^']+)'/gu)].map((match) => match[1]);
   assert.ok(named.length >= 3, 'the comparisons this guard is about are still there');
   assert.deepEqual([...new Set(named)], ['none']);
