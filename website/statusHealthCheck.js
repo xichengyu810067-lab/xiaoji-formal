@@ -2,8 +2,8 @@
 // The status page shows it only when it has no live command statuses at all. null: no health check was recorded.
 (function exposeStatusHealthCheck(root) {
   const data = {
-    "checkedAt": "2026-12-01T06:49:57.466Z",
-    "version": "1.3.6",
+    "checkedAt": "2026-12-14T14:49:18.301Z",
+    "version": "1.3.7",
     "commands": {
       "ping": {
         "subcommands": {},

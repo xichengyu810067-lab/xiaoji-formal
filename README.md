@@ -7,7 +7,7 @@
 
 <br>
 
-<a href="https://github.com/xichengyu810067-lab/xiaoji-formal/releases"><img src="https://img.shields.io/badge/%E7%89%88%E6%9C%AC-1.3.6-e8789f?style=for-the-badge" alt="版本 1.3.6"></a>
+<a href="https://github.com/xichengyu810067-lab/xiaoji-formal/releases"><img src="https://img.shields.io/badge/%E7%89%88%E6%9C%AC-1.3.7-e8789f?style=for-the-badge" alt="版本 1.3.6"></a>
 <a href="https://xiaoji-zeta.vercel.app"><img src="https://img.shields.io/badge/%E5%AE%98%E7%B6%B2-%E9%BB%9E%E6%88%91%E9%80%B2%E5%85%A5-f19a84?style=for-the-badge" alt="官網"></a>
 <a href="https://discord.gg/TqkCx9kYmk"><img src="https://img.shields.io/badge/%E5%AE%98%E6%96%B9%E7%A4%BE%E7%BE%A4-%E5%8A%A0%E5%85%A5-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="官方社群"></a>
 <a href="https://xiaoji-zeta.vercel.app/status.html"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fxiaoji-public-status.xichengyu810067.workers.dev%2Fapi%2Fpublic%2Fbadge&style=for-the-badge" alt="小吉現在的狀態"></a>
@@ -23,7 +23,7 @@
 
 <table>
 <tr>
-<td width="50%"><h4><a href="#new">1　30 秒看懂 1.3.6 更新</a></h4></td>
+<td width="50%"><h4><a href="#new">1　30 秒看懂 1.3.7 更新</a></h4></td>
 <td width="50%"><h4><a href="#weather">　2.6　查天氣</a></h4></td>
 </tr>
 <tr>
@@ -54,46 +54,46 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/divider-dark.svg"><img src="docs/images/readme/divider-light.svg" alt="" width="100%"></picture>
 
-<h2><a id="new"></a><img src="docs/images/readme/titles/new.svg" alt="30 秒看懂 1.3.6 更新"></h2>
+<h2><a id="new"></a><img src="docs/images/readme/titles/new.svg" alt="30 秒看懂 1.3.7 更新"></h2>
 
 <table>
 <tr>
 <td width="33%" valign="top">
 
-### 🧱 官網有一面伺服器牆
-首頁的「使用小吉的伺服器」多了一面格子牆：每個格子是一個伺服器，依加入日期排好、依月份上色，不顯示任何名稱。
+### 🔤 官網的字更好讀
+內文改成圓體，小吉說話的地方維持手寫字。字型由官網自己提供，第一次打開要下載的字型也變少了。
 
 </td>
 <td width="33%" valign="top">
 
-### ⏪ 拖一下就回到某一天
-圖上寫明是「目前仍在的伺服器，依加入日累計」。拖曳滑桿或按播放，格子牆和階梯線一起回到那一天，看那天已經有幾個伺服器。
+### 🖼️ 看看實際畫面
+[官網](https://xiaoji-zeta.vercel.app/#screens)首頁新增「看實際畫面」：農場和廚房的動畫、海龜湯、遊戲目錄、六星跳棋棋盤。手機上先收起來，點開才下載。
 
 </td>
 <td width="33%" valign="top">
 
-### 🗓️ 勾選「本月資料」
-標出這個月新加入的伺服器；這個月還沒有新的，就直接告訴你沒有。
+### 🔗 分享連結有大圖
+把官網連結貼到 Discord，會出現一張粉紅色的預覽大圖，有小吉的手寫標題和農場、廚房的畫面。
 
 </td>
 </tr>
 <tr>
 <td valign="top">
 
-### 🔗 邀請小吉有專屬入口
-[官網](https://xiaoji-zeta.vercel.app/#invite)新增邀請入口：三步說明，還有小吉會要哪八項權限（小吉不需要「管理員」）。
+### ❓ 常見問題變成 10 題
+新增「指令怎麼開始」「小吉會不會記住你」「歡迎訊息怎麼設」「問題找誰回報」，右下角的自助客服也用同一份答案。
 
 </td>
 <td valign="top">
 
-### ❓ 常見問題一頁看完
-官網新增常見問題頁，和右下角的自助客服是同一份答案。
+### 🛡️ 安全更新
+小吉用來連線的套件更新到新版，修補一個可能把記憶體用光的高風險漏洞。
 
 </td>
 <td valign="top">
 
-### 🔕 沒有動畫也看得懂
-開了「減少動態效果」的人看到的是完整的最終畫面，沒有彈出動畫、也沒有播放鍵；資料拿不到時，官網會老實寫「暫時無法確認」。
+### 🧹 程式大掃除
+把很大的檔案拆小、重複的程式合併。指令和回覆都和 1.3.6 一樣，你看不出差異。
 
 </td>
 </tr>
@@ -267,7 +267,7 @@ flowchart LR
 
 <h2><a id="more"></a><img src="docs/images/readme/titles/more.svg" alt="想知道更多"></h2>
 
-- 這次更新的完整內容：[1.3.6 版本說明](docs/releases/1.3.6.md)、[1.3.5 版本說明](docs/releases/1.3.5.md)、[1.3.4 版本說明](docs/releases/1.3.4.md)
+- 這次更新的完整內容：[1.3.7 版本說明](docs/releases/1.3.7.md)、[1.3.6 版本說明](docs/releases/1.3.6.md)、[1.3.5 版本說明](docs/releases/1.3.5.md)
 - 使用說明：[使用指南](docs/USER_GUIDE.md)
 
 <details>
