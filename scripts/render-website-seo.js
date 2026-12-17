@@ -41,7 +41,7 @@ const WEBSITE_ROOT = path.resolve(__dirname, '..', 'website');
 
 // The address the official website is published at. Every canonical address, sitemap entry and link in the files
 // below is built from this one value, so a custom domain later means changing this line and running site:render.
-const SITE_ORIGIN = 'https://xiaoji-zeta.vercel.app';
+const SITE_ORIGIN = 'https://xiaoji.xicheng.tw';
 
 // The deployed public status Worker, read from the pages (their xiaoji-api-base meta tag) so there is one place
 // to change it.

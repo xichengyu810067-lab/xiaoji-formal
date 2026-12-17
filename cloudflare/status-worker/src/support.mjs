@@ -64,9 +64,9 @@ function textOf(message) {
   return (message?.content || []).filter((block) => block?.type === 'text').map((block) => block.text).join('').trim();
 }
 
-export async function handleSupport(request, env, { allowedOrigin, now = new Date(), createClient } = {}) {
+export async function handleSupport(request, env, { allowedOrigins = [], now = new Date(), createClient } = {}) {
   const origin = request.headers.get('Origin');
-  if (origin !== allowedOrigin) return respond({ error: 'not_found' }, 404, null);
+  if (!origin || !allowedOrigins.includes(origin)) return respond({ error: 'not_found' }, 404, null);
   if (request.method === 'OPTIONS') {
     return new Response(null, {
       status: 204,
