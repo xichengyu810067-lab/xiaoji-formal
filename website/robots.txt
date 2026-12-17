@@ -27,4 +27,4 @@ User-agent: CCBot
 Allow: /
 Disallow: /assets/
 
-Sitemap: https://xiaoji-zeta.vercel.app/sitemap.xml
+Sitemap: https://xiaoji.xicheng.tw/sitemap.xml

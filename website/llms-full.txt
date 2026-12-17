@@ -2,7 +2,7 @@
 
 > 小吉是繁體中文的 Discord 機器人（英文寫作 Xiaoji）：在 Discord 伺服器裡用 @小吉 與斜線指令使用，提供 AI 聊天、台北時間的每日活動、吉幣經濟、遊戲與社群互動。公開網站只顯示去識別化的整體資訊，不公開使用者 ID、伺服器名稱或私密對話。
 
-這份檔案收錄官網的全部公開內容：功能、指令、常見問題與政策。內容與官網的各頁相同，由同一份公開功能清冊、指令目錄、政策頁與常見問題產生。官網：https://xiaoji-zeta.vercel.app/。較短的摘要見 https://xiaoji-zeta.vercel.app/llms.txt。
+這份檔案收錄官網的全部公開內容：功能、指令、常見問題與政策。內容與官網的各頁相同，由同一份公開功能清冊、指令目錄、政策頁與常見問題產生。官網：https://xiaoji.xicheng.tw/。較短的摘要見 https://xiaoji.xicheng.tw/llms.txt。
 
 ## 重點事實
 
@@ -15,7 +15,7 @@
 
 ## 邀請小吉
 
-- 官網的邀請區塊：https://xiaoji-zeta.vercel.app/#invite（邀請按鈕、三步說明與權限清單）。
+- 官網的邀請區塊：https://xiaoji.xicheng.tw/#invite（邀請按鈕、三步說明與權限清單）。
 - Discord 授權連結：https://discord.com/oauth2/authorize?client_id=1501241331857756312&scope=bot%20applications.commands&permissions=309237763136（會開啟 Discord 的官方授權頁，需要 Discord 帳號，並在要加入的伺服器有「管理伺服器」權限。）
 - OAuth2 範圍：bot、applications.commands。
 - 要求的權限共 8 項：檢視頻道、傳送訊息、嵌入連結、附加檔案、讀取訊息歷史、新增反應、建立公開討論串、在討論串中傳送訊息。不需要「管理員」，也不需要管理成員、身分組、頻道或訊息的權限；授權畫面上可以取消任何一項，少了某一項，用到它的功能就不能用。
@@ -413,9 +413,9 @@
 
 政策版本：1.3.4。生效日期：2026 年 11 月 22 日。最後更新：2026 年 12 月 7 日。本政策適用於小吉已啟用的功能。
 
-全文頁面：https://xiaoji-zeta.vercel.app/policies.html。以下為該頁的內容。
+全文頁面：https://xiaoji.xicheng.tw/policies.html。以下為該頁的內容。
 
-### 使用者政策（https://xiaoji-zeta.vercel.app/policies.html#terms）
+### 使用者政策（https://xiaoji.xicheng.tw/policies.html#terms）
 使用小吉前，請先了解服務用途、合理使用方式與可用性限制。
 
 #### 服務範圍
@@ -430,7 +430,7 @@ AI 回覆可能不完整或不正確，僅供一般互動參考；小吉上網�
 #### 服務異常
 功能可能因 Discord、網路、第三方服務或維護而暫時無法使用。請先查看狀態頁；仍無法排除時可透過下方聯繫方式說明情況。
 
-### 隱私權政策（https://xiaoji-zeta.vercel.app/policies.html#privacy）
+### 隱私權政策（https://xiaoji.xicheng.tw/policies.html#privacy）
 小吉只在提供功能、維持安全與回應使用者需求所需的範圍內處理資料。
 
 #### 可能處理的資料
@@ -480,7 +480,7 @@ Discord 與依功能啟用的服務供應商可能為提供、維護或保護服
 - 請求刪除：/memory forget 刪除單條，/memory delete 刪除全部。
 對話封存、吉幣帳戶等其他個人資料也可以用上面的信箱提出查詢、停止蒐集或刪除。行使這些權利不需要付費；資料若已進入開發者的定期備份，刪除會在既有備份到期後完全反映。
 
-### 公開資料聲明（https://xiaoji-zeta.vercel.app/policies.html#public-data）
+### 公開資料聲明（https://xiaoji.xicheng.tw/policies.html#public-data）
 公開網站以去識別化的整體資訊說明功能與服務狀態。
 
 #### 公開範圍
@@ -494,6 +494,6 @@ Discord 與依功能啟用的服務供應商可能為提供、維護或保護服
 
 ## 聯絡與客服
 
-聯絡方式與來信主旨寫在政策與公開資料頁的最後一段：https://xiaoji-zeta.vercel.app/policies.html。官網右下角的自助客服可回答功能與政策問題。
+聯絡方式與來信主旨寫在政策與公開資料頁的最後一段：https://xiaoji.xicheng.tw/policies.html。官網右下角的自助客服可回答功能與政策問題。
 
 官方 Discord 社群：https://discord.gg/TqkCx9kYmk

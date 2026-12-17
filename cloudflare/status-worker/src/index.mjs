@@ -1,7 +1,9 @@
 import { handleSupport } from './support.mjs';
 import { PUBLIC_COMMANDS } from './publicCommands.mjs';
 
-const ALLOWED_ORIGIN = 'https://xiaoji-zeta.vercel.app';
+// The official website's addresses: its own domain, and the Vercel address it was first published at, which still
+// serves the same site. Reads and the support from any other page are refused.
+const ALLOWED_ORIGINS = Object.freeze(['https://xiaoji.xicheng.tw', 'https://xiaoji-zeta.vercel.app']);
 const MAX_BODY_BYTES = 64 * 1024;
 const MAX_SIGNATURE_AGE_SECONDS = 5 * 60;
 const MAX_FUTURE_CLOCK_SKEW_SECONDS = 30;
@@ -45,11 +47,11 @@ function securityHeaders(headers = new Headers()) {
   return headers;
 }
 
-function jsonResponse(payload, status = 200, { headOnly = false, cors = false } = {}) {
+function jsonResponse(payload, status = 200, { headOnly = false, cors = null } = {}) {
   const headers = securityHeaders();
   headers.set('Content-Type', 'application/json; charset=utf-8');
   if (cors) {
-    headers.set('Access-Control-Allow-Origin', ALLOWED_ORIGIN);
+    headers.set('Access-Control-Allow-Origin', cors);
     headers.set('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
     headers.set('Access-Control-Allow-Headers', 'Accept');
     headers.set('Vary', 'Origin');
@@ -57,10 +59,10 @@ function jsonResponse(payload, status = 200, { headOnly = false, cors = false } 
   return new Response(headOnly ? null : JSON.stringify(payload), { status, headers });
 }
 
-function emptyResponse(status, { cors = false } = {}) {
+function emptyResponse(status, { cors = null } = {}) {
   const headers = securityHeaders();
   if (cors) {
-    headers.set('Access-Control-Allow-Origin', ALLOWED_ORIGIN);
+    headers.set('Access-Control-Allow-Origin', cors);
     headers.set('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
     headers.set('Access-Control-Allow-Headers', 'Accept');
     headers.set('Vary', 'Origin');
@@ -422,9 +424,10 @@ async function handlePublish(request, env) {
 
 async function handlePublicRead(request, env, pathname) {
   const origin = request.headers.get('Origin');
-  if (origin && origin !== ALLOWED_ORIGIN) return jsonResponse({ error: 'not_found' }, 404, { headOnly: request.method === 'HEAD' });
-  const cors = origin === ALLOWED_ORIGIN;
-  if (request.method === 'OPTIONS') return cors ? emptyResponse(204, { cors: true }) : jsonResponse({ error: 'not_found' }, 404);
+  if (origin && !ALLOWED_ORIGINS.includes(origin)) return jsonResponse({ error: 'not_found' }, 404, { headOnly: request.method === 'HEAD' });
+  // The allowed origin the request came from, echoed back; null when there is none (a direct read, such as the badge).
+  const cors = origin || null;
+  if (request.method === 'OPTIONS') return cors ? emptyResponse(204, { cors }) : jsonResponse({ error: 'not_found' }, 404);
   if (!['GET', 'HEAD'].includes(request.method)) return jsonResponse({ error: 'not_found' }, 404, { headOnly: request.method === 'HEAD', cors });
   try {
     const snapshot = publicStatusView(await loadSnapshot(env));
@@ -444,7 +447,7 @@ export default {
     const url = new URL(request.url);
     if (url.search || url.hash) return jsonResponse({ error: 'not_found' }, 404);
     if (url.pathname === '/internal/status-snapshot') return handlePublish(request, env);
-    if (url.pathname === '/api/public/support') return handleSupport(request, env, { allowedOrigin: ALLOWED_ORIGIN });
+    if (url.pathname === '/api/public/support') return handleSupport(request, env, { allowedOrigins: ALLOWED_ORIGINS });
     if (['/api/public/overview', '/api/public/status', '/api/public/badge'].includes(url.pathname)) {
       return handlePublicRead(request, env, url.pathname);
     }

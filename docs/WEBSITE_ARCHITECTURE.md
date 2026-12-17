@@ -283,7 +283,7 @@ HTML 裡夾在 `<!-- generated:名稱:start -->` 與 `<!-- generated:名稱:end 
 - 填入或更換邀請連結：改 `scripts/render-website-guide.js` 的 `INVITE.clientId`（小吉的應用程式 ID，只放 17 到 20 位數字，不放 token），再執行 `npm run site:render`。邀請連結只在這個腳本裡組出來：OAuth2 範圍是 `bot` 與 `applications.commands`，權限是 `docs/MANAGEMENT_ISOLATION.md`「最小權限建議」的八項（`309237763136`），`test/websiteInvite.test.js` 會比對文件與程式。要改權限，先改那份文件。改了客服答案（`website/siteSupport.js`）或這裡的文字後，也執行 `node scripts/build-support-knowledge.js`。
 - 新增一個頁面區塊：在 HTML 加 `<section id="…" data-scene="…" data-companion="…">`，在本文件第 3 節的表補一列；需要導覽連結就加在 `nav#site-nav`。
 - 調整顏色：改 `website/styles.css` 兩套變數（夜晚值在兩個地方），更新第 5 節的表。
-- 換網站網址（例如改用自訂網域）：改 `scripts/render-website-seo.js` 的 `SITE_ORIGIN` → `npm run site:render`（網站地圖、canonical、連結預覽與結構化資料的網址一起更新）。
+- 換網站網址（例如改用自訂網域）：改 `scripts/render-website-seo.js` 的 `SITE_ORIGIN` → `npm run site:render`（網站地圖、canonical、連結預覽與結構化資料的網址一起更新）。狀態 Worker 只回應 `cloudflare/status-worker/src/index.mjs` 的 `ALLOWED_ORIGINS` 列出的網址（即時狀態與官網客服），新網址要先加進清單並部署 Worker，否則這兩塊會讀不到；連結預覽圖上印著網址，也要改 `scripts/render-share-card.js` 再重畫。目前官網是 `https://xiaoji.xicheng.tw`（2026-12-17 起）；原本的 `https://xiaoji-zeta.vercel.app` 仍是同一個 Vercel 專案、提供同一個網站，所以 Worker 兩個都接受。
 - 改某一頁的搜尋結果標題、描述或結構化資料類型：改 `scripts/render-website-seo.js` 的 `SITE_PAGES`，不要改頁面的 `<head>`（那是產生區塊）→ `npm run site:render`。
 - 改首頁大標（`index.html` 的 `h1`）：第一行每個詞組包在 `<span class="hero-phrase">`，只在詞組之間斷行；字級上限是 `.hero-copy` 寬度的 1/6.8（`100cqi / 6.8`），因為第一行用手寫字約 6.5 個字寬。第一行變長或換字時，量新的寬度再改這個數字；`test/websitePublicSmoke.test.js` 會檢查詞組。對話卡（`.speech-card`）放在頭像左下角，避開右下角的客服按鈕。
 - 換網站圖示：照第 2 節那一列的裁切與尺寸重做三個檔案，檔名不變；每一頁 `<head>` 的三行 `<link>` 不用動。

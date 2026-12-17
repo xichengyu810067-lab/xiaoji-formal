@@ -8,11 +8,11 @@
 <br>
 
 <a href="https://github.com/xichengyu810067-lab/xiaoji-formal/releases"><img src="https://img.shields.io/badge/%E7%89%88%E6%9C%AC-1.3.7-e8789f?style=for-the-badge" alt="版本 1.3.6"></a>
-<a href="https://xiaoji-zeta.vercel.app"><img src="https://img.shields.io/badge/%E5%AE%98%E7%B6%B2-%E9%BB%9E%E6%88%91%E9%80%B2%E5%85%A5-f19a84?style=for-the-badge" alt="官網"></a>
+<a href="https://xiaoji.xicheng.tw"><img src="https://img.shields.io/badge/%E5%AE%98%E7%B6%B2-%E9%BB%9E%E6%88%91%E9%80%B2%E5%85%A5-f19a84?style=for-the-badge" alt="官網"></a>
 <a href="https://discord.gg/TqkCx9kYmk"><img src="https://img.shields.io/badge/%E5%AE%98%E6%96%B9%E7%A4%BE%E7%BE%A4-%E5%8A%A0%E5%85%A5-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="官方社群"></a>
-<a href="https://xiaoji-zeta.vercel.app/status.html"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fxiaoji-public-status.xichengyu810067.workers.dev%2Fapi%2Fpublic%2Fbadge&style=for-the-badge" alt="小吉現在的狀態"></a>
+<a href="https://xiaoji.xicheng.tw/status.html"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fxiaoji-public-status.xichengyu810067.workers.dev%2Fapi%2Fpublic%2Fbadge&style=for-the-badge" alt="小吉現在的狀態"></a>
 
-**[新功能](#new)** ・ **[能做什麼](#features)** ・ **[隱私與安全](#privacy)** ・ **[官網](https://xiaoji-zeta.vercel.app)** ・ **[社群](https://discord.gg/TqkCx9kYmk)** ・ **[更新紀錄](https://github.com/xichengyu810067-lab/xiaoji-formal/releases)**
+**[新功能](#new)** ・ **[能做什麼](#features)** ・ **[隱私與安全](#privacy)** ・ **[官網](https://xiaoji.xicheng.tw)** ・ **[社群](https://discord.gg/TqkCx9kYmk)** ・ **[更新紀錄](https://github.com/xichengyu810067-lab/xiaoji-formal/releases)**
 
 </div>
 
@@ -67,7 +67,7 @@
 <td width="33%" valign="top">
 
 ### 🖼️ 看看實際畫面
-[官網](https://xiaoji-zeta.vercel.app/#screens)首頁新增「看實際畫面」：農場和廚房的動畫、海龜湯、遊戲目錄、六星跳棋棋盤。手機上先收起來，點開才下載。
+[官網](https://xiaoji.xicheng.tw/#screens)首頁新增「看實際畫面」：農場和廚房的動畫、海龜湯、遊戲目錄、六星跳棋棋盤。手機上先收起來，點開才下載。
 
 </td>
 <td width="33%" valign="top">
@@ -260,7 +260,7 @@ flowchart LR
 
 - 小吉需要哪些權限、哪些功能不會出現在你的伺服器：[管理功能隔離說明](docs/MANAGEMENT_ISOLATION.md)
 - 海龜湯、文字接龍、星火接續等遊戲會用到 AI，相關輸入會送到 AI 服務處理；海龜湯只保存判定結果、不保存你輸入的文字，星火只保存主題、任務與完成狀態。
-- 隱私權政策與服務條款：見[官網](https://xiaoji-zeta.vercel.app/policies.html)
+- 隱私權政策與服務條款：見[官網](https://xiaoji.xicheng.tw/policies.html)
 
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/divider-dark.svg"><img src="docs/images/readme/divider-light.svg" alt="" width="100%"></picture>

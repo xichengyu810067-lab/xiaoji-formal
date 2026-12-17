@@ -77,7 +77,7 @@ h1 .accent { color: transparent; background: linear-gradient(105deg, #b8487a, #6
   <div class="pill"><b>吉</b>小吉｜Discord 聊天與社群助手</div>
   <h1><span>聊天、互動、遊戲，</span><span class="accent">都交給小吉吧！</span></h1>
   <div class="stills"><img src="./farm.png" alt="" /><img src="./kitchen.png" alt="" /></div>
-  <div class="url">xiaoji-zeta.vercel.app</div>
+  <div class="url">xiaoji.xicheng.tw</div>
 </div>
 <div class="art">
   <div class="frame"><img src="./hero.png" alt="" /></div>
