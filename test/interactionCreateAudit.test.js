@@ -275,3 +275,57 @@ test('指令失敗後補送的失敗通知遇到互動已過期（10062）時被
     JSON.stringify(logs.warnings));
   assert.equal(logs.warnings.some((message) => message.includes('token detail')), false, 'only the code is logged');
 });
+
+test('聊天準備好的指令按「確認」後，交給指令表裡真正的指令執行；指令失敗時補送失敗通知，預覽也照實說', async () => {
+  const { clearChatCommandsForTests, offerChatCommand, prepareCommandProposal } = require('../src/systems/conversation/chatCommands');
+  clearChatCommandsForTests();
+  for (const fails of [false, true]) {
+    const previews = [];
+    await offerChatCommand({
+      author: { id: 'stranger' }, guildId: APPROVED_GUILD, channelId: 'room',
+      reply: async (payload) => { previews.push(payload); },
+    }, prepareCommandProposal({ name: 'propose_daily_checkin', input: {} }).proposal);
+    const confirmId = previews[0].components[0].components[0].data.custom_id;
+    const seen = [];
+    const replies = [];
+    const edits = [];
+    const interaction = {
+      client: {
+        commands: new Map([['daily', {
+          execute: async (command) => {
+            seen.push({ name: command.commandName, chatInput: command.isChatInputCommand(), button: command.isButton() });
+            if (fails) throw new Error('daily failed');
+            await command.reply({ content: '簽到成功' });
+          },
+        }]]),
+      },
+      guildId: APPROVED_GUILD,
+      channelId: 'room',
+      user: { id: 'stranger' },
+      customId: confirmId,
+      message: { edit: async (payload) => { edits.push(payload); } },
+      replied: false,
+      deferred: false,
+      isAutocomplete: () => false,
+      isButton: () => true,
+      isModalSubmit: () => false,
+      isStringSelectMenu: () => false,
+      isChatInputCommand: () => false,
+      async reply(payload) { this.replied = true; replies.push(payload); },
+      async followUp(payload) { replies.push(payload); },
+    };
+
+    const logs = await captureLogs(() => interactionCreate.execute(interaction));
+
+    assert.deepEqual(seen, [{ name: 'daily', chatInput: true, button: false }]);
+    if (fails) {
+      assert.deepEqual(replies, [{ content: '指令執行失敗，請稍後再試。', ephemeral: true }]);
+      assert.ok(logs.errors.some(({ message }) => message === '/daily from chat failed'), JSON.stringify(logs.errors));
+      assert.match(edits[0].content, /沒有執行成功：`\/daily`/u);
+    } else {
+      assert.deepEqual(replies, [{ content: '簽到成功' }]);
+      assert.match(edits[0].content, /已執行：`\/daily`/u);
+    }
+    assert.deepEqual(edits[0].components, []);
+  }
+});

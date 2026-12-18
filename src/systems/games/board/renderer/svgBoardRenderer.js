@@ -16,10 +16,12 @@ const THEMES = Object.freeze({
   light: Object.freeze({
     canvas: '#f6f2e8', board: '#dfbf83', boardAlt: '#cfa969', line: '#342719', text: '#241b13',
     muted: '#6e5b45', river: '#efe0bd', pieceText: '#111111', pieceStroke: '#151515',
+    moveFrom: '#f3e08a', moveTo: '#8fd18b',
   }),
   dark: Object.freeze({
     canvas: '#171b24', board: '#705436', boardAlt: '#5a422c', line: '#f2dfbd', text: '#fff4dd',
     muted: '#c9b998', river: '#3a4d59', pieceText: '#111111', pieceStroke: '#fff5de',
+    moveFrom: '#9c8a3a', moveTo: '#3f8a4c',
   }),
 });
 
@@ -190,6 +192,19 @@ function drawDecorations(board, geometry, colors, layer = 'foreground') {
       const to = geometry.resolvePosition(decoration.to);
       return `<line data-decoration="line" x1="${from.x}" y1="${from.y}" x2="${to.x}" y2="${to.y}" stroke="${colors.line}" stroke-width="${finite(decoration.width ?? 2, 'line.width')}"/>`;
     }
+    // The squares of the last move (chess): the start square pale yellow, the end square green, under the pieces and
+    // the grid lines, so the piece that moved stays readable.
+    if (decoration.type === 'highlight' && geometry.cell && layer === 'background') {
+      const x = finite(decoration.position?.x, 'highlight.x');
+      const y = finite(decoration.position?.y, 'highlight.y');
+      if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0 || x >= board.width || y >= board.height) {
+        throw new BoardCoreError('INVALID_PUBLIC_VIEW', 'Highlight is outside the board.');
+      }
+      const fill = decoration.tone === 'from' ? colors.moveFrom : colors.moveTo;
+      const center = geometry.gridPoint(x, y);
+      const size = geometry.cell * (geometry.intersections ? 0.92 : 1);
+      return `<rect data-decoration="highlight" data-tone="${decoration.tone === 'from' ? 'from' : 'to'}" x="${center.x - size / 2}" y="${center.y - size / 2}" width="${size}" height="${size}" fill="${fill}" fill-opacity="0.85"/>`;
+    }
     if (decoration.type === 'star' && geometry.resolvePosition && layer === 'foreground') {
       const point = geometry.resolvePosition(decoration.position);
       return `<circle data-decoration="star" cx="${point.x}" cy="${point.y}" r="${finite(decoration.radius ?? 5, 'star.radius')}" fill="${colors.line}"/>`;
@@ -211,7 +226,9 @@ function renderGrid(board, frame, playerOrder, colors, gameKey) {
     x: left + (intersections ? x : x + 0.5) * cell,
     y: top + (intersections ? y : y + 0.5) * cell,
   });
-  const geometry = { left, top, width, height, gridPoint, resolvePosition: (position) => gridPoint(position.x, position.y) };
+  const geometry = {
+    left, top, width, height, cell, intersections, gridPoint, resolvePosition: (position) => gridPoint(position.x, position.y),
+  };
   let result = `<rect x="${left}" y="${top}" width="${width}" height="${height}" rx="8" fill="${colors.board}" stroke="${colors.line}" stroke-width="4"/>`;
   if (!intersections && board.cellPattern !== 'plain') {
     for (let y = 0; y < board.height; y += 1) for (let x = 0; x < board.width; x += 1) {
@@ -424,6 +441,30 @@ function describeTurn(publicView, playerOrder) {
   return `輪到：${side}${seatNumber ? `（座位 ${seatNumber}）` : ''}`;
 }
 
+const CHESS_PIECES = Object.freeze({ p: '兵', n: '馬', b: '象', r: '車', q: '后', k: '王' });
+
+// The last chess move in words, without who played it: "白方 兵 E2→E4，吃掉黑方的馬，將軍！". The panel adds the
+// player; the image's bottom line uses it as it is. Null when the view has no last move.
+function describeLastMove(publicView) {
+  const move = publicView?.lastMove;
+  if (publicView?.gameKey !== 'chess' || !move || typeof move !== 'object') return null;
+  const square = (value) => (/^[A-H][1-8]$/u.test(String(value)) ? String(value) : '?');
+  const side = move.color === 'b' ? '黑方' : '白方';
+  const other = move.color === 'b' ? '白方' : '黑方';
+  const piece = Object.hasOwn(CHESS_PIECES, move.piece) ? CHESS_PIECES[move.piece] : '棋子';
+  const head = move.castle
+    ? `${side} 王車易位（${move.castle === 'queen' ? '長' : '短'}易位）${square(move.from)}→${square(move.to)}`
+    : `${side} ${piece} ${square(move.from)}→${square(move.to)}`;
+  const parts = [head];
+  if (move.enPassant) parts.push('吃過路兵');
+  else if (move.captured && Object.hasOwn(CHESS_PIECES, move.captured)) parts.push(`吃掉${other}的${CHESS_PIECES[move.captured]}`);
+  if (move.promotion && Object.hasOwn(CHESS_PIECES, move.promotion)) parts.push(`升變為${CHESS_PIECES[move.promotion]}`);
+  const text = parts.join('，');
+  if (move.mate) return `${text}，將死！`;
+  if (move.check) return `${text}，將軍！`;
+  return text;
+}
+
 function renderBoardSvg(view, options = {}) {
   const publicView = normalizeRendererView(view);
   // The 121-point star needs a larger image than the other boards for its point names to stay readable.
@@ -438,8 +479,12 @@ function renderBoardSvg(view, options = {}) {
   if (publicView.board.kind === 'grid') body = renderGrid(publicView.board, frame, playerOrder, colors, publicView.gameKey);
   else if (publicView.board.kind === 'graph') body = renderGraph(publicView.board, frame, playerOrder, colors, publicView.gameKey);
   else body = renderNarrative(publicView, frame, colors);
-  const turn = describeTurn(publicView, playerOrder);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${title}"><rect width="${width}" height="${height}" fill="${colors.canvas}"/><text x="${width / 2}" y="48" text-anchor="middle" font-family="Cubic 11" font-size="36" fill="${colors.text}">${title}</text>${body}<text x="${width / 2}" y="${height - 34}" text-anchor="middle" font-family="Cubic 11" font-size="22" fill="${colors.muted}">${escapeXml(turn)}</text></svg>`;
+  const lastMove = describeLastMove(publicView);
+  const turn = lastMove ? `上一步：${lastMove}｜${describeTurn(publicView, playerOrder)}` : describeTurn(publicView, playerOrder);
+  // A long bottom line (a capture that promotes and checks, then whose turn it is) gets a smaller font to fit the width.
+  const turnEm = [...turn].reduce((sum, character) => sum + charWidth(character), 0);
+  const turnSize = Math.max(14, Math.min(22, Math.floor((width - 48) / Math.max(1, turnEm))));
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${title}"><rect width="${width}" height="${height}" fill="${colors.canvas}"/><text x="${width / 2}" y="48" text-anchor="middle" font-family="Cubic 11" font-size="36" fill="${colors.text}">${title}</text>${body}<text x="${width / 2}" y="${height - 34}" text-anchor="middle" font-family="Cubic 11" font-size="${turnSize}" fill="${colors.muted}">${escapeXml(turn)}</text></svg>`;
 }
 
 function loadBundledFontBuffers(fsImpl = fs) {
@@ -493,6 +538,7 @@ module.exports = {
   SEAT_COLORS,
   THEMES,
   escapeXml,
+  describeLastMove,
   describeTurn,
   wrapText,
   loadBundledFontBuffers,

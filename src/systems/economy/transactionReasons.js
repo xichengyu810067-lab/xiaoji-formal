@@ -44,6 +44,8 @@ const featureRewardReasons = Object.freeze({
   correct_answer: '答對獎勵',
   completion: '遊戲完成獎勵',
   team_completion: '星火接續團隊獎勵',
+  level_text: '文字等級升級獎勵',
+  level_voice: '語音等級升級獎勵',
 });
 
 function featureRewardReason(rewardKind) {

@@ -39,9 +39,11 @@ export const PUBLIC_COMMANDS = Object.freeze({
   "kitchen": ["recipes","cook","pantry","eat","gift","sell","collection"],
   "economy": ["overview","user","audit"],
   "coin-admin": ["enable","disable"],
+  "anon-panel": ["create","lookup"],
   "word-chain": ["stop","status"],
   "number-chain": ["stop","status"],
   "daily-riddle": ["enable","disable","status"],
   "daily-discussion": ["enable","disable","status","run-now"],
   "spark-relay": ["start","tasks","submit","status"],
+  "level": ["rank","leaderboard","enable","disable","notify"],
 });
