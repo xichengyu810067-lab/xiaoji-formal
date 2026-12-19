@@ -165,6 +165,27 @@ test('a command proposal comes back as its tool name and input; the model is tol
   assert.match(results[0].content, /等待使用者按確認/u);
 });
 
+// Seen in the 1.3.8 live check: asked for a reminder, Claude wrote "Tomorrow is 2026-12-20 09:00." and called
+// propose_reminder in the same response, and that working-out was sent to the member as the reply. Text before a
+// proposal is dropped; the reply is the sentence written once the model knows the preview is shown.
+test('the text written before a command or poll proposal is replaced by the sentence written after it', async () => {
+  for (const [toolUse, pollProposal, commandProposal] of [
+    [{ type: 'tool_use', id: 'remind-1', name: 'propose_reminder', input: { message: '開會', when: '907m' } },
+      null, { name: 'propose_reminder', input: { message: '開會', when: '907m' } }],
+    [{ type: 'tool_use', id: 'poll-1', name: 'propose_poll', input: { question: '午餐吃什麼', options: ['飯', '麵'], duration_minutes: 10 } },
+      { question: '午餐吃什麼', options: ['飯', '麵'], duration_minutes: 10 }, null],
+  ]) {
+    const fake = fakeClaude([
+      { stop_reason: 'tool_use', content: [{ type: 'text', text: 'Tomorrow is 2026-12-20 09:00.' }, toolUse], usage: {} },
+      text('小吉準備好了，請按確認！'),
+    ]);
+    const reply = await ask(fake.client);
+    assert.equal(fake.requests.length, 2, `${toolUse.name}: the tool result is sent back for the reply sentence`);
+    assert.deepEqual(fake.requests[1].messages[2].content.map((block) => [block.type, block.tool_use_id]), [['tool_result', toolUse.id]]);
+    assert.deepEqual(reply, { text: '小吉準備好了，請按確認！', pollProposal, commandProposal, preferences: [] });
+  }
+});
+
 test('weather_lookup reads the weather service the way /weather does and the answer replaces the text before it', async (t) => {
   const servicePath = require.resolve('../src/systems/weather/weatherService');
   const real = require(servicePath);

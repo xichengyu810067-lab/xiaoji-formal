@@ -2,8 +2,8 @@
 // The status page shows it only when it has no live command statuses at all. null: no health check was recorded.
 (function exposeStatusHealthCheck(root) {
   const data = {
-    "checkedAt": "2026-12-14T14:49:18.301Z",
-    "version": "1.3.7",
+    "checkedAt": "2026-12-19T10:23:27.331Z",
+    "version": "1.3.8",
     "commands": {
       "ping": {
         "subcommands": {},
@@ -294,6 +294,12 @@
           "disable": "pass"
         }
       },
+      "anon-panel": {
+        "subcommands": {
+          "create": "pass",
+          "lookup": "pass"
+        }
+      },
       "word-chain": {
         "subcommands": {
           "stop": "pass",
@@ -327,6 +333,15 @@
           "tasks": "pass",
           "submit": "pass",
           "status": "pass"
+        }
+      },
+      "level": {
+        "subcommands": {
+          "rank": "pass",
+          "leaderboard": "pass",
+          "enable": "pass",
+          "disable": "pass",
+          "notify": "pass"
         }
       }
     }

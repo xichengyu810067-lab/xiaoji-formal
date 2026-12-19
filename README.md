@@ -7,7 +7,7 @@
 
 <br>
 
-<a href="https://github.com/xichengyu810067-lab/xiaoji-formal/releases"><img src="https://img.shields.io/badge/%E7%89%88%E6%9C%AC-1.3.7-e8789f?style=for-the-badge" alt="版本 1.3.6"></a>
+<a href="https://github.com/xichengyu810067-lab/xiaoji-formal/releases"><img src="https://img.shields.io/badge/%E7%89%88%E6%9C%AC-1.3.8-e8789f?style=for-the-badge" alt="版本 1.3.8"></a>
 <a href="https://xiaoji.xicheng.tw"><img src="https://img.shields.io/badge/%E5%AE%98%E7%B6%B2-%E9%BB%9E%E6%88%91%E9%80%B2%E5%85%A5-f19a84?style=for-the-badge" alt="官網"></a>
 <a href="https://discord.gg/TqkCx9kYmk"><img src="https://img.shields.io/badge/%E5%AE%98%E6%96%B9%E7%A4%BE%E7%BE%A4-%E5%8A%A0%E5%85%A5-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="官方社群"></a>
 <a href="https://xiaoji.xicheng.tw/status.html"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fxiaoji-public-status.xichengyu810067.workers.dev%2Fapi%2Fpublic%2Fbadge&style=for-the-badge" alt="小吉現在的狀態"></a>
@@ -23,7 +23,7 @@
 
 <table>
 <tr>
-<td width="50%"><h4><a href="#new">1　30 秒看懂 1.3.7 更新</a></h4></td>
+<td width="50%"><h4><a href="#new">1　30 秒看懂 1.3.8 更新</a></h4></td>
 <td width="50%"><h4><a href="#weather">　2.6　查天氣</a></h4></td>
 </tr>
 <tr>
@@ -54,46 +54,46 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/divider-dark.svg"><img src="docs/images/readme/divider-light.svg" alt="" width="100%"></picture>
 
-<h2><a id="new"></a><img src="docs/images/readme/titles/new.svg" alt="30 秒看懂 1.3.7 更新"></h2>
+<h2><a id="new"></a><img src="docs/images/readme/titles/new.svg" alt="30 秒看懂 1.3.8 更新"></h2>
 
 <table>
 <tr>
 <td width="33%" valign="top">
 
-### 🔤 官網的字更好讀
-內文改成圓體，小吉說話的地方維持手寫字。字型由官網自己提供，第一次打開要下載的字型也變少了。
+### 📈 文字與語音等級
+伺服器管理員開啟等級後，大家說話、待在語音頻道都會累積點數。從 3 級開始，每升一級送吉幣，升級通知不會 @ 人。
 
 </td>
 <td width="33%" valign="top">
 
-### 🖼️ 看看實際畫面
-[官網](https://xiaoji.xicheng.tw/#screens)首頁新增「看實際畫面」：農場和廚房的動畫、海龜湯、遊戲目錄、六星跳棋棋盤。手機上先收起來，點開才下載。
+### 🤫 匿名投稿面板
+管理員放上面板，成員按按鈕就能匿名發文，頻道裡只看到編號和文字。為了處理違規，管理員可以查投稿者，紀錄 30 天後刪除。
 
 </td>
 <td width="33%" valign="top">
 
-### 🔗 分享連結有大圖
-把官網連結貼到 Discord，會出現一張粉紅色的預覽大圖，有小吉的手寫標題和農場、廚房的畫面。
+### 💬 聊天就能叫小吉做事
+跟小吉說「提醒我明天早上 9 點開會」或「開一局五子棋」，小吉會列出要做的事，你按「確認」就執行。
 
 </td>
 </tr>
 <tr>
 <td valign="top">
 
-### ❓ 常見問題變成 10 題
-新增「指令怎麼開始」「小吉會不會記住你」「歡迎訊息怎麼設」「問題找誰回報」，右下角的自助客服也用同一份答案。
+### ☁️ 天氣直接回答
+在聊天裡問天氣，小吉查中央氣象署的資料直接告訴你。
 
 </td>
 <td valign="top">
 
-### 🛡️ 安全更新
-小吉用來連線的套件更新到新版，修補一個可能把記憶體用光的高風險漏洞。
+### ♟️ 西洋棋看得到上一步
+棋盤圖會標出對手剛走的起點和終點，旁邊也寫出最近幾步。
 
 </td>
 <td valign="top">
 
-### 🧹 程式大掃除
-把很大的檔案拆小、重複的程式合併。指令和回覆都和 1.3.6 一樣，你看不出差異。
+### 🌐 官網有自己的網址
+官網搬到 [xiaoji.xicheng.tw](https://xiaoji.xicheng.tw)，原本的網址也還能開。
 
 </td>
 </tr>
@@ -270,7 +270,7 @@ flowchart LR
 
 <h2><a id="more"></a><img src="docs/images/readme/titles/more.svg" alt="想知道更多"></h2>
 
-- 這次更新的完整內容：[1.3.7 版本說明](docs/releases/1.3.7.md)、[1.3.6 版本說明](docs/releases/1.3.6.md)、[1.3.5 版本說明](docs/releases/1.3.5.md)
+- 這次更新的完整內容：[1.3.8 版本說明](docs/releases/1.3.8.md)、[1.3.7 版本說明](docs/releases/1.3.7.md)、[1.3.6 版本說明](docs/releases/1.3.6.md)
 - 使用說明：[使用指南](docs/USER_GUIDE.md)
 
 <details>
