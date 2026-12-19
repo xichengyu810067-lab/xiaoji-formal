@@ -793,7 +793,7 @@ async function anthropicToolResultText(toolUse) {
 }
 
 // One reply from Claude: up to ANTHROPIC_MAX_ROUNDS calls (a paused web search continues; a reply that is only a
-// tool call is asked for its text). Returns { text, pollProposal, commandProposal, preferences, webSearches, refused };
+// tool call, or that calls a data or proposal tool, is asked for its text after the tool results). Returns { text, pollProposal, commandProposal, preferences, webSearches, refused };
 // commandProposal is { name, input } of the first propose_* command tool called. A refused reply has
 // refused: true and no text. Preferences asked for in a reply that searched the web are dropped: a search result must not
 // be able to plant a "preference". The tool inputs are returned unchecked; the callers validate them (chatPoll.js,
@@ -841,9 +841,12 @@ async function runAnthropicConversation({ system, input, images = [], tools, max
       continue;
     }
     const needsData = toolUses.some((toolUse) => DATA_TOOLS.has(toolUse.name));
-    if (response?.stop_reason === 'tool_use' && toolUses.length && (needsData || !result.text.trim())) {
+    // A poll or command proposal is told in the sentence written after the model learns its preview is shown. Text
+    // written before the call is the model working it out ("Tomorrow is 2026-12-20 09:00."), not a reply to send.
+    const proposed = toolUses.some((toolUse) => toolUse.name === 'propose_poll' || COMMAND_PROPOSALS.has(toolUse.name));
+    if (response?.stop_reason === 'tool_use' && toolUses.length && (needsData || proposed || !result.text.trim())) {
       // The text before a data tool ("我查一下…") is replaced by the answer that uses its result.
-      if (needsData) result.text = '';
+      if (needsData || proposed) result.text = '';
       const toolResults = await Promise.all(toolUses.map(async (toolUse) => ({
         type: 'tool_result', tool_use_id: toolUse.id, content: await anthropicToolResultText(toolUse),
       })));
