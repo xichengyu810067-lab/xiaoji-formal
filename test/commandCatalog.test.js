@@ -267,6 +267,7 @@ test('the admin and owner-only subcommands are pinned to what the permission che
       owner: ['rate-set-demand', 'rate-set-fixed'],
     },
     'casino-venue': { admin: ['delete-menu', 'reassign', 'reassign-waiter', 'cancel'], owner: [] },
+    level: { admin: ['enable', 'disable', 'notify'], owner: [] },
   });
   const coinAdmin = commandCatalog.getCommand('coin-admin');
   assert.equal(coinAdmin.audience, 'admin');

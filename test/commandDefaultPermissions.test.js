@@ -32,6 +32,7 @@ const NOBODY = '0';
 
 // The decision for every admin command, from the permission its own check asks for.
 const EXPECTED_DEFAULT_PERMISSIONS = Object.freeze({
+  'anon-panel': MANAGE_SERVER,
   'set-welcome': MANAGE_SERVER,
   'word-chain': MANAGE_SERVER,
   'number-chain': MANAGE_SERVER,

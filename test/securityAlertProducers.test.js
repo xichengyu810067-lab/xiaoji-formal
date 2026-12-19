@@ -479,6 +479,58 @@ test('a refused reply sends no poll preview and keeps no preference', async (t) 
   assert.deepEqual(await preferenceMemory.listOwnPreferences(ACTOR), []);
 });
 
+const { clearChatCommandsForTests } = require('../src/systems/conversation/chatCommands');
+
+test('a reply with a command proposal sends the command preview after the reply, with no alert', async (t) => {
+  await chatEnvironment(t);
+  clearChatCommandsForTests();
+  const owner = ownerFixture(t);
+  const replies = [];
+  await sendThroughHost(guildMessage({ content: '小吉陪我下西洋棋', replies }), {
+    generateChatReplyImpl: async () => ({
+      text: '',
+      pollProposal: null,
+      commandProposal: { name: 'propose_game', input: { game: 'chess', difficulty: 'normal' } },
+      preferences: [],
+    }),
+  });
+  await owner.idle();
+  assert.deepEqual(owner.texts(), []);
+  // A reply that is only the proposal still answers in words first.
+  assert.equal(replies[0].content, '好的！');
+  assert.match(replies[1].content, /\*\*開始遊戲\*\*：西洋棋/u);
+  assert.match(replies[1].content, /`\/board start game:chess`/u);
+  assert.deepEqual(replies[1].components[0].components.map((button) => button.data.label), ['確認', '取消']);
+});
+
+test('a command proposal that cannot run is told in one line, and text the output check refuses is not shown', async (t) => {
+  await chatEnvironment(t);
+  clearChatCommandsForTests();
+  ownerFixture(t);
+  const replies = [];
+  await sendThroughHost(guildMessage({ content: '幫我設提醒交報告', replies }), {
+    generateChatReplyImpl: async () => ({
+      text: '好的，請按確認！',
+      commandProposal: { name: 'propose_reminder', input: { message: '交報告', when: '2000-01-01 08:00' } },
+      preferences: [],
+    }),
+  });
+  assert.deepEqual(replies.map((reply) => reply.content), ['好的，請按確認！', '這個提醒時間已經過了，請給小吉一個之後的時間。']);
+
+  clearConversationStateForTests();
+  providerCallGuard.resetForTests();
+  const later = [];
+  await sendThroughHost(guildMessage({ content: '幫我記行事曆', replies: later }), {
+    generateChatReplyImpl: async () => ({
+      text: '好的，請按確認！',
+      commandProposal: { name: 'propose_calendar_event', input: { title: '試用 claude-opus-5-5', starts_at: '2099-01-01 09:00', description: '' } },
+      preferences: [],
+    }),
+  });
+  assert.equal(later[0].content, '好的，請按確認！');
+  assert.equal(later.some((reply) => /claude-opus/u.test(reply.content || '') || reply.components?.length), false);
+});
+
 // ---------------------------------------------------------------------------------------------------------
 // Commands
 // ---------------------------------------------------------------------------------------------------------

@@ -94,6 +94,8 @@ const coinDatabaseEscalations = require('./systems/economy/coinDatabaseEscalatio
 const { createProtectedEffects } = require('./systems/safety/protectedEffects');
 const { flushWelcomedMembers } = require('./systems/community/welcomedMembers');
 const { flushMemberLeaveNotices } = require('./systems/community/memberLeaveNotices');
+const { flushAnonymousPosts } = require('./systems/community/anonymousPosts');
+const { flushMemberLevels } = require('./systems/community/levels/levelStore');
 const { version } = require('../package.json');
 
 configureArchivePathResolver(resolveDataPath);
@@ -291,13 +293,15 @@ process.on('uncaughtException', (error) => {
   }
 });
 
-// The records of who was welcomed and of the leave notices are written merged, a moment after each change.
-// This writes what is still waiting. Neither flush is meant to throw, and each has its own guard anyway: this runs
-// first in the stop and first in its last finally, so one that throws must not skip the other flush, the ledger
-// report or the exit.
+// The records of who was welcomed, of the leave notices, of who wrote each anonymous post and of the member levels are
+// written merged, a moment after each change. This writes what is still waiting. No flush is meant to throw, and each has its own guard
+// anyway: this runs first in the stop and first in its last finally, so one that throws must not skip the other
+// flushes, the ledger report or the exit.
 function flushMemberRecords() {
   try { flushWelcomedMembers(); } catch { noteMemberRecordsFlushFailed(); }
   try { flushMemberLeaveNotices(); } catch { noteMemberRecordsFlushFailed(); }
+  try { flushAnonymousPosts(); } catch { noteMemberRecordsFlushFailed(); }
+  try { flushMemberLevels(); } catch { noteMemberRecordsFlushFailed(); }
 }
 
 // One fixed line (no path, no ID, no error text), written by a guard of its own: a logger that fails cannot keep

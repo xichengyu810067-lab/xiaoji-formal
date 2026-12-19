@@ -2,8 +2,10 @@ const { Events } = require('discord.js');
 const { handleBlackjackButton } = require('../systems/casino/casinoService');
 const { handlePollButton } = require('../systems/community/pollService');
 const { CUSTOM_ID_PREFIX: CHAT_POLL_PREFIX, handleChatPollButton } = require('../systems/conversation/chatPoll');
+const { CUSTOM_ID_PREFIX: CHAT_COMMAND_PREFIX, handleChatCommandButton } = require('../systems/conversation/chatCommands');
 const { CUSTOM_ID_PREFIX: MEMORY_CONSENT_PREFIX, handleMemoryConsentButton } = require('../systems/conversation/memoryConsent');
 const { CUSTOM_ID_PREFIX: SPARK_RELAY_PREFIX, handleSparkRelayInteraction } = require('../systems/community/sparkRelay/discord');
+const { CUSTOM_ID_PREFIX: ANON_PANEL_PREFIX, handleAnonymousPanelInteraction } = require('../systems/community/anonymousPanel');
 const { replyEphemeral } = require('../utils/moderation');
 const { recordPublicInteraction } = require('../systems/status/publicStatusService');
 const { recordCommandUsage } = require('../systems/community/featureStats');
@@ -24,6 +26,35 @@ async function respondWithNoSuggestions(interaction, context) {
     await interaction.respond([]);
   } catch (error) {
     logger.warn(`${context}。code=${error?.code ?? error?.name ?? 'unknown'}`);
+  }
+}
+
+// Runs a slash command that a chat with 小吉 prepared and its member confirmed (chatCommands.js): the same run, outcome
+// records and failure notice as the command typed. Resolves to true when the command finished.
+async function runConfirmedChatCommand(extensionHost, commandInteraction) {
+  const { commandName } = commandInteraction;
+  const command = commandInteraction.client.commands.get(commandName);
+  if (!command) {
+    await replyEphemeral(commandInteraction, '找不到這個指令，請重新部署 slash commands。');
+    return false;
+  }
+  const subcommand = interactionSubcommand(commandInteraction);
+  try {
+    logger.info(`[COMMAND_REPLY] executing /${commandName} confirmed from chat`);
+    await extensionHost.runCommand(command, 'execute', commandInteraction);
+    recordCommandOutcome(commandName, subcommand, true);
+    await recordCommandUsage(commandName, true);
+    return true;
+  } catch (error) {
+    recordCommandOutcome(commandName, subcommand, false);
+    await recordCommandUsage(commandName, false);
+    logger.error(`/${commandName} from chat failed`, error);
+    try {
+      await replyEphemeral(commandInteraction, '指令執行失敗，請稍後再試。');
+    } catch (replyError) {
+      logger.warn(`/${commandName} 失敗通知無法送出。code=${replyError?.code ?? replyError?.name ?? 'unknown'}`);
+    }
+    return false;
   }
 }
 
@@ -106,6 +137,19 @@ module.exports = {
       return;
     }
 
+    if (interaction.isButton() && interaction.customId.startsWith(CHAT_COMMAND_PREFIX)) {
+      try {
+        await handleChatCommandButton(interaction, {
+          runCommand: (commandInteraction) => runConfirmedChatCommand(extensionHost, commandInteraction),
+        });
+        await recordPublicInteraction();
+      } catch (error) {
+        logger.error('chat command button handling failed', error);
+        await replyEphemeral(interaction, '指令處理失敗，請稍後再試。');
+      }
+      return;
+    }
+
     if (interaction.isButton() && interaction.customId.startsWith('memdelete|1|')) {
       const command = interaction.client.commands.get('memory');
       try {
@@ -131,6 +175,17 @@ module.exports = {
     if ((interaction.isButton() || interaction.isModalSubmit()) && interaction.customId?.startsWith(SPARK_RELAY_PREFIX)) {
       await handleSparkRelayInteraction(interaction);
       await recordPublicInteraction();
+      return;
+    }
+
+    if ((interaction.isButton() || interaction.isModalSubmit()) && interaction.customId?.startsWith(ANON_PANEL_PREFIX)) {
+      try {
+        await handleAnonymousPanelInteraction(interaction);
+        await recordPublicInteraction();
+      } catch (error) {
+        logger.error('anonymous panel handling failed', error);
+        await replyEphemeral(interaction, '匿名投稿處理失敗，請稍後再試。');
+      }
       return;
     }
 

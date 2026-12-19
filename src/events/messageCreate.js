@@ -5,6 +5,7 @@ const { handleStudentMessage } = require('../systems/conversation/student');
 const { recordMemberMessage } = require('../systems/conversation/channelMemory');
 const { recordPublicMessage } = require('../systems/conversation/projection');
 const { recordPublicInteraction } = require('../systems/status/publicStatusService');
+const { recordTextMessage } = require('../systems/community/levels/levelService');
 const logger = require('../utils/logger');
 const { getClientExtensionHost } = require('../extensions/extensionHost');
 const { captureIngressVisibility } = require('../systems/conversation/publicVisibility');
@@ -57,6 +58,16 @@ module.exports = {
     // intent and Channel partials in src/index.js) only so an extension can answer the owner there. Chat, /student,
     // the server features and channel memory stay server-only, so a stranger's direct message never reaches the model.
     if (!message.guildId) return;
+
+    // The author's text level (levels/levelService.js), for every server message the extensions let through, before
+    // /student and the server features can end the event. A server that has not turned the levels on keeps nothing.
+    if (!message.client.testControlPolicy || message.client.testControlPolicy.allowsMessageFeature('levels')) {
+      try {
+        await recordTextMessage(message);
+      } catch (error) {
+        logger.error('member level recording failed', error);
+      }
+    }
 
     // An answer in a running /student round (student.js); every other message goes on.
     try {

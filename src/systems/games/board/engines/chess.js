@@ -259,6 +259,49 @@ function applyAction(state, action, context) {
   };
 }
 
+// How many of the latest half-moves the public view lists in standard notation, for the panel's 最近棋步 line.
+const RECENT_MOVES = 6;
+
+// The move just played, for the panel text and the squares the board image marks: who played it, where it went
+// (as the board labels squares, E2), the piece, what it took, and whether it checks or mates. Null before the first move.
+function lastMoveOf(chess, state) {
+  const history = chess.history({ verbose: true });
+  const move = history[history.length - 1];
+  if (!move) return null;
+  return {
+    playerId: state.players[move.color === 'w' ? 0 : 1],
+    color: move.color,
+    from: move.from.toUpperCase(),
+    to: move.to.toUpperCase(),
+    piece: move.piece,
+    captured: move.captured || null,
+    promotion: move.promotion || null,
+    castle: move.flags.includes('k') ? 'king' : move.flags.includes('q') ? 'queen' : null,
+    enPassant: move.flags.includes('e'),
+    check: move.san.endsWith('+'),
+    mate: move.san.endsWith('#'),
+    san: move.san,
+  };
+}
+
+// The latest half-moves as numbered standard notation, e.g. "3. Nf3 Nc6 4. Bb5": a black move that opens the list
+// is written "3… Nc6".
+function recentMovesOf(chess) {
+  const history = chess.history();
+  const start = Math.max(0, history.length - RECENT_MOVES);
+  const parts = [];
+  for (let index = start; index < history.length; index += 1) {
+    const number = Math.floor(index / 2) + 1;
+    if (index % 2 === 0) parts.push(`${number}. ${history[index]}`);
+    else parts.push(index === start ? `${number}… ${history[index]}` : history[index]);
+  }
+  return parts.join(' ');
+}
+
+function squarePosition(square) {
+  return { x: FILES.indexOf(square[0].toLowerCase()), y: 8 - Number(square[1]) };
+}
+
 function getPublicView(state) {
   const chess = reconstruct(state);
   const pieces = [];
@@ -277,10 +320,19 @@ function getPublicView(state) {
   }
   const outcome = state.outcome || null;
   const playerId = outcome ? null : state.players[chess.turn() === 'w' ? 0 : 1];
+  const lastMove = lastMoveOf(chess, state);
+  const decorations = lastMove
+    ? [
+      { type: 'highlight', tone: 'from', position: squarePosition(lastMove.from) },
+      { type: 'highlight', tone: 'to', position: squarePosition(lastMove.to) },
+    ]
+    : [];
   return {
     gameKey: 'chess',
     rulesVersion: RULES_VERSION,
-    board: { kind: 'grid', width: 8, height: 8, points: [], pieces },
+    board: { kind: 'grid', width: 8, height: 8, points: [], pieces, decorations },
+    lastMove,
+    recentMoves: lastMove ? recentMovesOf(chess) : '',
     turn: playerId ? { playerId, phase: 'move' } : null,
     prompts: outcome ? [{ type: 'game-ended', text: '對局已結束。' }] : [{ type: 'turn', text: chess.turn() === 'w' ? '輪到白方。' : '輪到黑方。' }],
     outcome,

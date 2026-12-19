@@ -38,6 +38,8 @@ const EVENT_CONTEXT_WITH_GRANT = Object.freeze({
 const SCHEDULED_JOBS = Object.freeze([
   // The public feature status watch (publicStatusService.js createFeatureStatusWatcher).
   ['status.watch', 60 * 1000],
+  // The voice minute of the member levels (levelService.js tickVoiceLevels).
+  ['levels.voice', 60 * 1000],
   ['work.payroll', 5 * 60 * 1000],
   ['work.reminder', 60 * 60 * 1000],
   ['work.expired-tasks', 15 * 60 * 1000],
@@ -447,6 +449,7 @@ function createReadyHarness() {
     },
     'systems/status/statusSnapshotPublisher.js': { startStatusSnapshotPublisher: job('status.publisher') },
     'systems/status/publicStatusService.js': { createFeatureStatusWatcher: () => job('status.watch') },
+    'systems/community/levels/levelService.js': { setLevelUpListener() {}, tickVoiceLevels: job('levels.voice') },
     'systems/community/daily/dailyRiddleService.js': { startDailyRiddleScheduler: job('riddle.scheduler') },
     'systems/community/daily/dailyDiscussionService.js': { startDailyDiscussionScheduler: job('discussion.scheduler') },
     'systems/community/pollService.js': {

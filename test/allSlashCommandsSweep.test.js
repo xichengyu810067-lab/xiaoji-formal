@@ -89,6 +89,10 @@ const { setGuildFeatureSetting } = require('../src/systems/community/featurePlat
 const { corpusVersion: dailyRiddleCorpusVersion } = require('../src/systems/community/daily/dailyRiddleCorpus');
 const { COMMAND_CATALOG, getSubcommandAudience } = require('../src/platform/catalogs/commandCatalog');
 const { GAME_CATALOG } = require('../src/platform/catalogs/gameCatalog');
+const { flushWelcomedMembers } = require('../src/systems/community/welcomedMembers');
+const { flushMemberLeaveNotices } = require('../src/systems/community/memberLeaveNotices');
+const { flushAnonymousPosts } = require('../src/systems/community/anonymousPosts');
+const { flushMemberLevels } = require('../src/systems/community/levels/levelStore');
 
 const { IDS } = sweep;
 
@@ -431,6 +435,15 @@ function assertExpected(entry, plan, result) {
   }
 }
 
+// The member records written merged, a moment (real time) after a change: /level settings, anonymous posts and the
+// rest. A run writes what it left waiting before its changes are read, as the bot does when it stops; otherwise the
+// write lands in whichever run is going on two seconds later, and a refused run there seems to have changed the file.
+function flushMemberRecords() {
+  for (const flush of [flushWelcomedMembers, flushMemberLeaveNotices, flushAnonymousPosts, flushMemberLevels]) {
+    assert.equal(flush(), true, 'a waiting member record was written');
+  }
+}
+
 // Sends `interaction` through the handler as `run`, and judges the run with what it changed (stateTracker: the
 // state is marked before the run begins, so the mark's own reads are not the run's). `judging` gives the options of
 // classifyRun once the run is over.
@@ -441,6 +454,7 @@ async function execute(run, interaction, mark, judging) {
     run.thrown = error;
   }
   await sweep.settle();
+  flushMemberRecords();
   sweep.finishRun(run);
   const changes = await stateTracker.changesSince(mark);
   return sweep.classifyRun(run, { ...judging(), changes });

@@ -69,14 +69,21 @@ test('a Claude request pins the model, asks for the server-side fallback and low
   assert.equal(request.fallbacks, 'default');
   assert.deepEqual(request.output_config, { effort: 'low' });
   for (const name of ['temperature', 'top_p', 'top_k', 'thinking']) assert.equal(name in request, false, name);
-  assert.deepEqual(request.tools.map((tool) => tool.name), ['web_search', 'propose_poll', 'stock_quote']);
+  assert.deepEqual(request.tools.map((tool) => tool.name), ['web_search', 'propose_poll', 'propose_reminder', 'propose_calendar_event', 'propose_daily_checkin', 'propose_game', 'stock_quote', 'weather_lookup']);
   assert.equal(request.tools[0].type, 'web_search_20260209');
   assert.equal(request.tools[0].max_uses, 3);
-  assert.equal(request.tools[1].strict, true);
-  assert.equal(request.tools[1].input_schema.additionalProperties, false);
-  // The tool lines replace the "cannot search / use /poll" lines, and no memory line without memory.
+  // Every tool but the server's web search is strict, with every property required and nothing else allowed.
+  for (const tool of request.tools.slice(1)) {
+    assert.equal(tool.strict, true, tool.name);
+    assert.equal(tool.input_schema.additionalProperties, false, tool.name);
+    assert.deepEqual([...tool.input_schema.required].sort(), Object.keys(tool.input_schema.properties).sort(), tool.name);
+  }
+  // The tool lines replace the "cannot search / use /poll / use /weather" lines, and no memory line without memory.
   assert.match(request.system, /web_search/u);
   assert.match(request.system, /propose_poll/u);
+  assert.match(request.system, /propose_reminder.*propose_calendar_event.*propose_daily_checkin.*propose_game/u);
+  assert.match(request.system, /weather_lookup/u);
+  assert.doesNotMatch(request.system, /\/weather city:/u);
   assert.doesNotMatch(request.system, /remember_preference/u);
   assert.doesNotMatch(request.system, /說明你無法即時上網/u);
 });
@@ -85,7 +92,7 @@ test('the memory tool and its instruction are added only when memory is enabled,
   const fake = fakeClaude([text('好呀')]);
   await ask(fake.client, { memoryEnabled: true, rememberedPreferences: [{ category: 'food', value: '喜歡拉麵' }] });
   const [request] = fake.requests;
-  assert.deepEqual(request.tools.map((tool) => tool.name), ['web_search', 'propose_poll', 'stock_quote', 'remember_preference']);
+  assert.deepEqual(request.tools.map((tool) => tool.name), ['web_search', 'propose_poll', 'propose_reminder', 'propose_calendar_event', 'propose_daily_checkin', 'propose_game', 'stock_quote', 'weather_lookup', 'remember_preference']);
   assert.match(request.system, /remember_preference/u);
   const input = JSON.parse(request.messages[0].content);
   assert.deepEqual(input.untrustedData.rememberedPreferences, [{ category: 'food', value: '喜歡拉麵' }]);
@@ -115,8 +122,78 @@ test('a reply that is only a tool call is asked for its text once, with the tool
   assert.deepEqual(reply, {
     text: '小吉準備好投票了，請按確認！',
     pollProposal: { question: '午餐吃什麼', options: ['飯', '麵'], duration_minutes: 10 },
+    commandProposal: null,
     preferences: [{ category: 'food', preference: '喜歡麵' }],
   });
+});
+
+test('the request carries the current Taipei time, which the model reckons reminder and calendar times from', async () => {
+  const fake = fakeClaude([text('好呀')]);
+  await ask(fake.client);
+  const input = JSON.parse(fake.requests[0].messages[0].content);
+  assert.match(input.currentTime, /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}（星期[日一二三四五六]，台灣時間）$/u);
+  assert.equal('currentTime' in input.untrustedData, false);
+  assert.match(fake.requests[0].system, /currentTime/u);
+  const { buildConversationInput } = require('../src/systems/conversation/provider');
+  assert.equal(JSON.parse(buildConversationInput({ userText: '嗨', displayName: '甲', now: Date.UTC(2026, 11, 18, 6, 5) })).currentTime,
+    '2026-12-18 14:05（星期五，台灣時間）');
+  assert.equal(JSON.parse(buildConversationInput({ userText: '嗨', displayName: '甲', now: Date.UTC(2026, 11, 20, 16, 0) })).currentTime,
+    '2026-12-21 00:00（星期一，台灣時間）');
+});
+
+test('a command proposal comes back as its tool name and input; the model is told it waits for 確認', async () => {
+  const fake = fakeClaude([
+    {
+      stop_reason: 'tool_use',
+      content: [
+        { type: 'tool_use', id: 'game-1', name: 'propose_game', input: { game: 'chess', difficulty: 'normal' } },
+        { type: 'tool_use', id: 'remind-1', name: 'propose_reminder', input: { message: '喝水', when: '10m' } },
+      ],
+      usage: {},
+    },
+    text('小吉幫你準備好西洋棋了，請按確認！'),
+  ]);
+  const reply = await ask(fake.client);
+  assert.deepEqual(reply, {
+    text: '小吉幫你準備好西洋棋了，請按確認！',
+    pollProposal: null,
+    // Only the first command proposal of a reply is kept.
+    commandProposal: { name: 'propose_game', input: { game: 'chess', difficulty: 'normal' } },
+    preferences: [],
+  });
+  const results = fake.requests[1].messages[2].content;
+  assert.match(results[0].content, /等待使用者按確認/u);
+});
+
+test('weather_lookup reads the weather service the way /weather does and the answer replaces the text before it', async (t) => {
+  const servicePath = require.resolve('../src/systems/weather/weatherService');
+  const real = require(servicePath);
+  const asked = [];
+  require.cache[servicePath].exports = {
+    ...real,
+    getWeather: async (location, time) => {
+      asked.push([location, time]);
+      return { city: '臺北市', description: '多雲短暫雨', tempMin: '18°C', tempMax: '23°C', pop: '60%', sourceLabel: '資料來源：中央氣象署' };
+    },
+  };
+  t.after(() => { require.cache[servicePath].exports = real; });
+  const fake = fakeClaude([
+    {
+      stop_reason: 'tool_use',
+      content: [
+        { type: 'text', text: '我查一下～' },
+        { type: 'tool_use', id: 'w-1', name: 'weather_lookup', input: { location: '台北', when: 'tomorrow' } },
+      ],
+      usage: {},
+    },
+    text('台北明天多雲短暫雨，記得帶傘！'),
+  ]);
+  assert.equal(await ask(fake.client), '台北明天多雲短暫雨，記得帶傘！');
+  assert.deepEqual(asked, [['臺北市', 'tomorrow']]);
+  const [result] = fake.requests[1].messages[2].content;
+  assert.match(result.content, /臺北市明天天氣：多雲短暫雨/u);
+  assert.match(result.content, /降雨機率：60%/u);
+  assert.match(result.content, /中央氣象署/u);
 });
 
 test('a paused web search is continued, a refusal returns nothing, and an empty reply returns nothing', async () => {
@@ -165,6 +242,7 @@ test('the Claude model is a deployed model id, and both prompt variants are prot
   const protectedTexts = getProtectedPromptTexts('cute', false);
   assert.ok(protectedTexts.some((value) => value.includes(developerInstructions)));
   assert.ok(protectedTexts.some((value) => value.includes('propose_poll') && value.includes('remember_preference')));
+  assert.ok(protectedTexts.some((value) => value.includes('propose_reminder') && value.includes('weather_lookup')));
 });
 
 test('a reply that names a public command such as /memory is the command list, while any other name is still read as written', () => {

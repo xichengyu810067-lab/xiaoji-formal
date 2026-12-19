@@ -668,6 +668,8 @@ function stopRecorder({ failing = null } = {}) {
     logger: { info() {}, warn(line) { events.push(`warn:${line}`); }, error(line) { events.push(`error:${String(line).split(' ')[1] || line}`); } },
     flushWelcomedMembers() { events.push('flush:welcomed'); },
     flushMemberLeaveNotices() { events.push('flush:leaves'); },
+    flushAnonymousPosts() { events.push('flush:anonymous'); },
+    flushMemberLevels() { events.push('flush:levels'); },
     outageMonitor: { stop() { events.push('outageMonitor.stop'); } },
     protectedEffects: { stop: step('protectedEffects.stop') },
     settleLedgerShutdown() { events.push('settle'); },
@@ -688,10 +690,10 @@ function stopRecorder({ failing = null } = {}) {
   return { events, dependencies, processStub };
 }
 
-test('the stop writes both records first and again at the end, so a failing step cannot skip it', async () => {
-  // The structure: one helper that flushes both, each in a try of its own, called before the first step and in the last
-  // finally.
-  assert.match(INDEX_SOURCE, /function flushMemberRecords\(\) \{\n {2}try \{ flushWelcomedMembers\(\); \} catch \{ noteMemberRecordsFlushFailed\(\); \}\n {2}try \{ flushMemberLeaveNotices\(\); \} catch \{ noteMemberRecordsFlushFailed\(\); \}\n\}/u);
+test('the stop writes the records first and again at the end, so a failing step cannot skip it', async () => {
+  // The structure: one helper that flushes each record (who was welcomed, the leave notices, who wrote each anonymous
+  // post, the member levels), each in a try of its own, called before the first step and in the last finally.
+  assert.match(INDEX_SOURCE, /function flushMemberRecords\(\) \{\n {2}try \{ flushWelcomedMembers\(\); \} catch \{ noteMemberRecordsFlushFailed\(\); \}\n {2}try \{ flushMemberLeaveNotices\(\); \} catch \{ noteMemberRecordsFlushFailed\(\); \}\n {2}try \{ flushAnonymousPosts\(\); \} catch \{ noteMemberRecordsFlushFailed\(\); \}\n {2}try \{ flushMemberLevels\(\); \} catch \{ noteMemberRecordsFlushFailed\(\); \}\n\}/u);
   assert.equal(INDEX_SOURCE.split('flushMemberRecords();').length - 1, 2);
   assert.equal(INDEX_SOURCE.split('flushWelcomedMembers()').length - 1, 1, 'called only by the helper');
 
@@ -703,6 +705,8 @@ test('the stop writes both records first and again at the end, so a failing step
   assert.ok(flushes[1] > clean.events.indexOf('client.destroy'));
   assert.ok(flushes[1] < clean.events.lastIndexOf('settle'));
   assert.deepEqual(clean.events.filter((event) => event === 'flush:leaves').length, 2);
+  assert.deepEqual(clean.events.filter((event) => event === 'flush:anonymous').length, 2);
+  assert.deepEqual(clean.events.filter((event) => event === 'flush:levels').length, 2);
   // The coin database is closed after the late flush, right before the last report.
   assert.ok(clean.events.indexOf('closeCoinDatabase') > flushes[1]);
   assert.ok(clean.events.indexOf('closeCoinDatabase') < clean.events.lastIndexOf('settle'));
@@ -722,8 +726,13 @@ test('the stop writes both records first and again at the end, so a failing step
   }
 });
 
-test('a record that throws when it is flushed does not skip the other one, the ledger reports or the exit', async () => {
-  for (const [throwing, other] of [['flushWelcomedMembers', 'flush:leaves'], ['flushMemberLeaveNotices', 'flush:welcomed']]) {
+test('a record that throws when it is flushed does not skip the others, the ledger reports or the exit', async () => {
+  for (const [throwing, other] of [
+    ['flushWelcomedMembers', 'flush:leaves'],
+    ['flushMemberLeaveNotices', 'flush:anonymous'],
+    ['flushAnonymousPosts', 'flush:levels'],
+    ['flushMemberLevels', 'flush:welcomed'],
+  ]) {
     const run = stopRecorder();
     run.dependencies[throwing] = () => {
       run.events.push(`threw:${throwing}`);

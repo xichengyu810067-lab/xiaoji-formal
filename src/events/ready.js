@@ -22,6 +22,8 @@ const logger = require('../utils/logger');
 const { getClientExtensionHost } = require('../extensions/extensionHost');
 const { setBlockedReplyHandler } = require('../systems/conversation/blockedReplyReports');
 const { startMemoryReportSchedule } = require('../systems/conversation/memoryReportSchedule');
+const { setLevelUpListener, tickVoiceLevels } = require('../systems/community/levels/levelService');
+const { VOICE_TICK_MS } = require('../systems/community/levels/levelRules');
 const { getBoardRuntime } = require('../systems/games/board/core/boardRuntimeRegistry');
 const { getTestControlPolicy } = require('../platform/testControlPolicy');
 const { enterTestReady } = require('../platform/testControlReady');
@@ -119,6 +121,11 @@ module.exports = {
       onChange: (changes) => getClientExtensionHost(client).runHook('featureStatusChanged', { changes, client }),
     });
     scheduleStartupTask('功能狀態監看', backgroundTask('status.watch', () => watchFeatureStatus()), 60 * 1000);
+    // Member levels: each level-up goes to an extension that handles it (the memberLevelUp hook, for example to give a
+    // role for a level); with none, nothing happens. Every minute, the members in a voice channel of a server whose
+    // levels are on earn their voice minute.
+    setLevelUpListener((levelUp) => getClientExtensionHost(client).runHook('memberLevelUp', { ...levelUp, client }));
+    scheduleStartupTask('語音等級計時', backgroundTask('levels.voice', () => tickVoiceLevels(client)), VOICE_TICK_MS);
     // 168 hours after this start, and every 168 hours after that: the weekly memory report of an extension that handles
     // it (the weeklyMemoryReport hook, with the window { since, until }); with none, nothing happens. A restart starts
     // the count again.

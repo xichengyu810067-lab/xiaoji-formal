@@ -74,7 +74,7 @@
 
 | 位置 | 內容 |
 | --- | --- |
-| `src/commands/` | 指令檔（目前 43 個，重算：counts），每個檔案匯出一個 slash command。 |
+| `src/commands/` | 指令檔（目前 45 個，重算：counts），每個檔案匯出一個 slash command。 |
 | `src/events/` | Discord 事件檔（目前 8 個，重算：counts）：`ready`、`messageCreate`、`interactionCreate`、`guildCreate`、`guildMemberAdd`、`guildMemberRemove`、`channelDelete`、`voiceStateUpdate`。 |
 | `src/handlers/registerEvents.js` | 對 `src/events/` 每個檔案註冊監聽，並在每次事件外面包上執行情境（host operation context）。 |
 | `src/loadCommands.js` | 依目錄掃描載入 `src/commands/`（以及私有擴充的指令目錄），並檢查指令目錄、builder 與 `/help` 輸出彼此一致（啟動時只記警告，部署與 `npm run check` 才會擋下）。 |

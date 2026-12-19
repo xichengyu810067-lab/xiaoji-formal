@@ -93,11 +93,15 @@
     ]],
 
     // 社群活動
+    ['anon-panel', '放上匿名投稿面板，或查詢匿名投稿的投稿者', 'community', 'admin', ['create', 'lookup']],
     ['word-chain', '管理小吉文字接龍', 'community', 'admin', ['stop', 'status']],
     ['number-chain', '管理小吉安全數字接龍', 'community', 'admin', ['stop', 'status']],
     ['daily-riddle', '管理小吉每日猜謎', 'community', 'admin', ['enable', 'disable', 'status']],
     ['daily-discussion', '管理小吉每日議題討論', 'community', 'admin', ['enable', 'disable', 'status', 'run-now']],
     ['spark-relay', '星火接續：隨機分組，每天輪一人完成小任務', 'community', 'public', ['start', 'tasks', 'submit', 'status']],
+    ['level', '文字與語音等級：查看等級與排行榜，管理員可開啟與設定通知', 'community', 'public', [
+      'rank', 'leaderboard', 'enable', 'disable', 'notify',
+    ]],
   ];
 
   // Subcommands that need more than their command does, written as command -> audience -> names.
@@ -118,6 +122,7 @@
       owner: ['rate-set-demand', 'rate-set-fixed'],
     },
     'casino-venue': { admin: ['delete-menu', 'reassign', 'reassign-waiter', 'cancel'] },
+    level: { admin: ['enable', 'disable', 'notify'] },
     // history is owner only in both forms (member lookup and campaign reconciliation); enable and disable stay admin.
     'coin-admin': { owner: ['add', 'remove', 'set', 'reset-user', 'history'] },
   };

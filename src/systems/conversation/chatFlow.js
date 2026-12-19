@@ -41,6 +41,7 @@ const { answerMemoryQuery, recordPrivateInteraction } = require('./projection');
 const { resolveMemberFacts } = require('./memberFacts');
 const { loadMemoryContext, rememberPreferences } = require('./preferenceMemory');
 const { offerChatPoll, preparePollProposal } = require('./chatPoll');
+const { offerChatCommand, prepareCommandProposal } = require('./chatCommands');
 const { maybeOfferMemoryConsent } = require('./memoryConsent');
 const { loadChannelMemory, recordXiaojiReply } = require('./channelMemory');
 const { reportBlockedReply } = require('./blockedReplyReports');
@@ -543,8 +544,8 @@ function checkedModelText(text, { userId, displayName, ingressDecision, chatStyl
   return decision.kind === 'allowed' ? decision.text : null;
 }
 
-// What follows an allowed model reply: the poll preview it proposed, the preferences it asked to keep, and the
-// member's one-time preference-memory notice. None of them may fail the reply that was already sent.
+// What follows an allowed model reply: the poll or command preview it proposed, the preferences it asked to keep, and
+// the member's one-time preference-memory notice. None of them may fail the reply that was already sent.
 async function finishAllowedReply(message, { toolResult, memory, displayName, ingressDecision, chatStyle, romanceEnabled, replyText }) {
   const userId = message.author.id;
   // 小吉's reply joins the channel memory, so later replies in this channel know what it said.
@@ -557,6 +558,20 @@ async function finishAllowedReply(message, { toolResult, memory, displayName, in
       if (poll) await offerChatPoll(message, poll);
     } catch (error) {
       logger.warn(`[CHAT_POLL] code=CHAT_POLL_PREVIEW_NOT_SENT reason=${String(error?.code || 'unknown').slice(0, 60)}`);
+    }
+  }
+  if (toolResult?.commandProposal) {
+    try {
+      const prepared = prepareCommandProposal(toolResult.commandProposal, {
+        checkText: (text) => checkedModelText(text, { userId, displayName, ingressDecision, chatStyle, romanceEnabled }),
+        inGuild: Boolean(message.guildId),
+      });
+      if (prepared?.ok) await offerChatCommand(message, prepared.proposal);
+      else if (prepared?.problem) {
+        await message.reply({ content: prepared.problem, allowedMentions: { parse: [], users: [], roles: [], repliedUser: false } });
+      }
+    } catch (error) {
+      logger.warn(`[CHAT_COMMAND] code=CHAT_COMMAND_PREVIEW_NOT_SENT reason=${String(error?.code || 'unknown').slice(0, 60)}`);
     }
   }
   if (memory?.enabled && toolResult?.preferences?.length) {
@@ -998,9 +1013,12 @@ async function handleMentionMessage(message, {
     }
 
     if (reply) {
-      // A provider with tools answers with { text, pollProposal, preferences }; the others with the text alone.
+      // A provider with tools answers with { text, pollProposal, commandProposal, preferences }; the others with the
+      // text alone.
       const toolResult = typeof reply === 'object' ? reply : null;
-      const modelText = toolResult ? String(toolResult.text || '') || (toolResult.pollProposal ? '好的！' : '') : reply;
+      const modelText = toolResult
+        ? String(toolResult.text || '') || (toolResult.pollProposal || toolResult.commandProposal ? '好的！' : '')
+        : reply;
       // Program notes (images left out, images not read) follow the model's words and are checked with them.
       const replyText = notes.length ? `${modelText}\n${notes.join('\n')}` : modelText;
       // The one place the optional second opinion can matter (see jevOutputGate.js). With it off, or for a server

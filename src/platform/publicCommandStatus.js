@@ -47,6 +47,8 @@ const COMMAND_DEPENDENCIES = Object.freeze({
   remind: { features: ['reminder'] },
   calendar: { features: ['calendar'] },
   'set-welcome': { features: ['welcome'] },
+  // The anonymous post panel keeps who wrote each post in a JSON file of its own, not in the database.
+  'anon-panel': {},
   'release-announcements': { database: true },
   server: {},
   status: {},
@@ -80,6 +82,9 @@ const COMMAND_DEPENDENCIES = Object.freeze({
   'daily-riddle': { features: ['daily_riddle'] },
   'daily-discussion': { features: ['daily_discussion'] },
   'spark-relay': { database: true },
+  // The levels are kept in a JSON file of their own; only a level-up's 吉幣 uses the database, and a failed payment
+  // leaves the level-up and its notice in place.
+  level: {},
 });
 
 // The commands and subcommands the status page lists, in catalog order: [{ name, group, subcommands: [name] }].

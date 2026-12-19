@@ -61,10 +61,13 @@
 
 ## 社群活動
 
+- `/anon-panel create/lookup` - 放上匿名投稿面板，或查詢匿名投稿的投稿者；需管理權限
 - `/word-chain stop/status` - 管理小吉文字接龍；開局請用 /board start；需管理權限
 - `/number-chain stop/status` - 管理小吉安全數字接龍；開局請用 /board start；需管理權限
 - `/daily-riddle enable/disable/status` - 管理小吉每日猜謎；加入或開啟當日題目請用 /board start；需管理權限
 - `/daily-discussion enable/disable/status/run-now` - 管理小吉每日議題討論；需管理權限
 - `/spark-relay start/tasks/submit/status` - 星火接續：隨機分組，每天輪一人完成小任務
+- `/level rank/leaderboard` - 文字與語音等級：查看等級與排行榜，管理員可開啟與設定通知
+- `/level enable/disable/notify` - 管理子指令；需管理權限
 
 活動設定沿用各指令既有的 Discord 權限檢查；它們不是私有伺服器管理模組。

@@ -222,6 +222,15 @@
                 </dl>
               </details>
             </li>
+            <li class="guide-item" data-guide-item data-kind="feature" data-cat="AI 與聊天" data-who="public">
+              <details>
+                <summary><span class="guide-item-head"><strong class="guide-item-name">請小吉幫你執行指令</strong><span class="who-badge is-public">一般成員</span></span><span class="guide-item-purpose">聊天時請小吉幫你設提醒、記行事曆、每日簽到或開一局遊戲（例如下西洋棋），小吉會先列出要執行的指令。</span></summary>
+                <dl class="guide-item-detail">
+                  <dt>如何使用</dt><dd>直接跟小吉說，例如「明天早上 8 點提醒我交作業」「陪我下西洋棋」，再按「確認」。</dd>
+                  <dt>使用限制</dt><dd>只有提出的人能按確認，2 分鐘內有效；執行的就是 /remind add、/calendar add、/daily 或 /board start，限制與直接輸入指令相同；賭場與決鬥塔台不能從聊天開。</dd>
+                </dl>
+              </details>
+            </li>
           </ul>
         </div>
         <div class="guide-group" data-guide-group>
@@ -799,6 +808,10 @@
           <h3 class="guide-group-title">社群活動</h3>
           <ul class="guide-list guide-command-list">
             <li class="guide-item guide-command" data-guide-item data-kind="command" data-cat="社群互動" data-who="admin">
+              <span class="guide-item-head"><code class="guide-usage">/anon-panel create/lookup</code><span class="who-badge is-admin">需管理權限</span></span>
+              <span class="guide-item-purpose">放上匿名投稿面板，或查詢匿名投稿的投稿者</span>
+            </li>
+            <li class="guide-item guide-command" data-guide-item data-kind="command" data-cat="社群互動" data-who="admin">
               <span class="guide-item-head"><code class="guide-usage">/word-chain stop/status</code><span class="who-badge is-admin">需管理權限</span></span>
               <span class="guide-item-purpose">管理小吉文字接龍；開局請用 /board start</span>
             </li>
@@ -817,6 +830,14 @@
             <li class="guide-item guide-command" data-guide-item data-kind="command" data-cat="社群互動" data-who="public">
               <span class="guide-item-head"><code class="guide-usage">/spark-relay start/tasks/submit/status</code><span class="who-badge is-public">一般成員</span></span>
               <span class="guide-item-purpose">星火接續：隨機分組，每天輪一人完成小任務</span>
+            </li>
+            <li class="guide-item guide-command" data-guide-item data-kind="command" data-cat="社群互動" data-who="public">
+              <span class="guide-item-head"><code class="guide-usage">/level rank/leaderboard</code><span class="who-badge is-public">一般成員</span></span>
+              <span class="guide-item-purpose">文字與語音等級：查看等級與排行榜，管理員可開啟與設定通知</span>
+            </li>
+            <li class="guide-item guide-command" data-guide-item data-kind="command" data-cat="社群互動" data-who="admin">
+              <span class="guide-item-head"><code class="guide-usage">/level enable/disable/notify</code><span class="who-badge is-admin">需管理權限</span></span>
+              <span class="guide-item-purpose">管理子指令</span>
             </li>
           </ul>
         </div>

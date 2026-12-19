@@ -1,7 +1,7 @@
 const { BoardCoreError, cloneJson } = require('../core/contracts');
 const { buildBoardCustomId } = require('./boardCustomId');
 const { CAMP_DIRECTIONS } = require('../engines/checkers/board');
-const { GAME_LABELS, seatSide } = require('../renderer/svgBoardRenderer');
+const { GAME_LABELS, describeLastMove, seatSide } = require('../renderer/svgBoardRenderer');
 
 const BUTTON_LABELS = Object.freeze({
   join: '加入',
@@ -129,6 +129,20 @@ function buildSideLines(session, game = null) {
   return lines;
 }
 
+// The move just played and the latest moves in standard notation (chess), so everyone can see what changed without
+// comparing two board images: "上一步：⚪ 白方 @小明 兵 E2→E4" and "最近棋步：1. e4 e5 2. Nf3".
+function buildMoveLines(session, game) {
+  const text = describeLastMove(game);
+  if (!text) return [];
+  const players = Array.isArray(session.players) ? session.players : [];
+  const seat = players.findIndex((player) => player.userId === game.lastMove.playerId);
+  const side = seatSide(session.gameKey, game.lastMove.color === 'b' ? 1 : 0);
+  const named = seat >= 0 ? text.replace(/^(白方|黑方)/u, `$1 ${playerLabel(game.lastMove.playerId, seat)}`) : text;
+  const lines = [`上一步：${side ? `${side.mark} ` : ''}${named}`];
+  if (typeof game.recentMoves === 'string' && game.recentMoves) lines.push(`最近棋步：${game.recentMoves.slice(0, 200)}`);
+  return lines;
+}
+
 async function buildBoardMessagePayload(result, { renderPng }) {
   if (typeof renderPng !== 'function') throw new BoardCoreError('INVALID_PRESENTER', 'renderPng is required.');
   const publicResult = cloneJson(result, 'board presentation result');
@@ -153,6 +167,7 @@ async function buildBoardMessagePayload(result, { renderPng }) {
       description: [
         `狀態：${STATUS_LABELS[publicResult.session.status] || publicResult.session.status}｜版本：${publicResult.session.revision}`,
         ...buildSideLines(publicResult.session, publicResult.game),
+        ...buildMoveLines(publicResult.session, publicResult.game),
         typeof publicResult.game?.embedText === 'string' ? publicResult.game.embedText : '',
       ].filter(Boolean).join('\n').slice(0, 4000),
       image: { url: `attachment://${fileName}` },
@@ -183,6 +198,7 @@ function createDiscordBoardPresenter({ renderPng, transport }) {
 
 module.exports = {
   buildBoardComponents,
+  buildMoveLines,
   buildSideLines,
   buildBoardMessagePayload,
   createDiscordBoardPresenter,
